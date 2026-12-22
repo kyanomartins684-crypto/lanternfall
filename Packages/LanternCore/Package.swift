@@ -10,7 +10,12 @@ let package = Package(
     targets: [
         .target(
             name: "LanternCore",
-            resources: [.process("Resources")]
+            resources: [.process("Resources")],
+            swiftSettings: [
+                // Terrain, lighting and meshing are hot nested loops. Unoptimized Debug builds
+                // made a surface chunk take hundreds of milliseconds; optimize even in Debug.
+                .unsafeFlags(["-O"], .when(configuration: .debug))
+            ]
         ),
         .testTarget(
             name: "LanternCoreTests",

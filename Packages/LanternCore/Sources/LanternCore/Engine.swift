@@ -1358,8 +1358,9 @@ public final class GameEngine {
                 }
                 e.velocity.y = sin(elapsed * 2 + Float(e.variant)) * 0.4
                 let next = e.position + e.velocity * dt
-                if next.y > surfaceY(x: next.x, z: next.z) + 1.5 || next.y < surfaceY(x: next.x, z: next.z) + 0.8 { e.velocity.y = abs(e.velocity.y) }
-                e.position = SIMD3(next.x, clamp(next.y, surfaceY(x: next.x, z: next.z) + 0.8, surfaceY(x: next.x, z: next.z) + 3.2), next.z)
+                let ground = surfaceY(x: next.x, z: next.z)
+                if next.y > ground + 1.5 || next.y < ground + 0.8 { e.velocity.y = abs(e.velocity.y) }
+                e.position = SIMD3(next.x, clamp(next.y, ground + 0.8, ground + 3.2), next.z)
                 e.yaw = elapsed * 1.5
             case .puffram, .mosshog, .duneSkipper, .glimmerfish:
                 wander(&e, dt: dt, range: 5, speed: 1.2)
@@ -1377,8 +1378,9 @@ public final class GameEngine {
                     wander(&e, dt: dt, range: 6, speed: 1.0)
                 }
             }
-            // Keep grounded normal creatures from sinking through the world.
-            if !e.kind.isHostile || !e.kind.isBoss {
+            // Keep grounded normal creatures from sinking through the world. Flying lanternflies
+            // were already clamped above; skip the extra ground scan for them.
+            if e.kind != .lanternfly && (!e.kind.isHostile || !e.kind.isBoss) {
                 let ground = surfaceY(x: e.position.x, z: e.position.z)
                 if e.position.y < ground { e.position.y = ground; e.velocity.y = 0 }
             }

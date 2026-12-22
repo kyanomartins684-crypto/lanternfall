@@ -85,6 +85,21 @@ public struct BlockDefinition: Codable, Hashable, Sendable {
     public var isBreakable: Bool { hardness >= 0 && id != B.air }
 }
 
+/// Small, reference-free copy of the block flags used in lighting, meshing and collision loops.
+/// Reading this avoids copying the full BlockDefinition (which owns Strings and a Dictionary) millions of times.
+public struct BlockTraits: Sendable {
+    public let shape: BlockShape
+    public let layer: RenderLayer
+    public let light: UInt8
+    public let solid: Bool
+    public let transparent: Bool
+    public let liquid: Bool
+    public let opaqueCube: Bool
+    public let hardness: Double
+
+    public static let fallback = BlockTraits(shape: .none, layer: .none, light: 0, solid: false, transparent: true, liquid: false, opaqueCube: false, hardness: 0)
+}
+
 private struct BlockFile: Decodable { let version: Int; let blocks: [BlockDefinition] }
 
 public final class BlockCatalog: @unchecked Sendable {
@@ -92,6 +107,8 @@ public final class BlockCatalog: @unchecked Sendable {
     public let blocks: [BlockDefinition]
     public let byKey: [String: BlockDefinition]
     private let byID: [BlockID: BlockDefinition]
+    private let byIDArray: [BlockDefinition?]
+    public let traits: [BlockTraits]
 
     private init() {
         let url = Bundle.module.url(forResource: "blocks", withExtension: "json")!
@@ -100,16 +117,34 @@ public final class BlockCatalog: @unchecked Sendable {
         blocks = file.blocks
         var keys: [String: BlockDefinition] = [:]
         var ids: [BlockID: BlockDefinition] = [:]
+        let maxID = Int(file.blocks.map { $0.id }.max() ?? 0)
+        var array = [BlockDefinition?](repeating: nil, count: maxID + 1)
+        var hot = [BlockTraits](repeating: .fallback, count: maxID + 1)
         for b in file.blocks {
             keys[b.key] = b
             ids[b.id] = b
+            array[Int(b.id)] = b
+            hot[Int(b.id)] = BlockTraits(
+                shape: b.shape, layer: b.layer, light: b.light, solid: b.solid, transparent: b.transparent,
+                liquid: b.liquid,
+                opaqueCube: b.shape == .cube && b.solid && !b.transparent && b.layer == .opaque,
+                hardness: b.hardness)
         }
         byKey = keys
         byID = ids
+        byIDArray = array
+        traits = hot
     }
 
     public subscript(id: BlockID) -> BlockDefinition {
-        byID[id] ?? byID[B.air]!
+        if Int(id) < byIDArray.count, let def = byIDArray[Int(id)] { return def }
+        return byID[id] ?? byID[B.air]!
+    }
+
+    @inline(__always)
+    public func trait(_ id: BlockID) -> BlockTraits {
+        let i = Int(id)
+        return i < traits.count ? traits[i] : .fallback
     }
 
     public func id(_ key: String) -> BlockID {

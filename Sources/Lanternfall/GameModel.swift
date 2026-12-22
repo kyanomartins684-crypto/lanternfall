@@ -35,6 +35,8 @@ final class GameModel: ObservableObject {
     @Published var lookSensitivity: Double = 1.0
     @Published var touchControls: Bool = true
     @Published var showDebugHUD: Bool = false
+    @Published var musicVolume: Double = 0.7
+    @Published var sfxVolume: Double = 0.9
 
     // HUD
     @Published var fps: Double = 0
@@ -95,6 +97,9 @@ final class GameModel: ObservableObject {
         touchControls = defaults.object(forKey: "lf.touchControls") != nil ? defaults.bool(forKey: "lf.touchControls") : true
 #endif
         showDebugHUD = defaults.bool(forKey: "lf.showDebugHUD")
+        if defaults.object(forKey: "lf.musicVolume") != nil { musicVolume = min(1, max(0, defaults.double(forKey: "lf.musicVolume"))) }
+        if defaults.object(forKey: "lf.sfxVolume") != nil { sfxVolume = min(1, max(0, defaults.double(forKey: "lf.sfxVolume"))) }
+        audio.setVolumes(music: Float(musicVolume), sfx: Float(sfxVolume))
     }
 
     func start() {
@@ -102,6 +107,8 @@ final class GameModel: ObservableObject {
         started = true
         refreshWorlds()
         registerControllers()
+        // Start audio on the title screen too, so menu clicks and the ambient music loop play there.
+        audio.start()
 #if os(macOS)
         installMouseMonitor()
 #endif
@@ -124,6 +131,23 @@ final class GameModel: ObservableObject {
         UserDefaults.standard.set(lookSensitivity, forKey: "lf.lookSensitivity")
     }
 
+    func setMusicVolume(_ value: Double) {
+        musicVolume = min(1, max(0, value))
+        UserDefaults.standard.set(musicVolume, forKey: "lf.musicVolume")
+        audio.setVolumes(music: Float(musicVolume), sfx: Float(sfxVolume))
+    }
+
+    func setSfxVolume(_ value: Double) {
+        sfxVolume = min(1, max(0, value))
+        UserDefaults.standard.set(sfxVolume, forKey: "lf.sfxVolume")
+        audio.setVolumes(music: Float(musicVolume), sfx: Float(sfxVolume))
+    }
+
+    /// Plays the short menu click. Call from buttons before their action.
+    func uiClick() {
+        audio.handle("click")
+    }
+
     func setDebugHUD(_ on: Bool) {
         showDebugHUD = on
         UserDefaults.standard.set(on, forKey: "lf.showDebugHUD")
@@ -144,12 +168,19 @@ final class GameModel: ObservableObject {
             seed = Int64(bitPattern: hash & 0x7FFF_FFFF_FFFF_FFFF)
         }
         statusMessage = "Shaping the world…"
-        let newEngine = GameEngine(seed: seed, name: worldName, mode: mode, difficulty: difficulty)
-        currentSaveID = nil
-        startPlaying(engine: newEngine)
-        statusMessage = ""
-        // Save the new world immediately so it appears on the title screen.
-        saveCurrent(silent: true)
+        // Terrain setup takes a moment; build the engine off the main thread so the title
+        // screen keeps drawing and does not freeze on older phones.
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            let newEngine = GameEngine(seed: seed, name: worldName, mode: mode, difficulty: difficulty)
+            DispatchQueue.main.async {
+                guard let self = self, self.screen == .title else { return }
+                self.currentSaveID = nil
+                self.startPlaying(engine: newEngine)
+                self.statusMessage = ""
+                // Save the new world immediately so it appears on the title screen.
+                self.saveCurrent(silent: true)
+            }
+        }
     }
 
     func loadWorld(_ info: SavedWorldInfo) {
@@ -191,6 +222,7 @@ final class GameModel: ObservableObject {
         }
         renderer = newRenderer
         audio.start()
+        audio.setVolumes(music: Float(musicVolume), sfx: Float(sfxVolume))
         panel = .none
         screen = .playing
         previousKeys = []
@@ -225,7 +257,7 @@ final class GameModel: ObservableObject {
         if save { saveCurrent(silent: true) }
         engine?.onSave = nil
         engine?.paused = true
-        audio.stop()
+        // Keep the audio engine and background music running so the title screen stays alive.
         renderer?.onFrame = nil
         engine = nil
         renderer = nil
@@ -443,8 +475,10 @@ final class GameModel: ObservableObject {
             }
         }
 
+        // Refresh the SwiftUI HUD five times per second instead of every 0.08 s. Re-publishing
+        // twenty values re-lays out the HUD each time; 5 Hz is smooth for bars and clocks.
         hudTimer += dt
-        if hudTimer >= 0.08 {
+        if hudTimer >= 0.2 {
             hudTimer = 0
             refreshHUD(force: false)
         }

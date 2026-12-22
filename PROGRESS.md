@@ -6,23 +6,48 @@ Last updated: December 22, 2026
 
 | Phase | Scope | Core logic | App integration | Automated check |
 | --- | --- | --- | --- | --- |
-| 1. World, blocks, textures, mesher | Seeded infinite terrain, biomes, caves, sites, 114 blocks, 16×16 procedural atlas, greedy chunk mesher | Done | Done (Metal chunk rendering) | Core tests pass; Mac and iOS Simulator builds succeed; app installed and title screen seen on the iPhone 16 Pro iOS 18.5 simulator; world-load UI test not yet completed |
-| 2. Player, input, building, saving | Walk/sprint/jump/crouch/swim/climb/glide, collisions, mine/place, soul lantern, touch/keyboard/mouse/controller input, inventory UI, multi-world saving | Done | Done | Core tests cover craft/break/trade/save round-trip; in-app input needs manual/simulator check |
+| 1. World, blocks, textures, mesher | Seeded infinite terrain, biomes, caves, sites, 114 blocks, 16×16 procedural atlas, greedy chunk mesher | Done | Done (Metal chunk rendering) | Core tests pass (including mesh winding); Mac and iOS Simulator builds succeed; title screen seen earlier on the iPhone 16 Pro iOS 18.5 simulator; world-load UI test not run |
+| 2. Player, input, building, saving | Walk/sprint/jump/crouch/swim/climb/glide, collisions, mine/place, soul lantern, touch/keyboard/mouse/controller input, inventory UI, multi-world saving | Done | Done | Core tests cover craft/break/trade/save round-trip with a fresh store (reopen), hunger/eating, death/soul lantern recovery; in-app input needs manual check |
 | 3. Light, day/night, weather, water | Local 34³ flood-fill block/sky light, 16-minute day cycle, rain/fog/snow/lumen storms, animated fluids, clouds, sun/moon crystal | Done | Done (dynamic sky/fog/lighting uniforms, weather overlay) | Lighting + day clock core tests pass |
 | 4. Inventory, crafting, tools, armor, food | 40-slot pack, equipment/charm slots, set bonuses, 205 searchable recipes, five stations, tool tiers/durability, buffs, gliders | Done | Done | Craft test passes; recipe UI needs manual check |
-| 5. Health, creatures, weapons, bosses | Survival stats, fall/hunger/drowning damage, 11 creature kinds, AI with A* chase, spawning rules, weapons/ammo/shields, 5 bosses with 3 phases | Done | Done (box models, boss bar, subtitles) | Boss spawn test passes; combat balance needs manual playtest |
+| 5. Health, creatures, weapons, bosses | Survival stats, fall/hunger/drowning damage, 11 creature kinds, AI with A* chase, spawning rules, weapons/ammo/shields, 5 bosses with 3 phases | Done | Done (box models, boss bar, subtitles) | Boss spawn and weapon-damage tests pass; combat balance needs manual playtest |
 | 6. Farming, food, structures | Farm plots, three crops with growth stages and water/rain bonus, camp/ruin/village/arena structures | Done | Done (crop timers, trade UI, crates) | Farming stage test passes; village generation covered by Phase 1 terrain tests |
 | 7. Villagers, quests, bosses, beacons | Four Tinkerfolk roles, coin trades unlocking recipes, journal goals/hints/map/achievements, five beacons relit, The Unlit gating and victory | Done | Done (journal/trade panels) | Trade and boss-start tests pass; full progression needs manual playtest |
-| 8. Audio, menus, settings, debug | Procedural AVAudioEngine pad and one-shot sounds, title/new-world/settings/pause/pack/craft/journal/trade/debug panels, debug overlay and menu | Done | Done | Builds pass; title screen seen on iOS 18.5 simulator; audio output and panel flows need manual/simulator check |
+| 8. Audio, menus, settings, debug | Procedural AVAudioEngine four-chord background music and one-shot sounds, menu clicks, music/SFX volume sliders, title/new-world/settings/pause/pack/craft/journal/trade/debug panels, debug overlay and menu | Done | Done | Builds pass; title screen seen earlier on iOS 18.5 simulator; audio output and panel flows need manual check |
 | 9. Tests, docs, polish | Core tests, UI launch test, README/DECISIONS/TEST_ON_DEVICE/PROGRESS, zero-warning builds | In progress | In progress | See below |
 
 ## Verified commands and results
 
 - `cd Packages/LanternCore && swift test -Xswiftc -disable-batch-mode`
-  - 11 tests executed, 0 failures (6 Phase1 + 5 Phase2), about 70 seconds.
-  - Includes catalog integrity, texture atlas completeness, order-independent chunk generation, spawn resources, mesh geometry, raycast/collision, flood-fill light decay, day clock, engine craft/break/trade/boss start, farming stage growth and save/load round trip.
-- macOS Debug build (`-destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO CODE_SIGN_IDENTITY=""`): **BUILD SUCCEEDED**, no compiler warnings.
-- iOS Simulator Debug build (`-destination 'generic/platform=iOS Simulator'`): **BUILD SUCCEEDED**, no compiler warnings.
+  - 16 tests executed, 0 failures (7 Phase1 + 8 Phase2 + 1 performance probe), about 2 seconds after the build (measured on December 22, 2026 with optimized Debug core code).
+  - Includes catalog integrity, texture atlas completeness, order-independent chunk generation, spawn resources, mesh geometry and triangle winding, raycast/collision, flood-fill light decay, day clock, engine craft/break/trade/boss start, farming stage growth, save/load round trip with a fresh `SaveStore` (simulated reopen), hunger drain and eating, death and soul lantern recovery, and weapon damage against a creature.
+- macOS Debug build (`-destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO CODE_SIGN_IDENTITY=""`): **BUILD SUCCEEDED**, no compiler warnings (December 22, 2026, after the performance/audio changes; only an AppIntents metadata tool note).
+- iOS Simulator Debug build (`-destination 'generic/platform=iOS Simulator'`): **BUILD SUCCEEDED**, no compiler warnings (December 22, 2026, after the performance/audio changes; only an AppIntents metadata tool note)..
+
+## Performance pass (frame-rate fix)
+
+The reported ~1 fps on iPhone came from the world lock being held through complete chunk builds. `World.buildMesh` used to lock the world for 3–5 s while it generated 27 neighbour chunks and ran lighting and greedy meshing; the main render thread blocked on that lock every frame. Initial streaming also requested extra vertical chunks around the player, so dozens of extra chunks were generated and meshed at spawn.
+
+Fixes:
+- Lighting and meshing now run from an immutable `MeshSnapshot` (34³ block margin + cached light) on a background `.utility` queue; the world lock is held only for short copies, and the main thread uploads at most two finished chunks per frame.
+- Terrain height/biome/raw samples are cached per generator, and raw heights are sampled on a fixed 4-block lattice and interpolated (about 10×10 raw samples per chunk instead of 40×40).
+- Meshing uses lightweight `BlockTraits` in hot loops, tight per-layer bounds and skips empty layers/custom-shape scans.
+- Initial streaming requests only the surface layer nearest-first, loads the layer above/below only near its boundary, and needs only the four horizontal neighbours.
+- Debug builds of the app and `LanternCore` are now compiled with `-O` (debug symbols retained), the HUD refreshes at 5 Hz, and a new world's engine is built off the main thread.
+
+Measured with `PerfProbeTests` (process CPU time, x86_64 Mac, Debug configuration, optimized core, December 22, 2026, host under heavy load from other builds):
+
+| Operation | Before | After |
+| --- | --- | --- |
+| Surface chunk generation | 46–203 ms | 14.4 ms first, 3.0 ms next |
+| First chunk mesh build (neighbours + light + mesh) | 5,283 ms | 57.1 ms |
+| Second chunk mesh build | 2,965 ms | 22.0 ms |
+| Mesh rebuild with cached light | 499 ms | 10.1 ms |
+| LightEngine flood fill (34³) | 99–160 ms | 1.5 ms |
+| GameEngine init | 3,190 ms | 20.3 ms |
+| engine.update while walking | 3.3 ms/frame | 0.18 ms/frame |
+
+These are core CPU measurements, not a measured iPhone frame rate. The real-device FPS still needs to be read from the debug overlay (J) on an iPhone; no app or simulator was launched after this fix because the project owner asked the agent to stop launching them.
 
 ## iOS 18 simulator status
 
@@ -33,13 +58,14 @@ Last updated: December 22, 2026
 - The UI test bundle compiled. The `testWorldLoopCoversCoreActions` run did not start: the simulator had entered `Shutting Down` first, so `xcodebuild test-without-building` reported `Unable to find a device matching the provided destination specifier`. This was not a test assertion failure. Other Xcode builds on the host kept system load above 100 during the attempt, and the simulator was shut down again during a retry. The world/HUD/menu interaction test therefore remains unverified on the simulator.
 - `testAppLaunches` and `testWorldLoopCoversCoreActions` are in `Tests/LanternfallUITests/LanternfallUITests.swift` and must be run when the host is quiet:
   `xcodebuild test -project Lanternfall.xcodeproj -scheme Lanternfall -destination 'platform=iOS Simulator,name=Lanternfall iPhone 16 Pro iOS 18' -derivedDataPath build/DerivedDataUITest`
+- **After the frame-rate fix the project owner instructed the agent to stop opening the app and stop booting or launching any simulator.** No new screenshots, simulator runs, UI test runs or on-device FPS readings were taken after the performance, audio and streaming changes. Only builds and non-UI core tests were run. The earlier title-screen screenshot remains the only visual verification of the app itself.
 
 ## Feature notes and known limitations
 
 - The world is infinite and streamed, not a finite box. Chunk generation is deterministic for a seed and independent of generation order.
-- The visible surface layer is loaded around the player; lower layers stream in when the player descends. Initial chunk meshing runs serially in the background and can take several seconds on the Intel simulator.
+- The visible surface layer is loaded around the player; lower layers stream in when the player descends. Chunks are generated, lit and meshed one at a time on a background utility queue (nearest chunk first), and the main thread uploads at most two finished chunks per frame. The debug overlay will still show slow FPS on a heavily loaded host; the core timings above are the reliable comparison.
 - Mac left-click does not mine because it would conflict with HUD buttons; hold F mines/attacks and right-click uses/places. This is documented in `README.md`.
 - Controller input and hardware keyboard input are implemented through GameController and have not been tested with a physical controller or keyboard in this environment.
-- Audio is generated procedurally; it has been compiled but not listened to by the build agent, so audio quality and mix are unverified.
+- Audio is generated procedurally (original four-chord background loop, short effects, menu clicks) with separate Music and Sound sliders in Settings and Pause; it has been compiled but not listened to by the build agent, so audio quality, slider behaviour and mix are unverified.
 - No physical-device test was done. See `TEST_ON_DEVICE.md`.
 - UI tests cover app launch and an end-to-end world loop (new world, touch controls, mine/use, quick slot, craft/inventory/journal panels, pause, save and quit, load), but the world-loop test has only been compiled, not run to completion on the simulator. The manual checklist is the reliable end-to-end verification method until it passes.

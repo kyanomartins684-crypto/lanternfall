@@ -105,13 +105,16 @@ final class Phase2Tests: XCTestCase {
         engine.world.setBlock(1, y, 1, B.torch)
         XCTAssertEqual(engine.inventory.add("iron_ingot", count: 2), 0)
         engine.time = 0.42
+        engine.player.position = SIMD3(2.5, Float(y) + 1.0, 2.5)
         let id = UUID()
         XCTAssertNotNil(store.save(engine: engine, id: id))
         let list = store.list()
         XCTAssertEqual(list.count, 1)
         XCTAssertEqual(list.first?.name, "Round Trip")
         XCTAssertEqual(list.first?.mode, .creative)
-        guard let loaded = store.load(id: id) else {
+        // A fresh store instance on the same folder simulates quitting the app and reopening it.
+        let reopened = SaveStore(directory: dir)
+        guard let loaded = reopened.load(id: id) else {
             XCTFail("Saved world could not load")
             return
         }
@@ -120,7 +123,76 @@ final class Phase2Tests: XCTestCase {
         XCTAssertEqual(loaded.inventory.count(of: "iron_ingot"), 2)
         XCTAssertEqual(loaded.time, 0.42, accuracy: 0.0001)
         XCTAssertEqual(loaded.difficulty, .hard)
-        store.delete(id: id)
-        XCTAssertTrue(store.list().isEmpty)
+        XCTAssertEqual(loaded.player.position.x, 2.5, accuracy: 0.001)
+        XCTAssertEqual(loaded.player.position.z, 2.5, accuracy: 0.001)
+        reopened.delete(id: id)
+        XCTAssertTrue(reopened.list().isEmpty)
+    }
+
+    func testHungerDrainsAndEatingRestores() {
+        let engine = GameEngine(seed: 12345, mode: .survival)
+        engine.paused = true
+        engine.player.flying = true
+        engine.player.hunger = 12
+        engine.paused = false
+        engine.update(PlayerInput(), dt: 1.0)
+        engine.paused = true
+        XCTAssertLessThan(engine.player.hunger, 12, "Hunger drains while walking around")
+
+        XCTAssertEqual(engine.inventory.add("moonbread", count: 2), 0)
+        guard let slot = engine.inventory.slots.firstIndex(where: { $0.item == "moonbread" }) else {
+            XCTFail("Moonbread missing from inventory")
+            return
+        }
+        engine.moveSlotToQuick(slot, quickIndex: 7)
+        engine.selectQuick(7)
+        let before = engine.player.hunger
+        XCTAssertTrue(engine.eatSelected())
+        XCTAssertEqual(engine.player.hunger, min(100, before + 18), accuracy: 0.01, "Eating restores hunger")
+        XCTAssertEqual(engine.inventory.count(of: "moonbread"), 1, "Eating consumes one item")
+    }
+
+    func testDamageDeathAndSoulLanternRecovery() {
+        let engine = GameEngine(seed: 12345, mode: .survival)
+        engine.paused = true
+        let y = engine.world.highestSolidY(x: 5, z: 5)
+        let oldPos = SIMD3<Float>(5.5, Float(y) + 1.0, 5.5)
+        engine.player.position = oldPos
+        engine.player.health = 5
+        engine.damagePlayer(50, source: "test", ignoreArmor: true)
+        XCTAssertEqual(engine.player.health, 55, accuracy: 0.01, "Death restores part of health")
+        XCTAssertEqual(engine.player.position, engine.world.spawnPoint, "Death returns the player to spawn")
+        XCTAssertGreaterThanOrEqual(engine.player.hunger, 50)
+        XCTAssertEqual(engine.inventory.totalItemCount, 0, "Death drops the inventory into a soul lantern")
+        XCTAssertNotNil(engine.entities.first(where: { $0.kind == .soulLantern }))
+        // Walking back to the lantern recovers the starter items.
+        engine.player.position = oldPos
+        XCTAssertTrue(engine.collectSoulLantern())
+        XCTAssertNil(engine.entities.first(where: { $0.kind == .soulLantern }))
+        XCTAssertGreaterThan(engine.inventory.totalItemCount, 0, "Recovered items return to the inventory")
+    }
+
+    func testCreatureCombatWithWeapon() {
+        let engine = GameEngine(seed: 12345, mode: .survival)
+        engine.paused = true
+        guard let index = engine.entities.firstIndex(where: { $0.kind == .puffram }) else {
+            XCTFail("No puffram near spawn")
+            return
+        }
+        let id = engine.entities[index].id
+        let before = engine.entities[index].health
+        XCTAssertEqual(engine.inventory.add("blade_iron", count: 1), 0)
+        guard let slot = engine.inventory.slots.firstIndex(where: { $0.item == "blade_iron" }) else {
+            XCTFail("Blade missing from inventory")
+            return
+        }
+        engine.moveSlotToQuick(slot, quickIndex: 7)
+        engine.selectQuick(7)
+        engine.attack(targetID: id)
+        guard let after = engine.entities.firstIndex(where: { $0.id == id }) else {
+            XCTFail("Target vanished from a single hit")
+            return
+        }
+        XCTAssertEqual(before - engine.entities[after].health, 18, accuracy: 0.01, "Iron blade deals its weapon damage")
     }
 }

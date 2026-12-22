@@ -496,19 +496,19 @@ struct PausePanel: View {
         PanelContainer(title: "Paused", subtitle: "\(model.currentWorldName) · \(model.dayText) · \(model.weatherText)", close: { model.resumeGame() }) {
             HStack(alignment: .top, spacing: 14) {
                 VStack(spacing: 6) {
-                    Button("Resume") { model.resumeGame() }
+                    Button("Resume") { model.uiClick(); model.resumeGame() }
                         .buttonStyle(PrimaryPillButtonStyle())
                         .frame(maxWidth: .infinity)
                         .accessibilityIdentifier("resumeButton")
-                    Button("Save World") { model.saveCurrent() }
+                    Button("Save World") { model.uiClick(); model.saveCurrent() }
                         .buttonStyle(SecondaryPillButtonStyle())
                         .frame(maxWidth: .infinity)
                         .accessibilityIdentifier("saveButton")
-                    Button("Save & Quit to Title") { model.quitToTitle(save: true) }
+                    Button("Save & Quit to Title") { model.uiClick(); model.quitToTitle(save: true) }
                         .buttonStyle(SecondaryPillButtonStyle())
                         .frame(maxWidth: .infinity)
                         .accessibilityIdentifier("saveQuitButton")
-                    Button("Debug Menu") { model.openPanel(.debug) }
+                    Button("Debug Menu") { model.uiClick(); model.openPanel(.debug) }
                         .buttonStyle(SecondaryPillButtonStyle())
                         .frame(maxWidth: .infinity)
                         .accessibilityIdentifier("debugMenuButton")
@@ -535,6 +535,7 @@ struct PausePanel: View {
                         Slider(value: Binding(get: { model.lookSensitivity }, set: { model.setSensitivity($0) }), in: 0.3...2.5)
                         Text(String(format: "%.1f×", model.lookSensitivity)).font(.caption.monospacedDigit())
                     }
+                    AudioVolumeControls(model: model)
                     Toggle("Debug overlay (J)", isOn: Binding(get: { model.showDebugHUD }, set: { model.setDebugHUD($0) }))
                         .font(.system(size: 12, weight: .semibold))
                     Text("Keyboard: WASD, mouse look, F mine/attack, R or E use, Q eat, 1–8 quick slots, B pack, C craft, M journal, P pause, T fly (creative), J debug overlay.\nTouch: left stick moves, drag the view to look, hold Mine to break or attack, Use to place or talk.\nController: sticks move and look, A jumps, X uses, Y eats, B places, RT mines, LT sneaks.")

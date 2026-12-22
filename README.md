@@ -72,7 +72,7 @@ swift test -Xswiftc -disable-batch-mode
 | Glide (with a glider) | Hold Glide while falling | Hold Space while falling | — |
 | Debug overlay | Pause > Debug Menu | J | — |
 
-Touch controls can be turned off in Settings or the Pause menu when you use a keyboard, mouse or controller.
+Touch controls can be turned off in Settings or the Pause menu when you use a keyboard, mouse or controller. The same Settings sheet and Pause menu also show the full control list and two sliders for Music volume and Sound volume.
 
 ## Game features
 
@@ -87,7 +87,16 @@ Touch controls can be turned off in Settings or the Pause menu when you use a ke
 - **Saving**: multiple named worlds with seed, mode, difficulty, player, inventory, time, weather, bosses, crops, map and compressed player-modified chunks. Autosave every 60 seconds and when the app leaves the foreground.
 - **Menus**: title screen with world list, new-world sheet (name, seed, mode, difficulty), settings, pause, pack, crafting, journal and debug menu.
 - **Debug menu**: live FPS/chunk/draw counts, seed, position, light levels, entity count, time/weather, time-of-day buttons, heal, fly, debug kit, teleport to spawn and mode switching.
-- **Audio**: all sound is synthesized with AVAudioEngine: gentle evolving pad plus one-shot footstep, break, place, hit, hurt, pickup, craft, trade, eat, bow, boss and snuff sounds.
+- **Audio**: all sound is synthesized with AVAudioEngine: an original slow four-chord background music loop plus one-shot menu click, footstep, break, place, hit, hurt, pickup, craft, trade, eat, bow, boss and snuff sounds. Music and sound volumes have separate sliders in Settings and the Pause menu; the menu click plays on title, settings, world, pause and sheet buttons.
+
+## Performance
+
+- Chunks are generated, lit and meshed on a background utility queue; the render loop only copies pending vertex buffers and draws.
+- Lighting and meshing use a snapshot of the chunk and its neighbour borders. The world lock is held only for short copies, not during terrain generation or greedy meshing.
+- Terrain column heights, biomes and raw samples are cached per generator. Neighbouring columns share noise samples, which removes most of the noise work per chunk.
+- Only the visible surface layer is requested at first, starting with the chunk under the player, and the layer above or below is loaded only near its boundary. Vertical and diagonal neighbour chunks are no longer generated just to mesh one chunk.
+- Column lookup uses lightweight `BlockTraits` instead of copying full block definitions in hot loops.
+- The debug overlay (J) and Debug Menu show live FPS. Frame rate on a real iPhone has not yet been measured; see `TEST_ON_DEVICE.md`.
 
 ## Project layout
 

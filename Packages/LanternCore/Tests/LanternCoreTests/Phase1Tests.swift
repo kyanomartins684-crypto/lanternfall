@@ -1,5 +1,6 @@
 import XCTest
 @testable import LanternCore
+import simd
 
 final class Phase1Tests: XCTestCase {
     func testCatalogsLoad() {
@@ -78,6 +79,29 @@ final class Phase1Tests: XCTestCase {
             XCTAssertGreaterThanOrEqual(v.z, 0)
             XCTAssertLessThanOrEqual(v.z, 32)
         }
+    }
+
+    func testMeshTriangleWindingMatchesFaceNormals() {
+        // The Metal renderer treats clockwise triangles as front-facing (standard right-handed
+        // view with Metal's top-left viewport flip). Geometry triangles must therefore wind
+        // counter-clockwise around their outward face normal.
+        let world = World(seed: 12345)
+        let mesh = world.buildMesh(ChunkCoordinate(x: 0, y: 2, z: 0))
+        let v = mesh.opaque.vertices
+        let idx = mesh.opaque.indices
+        var checked = 0
+        for t in stride(from: 0, to: idx.count, by: 3) {
+            let a = v[Int(idx[t])], b = v[Int(idx[t + 1])], c = v[Int(idx[t + 2])]
+            guard let face = BlockFace(rawValue: a.face) else { XCTFail("Bad face index"); return }
+            let pa = SIMD3<Float>(a.x, a.y, a.z)
+            let pb = SIMD3<Float>(b.x, b.y, b.z)
+            let pc = SIMD3<Float>(c.x, c.y, c.z)
+            let cross = simd_cross(pb - pa, pc - pa)
+            XCTAssertGreaterThan(simd_dot(cross, face.normal), 0, "Triangle winds inward on \(face)")
+            checked += 1
+            if checked >= 500 { break }
+        }
+        XCTAssertGreaterThan(checked, 50, "Chunk should have opaque triangles")
     }
 
     func testRaycastAndCollision() {

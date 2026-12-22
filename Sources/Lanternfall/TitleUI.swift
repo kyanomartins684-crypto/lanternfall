@@ -63,6 +63,7 @@ struct TitleView: View {
                 .fixedSize(horizontal: false, vertical: true)
             VStack(spacing: 8) {
                 Button {
+                    model.uiClick()
                     showNewWorld = true
                 } label: {
                     Label("New World", systemImage: "sparkles")
@@ -72,6 +73,7 @@ struct TitleView: View {
                 .accessibilityIdentifier("newWorldButton")
 
                 Button {
+                    model.uiClick()
                     showSettings = true
                 } label: {
                     Label("Settings", systemImage: "slider.horizontal.3")
@@ -82,6 +84,7 @@ struct TitleView: View {
 
 #if os(macOS)
                 Button {
+                    model.uiClick()
                     NSApp.terminate(nil)
                 } label: {
                     Label("Quit", systemImage: "power")
@@ -122,7 +125,11 @@ struct TitleView: View {
                 ScrollView {
                     VStack(spacing: 7) {
                         ForEach(model.worlds) { info in
-                            SavedWorldRow(info: info, load: { model.loadWorld(info) }, delete: {
+                            SavedWorldRow(info: info, load: {
+                                model.uiClick()
+                                model.loadWorld(info)
+                            }, delete: {
+                                model.uiClick()
                                 pendingDelete = info
                                 showDeleteAlert = true
                             })
@@ -231,9 +238,13 @@ struct NewWorldSheet: View {
                     .fixedSize(horizontal: false, vertical: true)
                 HStack {
                     Spacer()
-                    Button("Cancel") { dismiss() }
+                    Button("Cancel") {
+                        model.uiClick()
+                        dismiss()
+                    }
                         .buttonStyle(SecondaryPillButtonStyle())
                     Button("Create World") {
+                        model.uiClick()
                         model.createWorld(name: name, seedText: seedText, mode: mode, difficulty: difficulty)
                         dismiss()
                     }
@@ -279,12 +290,16 @@ struct TitleSettingsSheet: View {
                     Slider(value: Binding(get: { model.lookSensitivity }, set: { model.setSensitivity($0) }), in: 0.3...2.5)
                     Text(String(format: "%.1f×", model.lookSensitivity)).monospacedDigit().foregroundStyle(.white.opacity(0.75))
                 }
+                AudioVolumeControls(model: model)
                 Text("On iPhone and iPad, drag the left stick to move and drag the rest of the screen to look. Turn touch controls off when you use a keyboard, mouse or controller.")
                     .font(.caption)
                     .foregroundStyle(.white.opacity(0.6))
                 HStack {
                     Spacer()
-                    Button("Done") { dismiss() }
+                    Button("Done") {
+                        model.uiClick()
+                        dismiss()
+                    }
                         .buttonStyle(PrimaryPillButtonStyle())
                         .accessibilityIdentifier("settingsDoneButton")
                 }
@@ -293,6 +308,30 @@ struct TitleSettingsSheet: View {
             .frame(maxWidth: 480)
             .background(Color.black.opacity(0.35), in: RoundedRectangle(cornerRadius: 18))
             .padding(16)
+        }
+    }
+}
+
+/// Shared music and sound-effect volume sliders used by the title settings sheet and pause menu.
+struct AudioVolumeControls: View {
+    @ObservedObject var model: GameModel
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 8) {
+                Image(systemName: "music.note").foregroundStyle(.white.opacity(0.75))
+                Text("Music volume").font(.system(size: 12, weight: .semibold)).foregroundStyle(.white)
+                Slider(value: Binding(get: { model.musicVolume }, set: { model.setMusicVolume($0) }), in: 0...1)
+                    .accessibilityIdentifier("musicVolumeSlider")
+                Text("\(Int(model.musicVolume * 100))%").font(.caption.monospacedDigit()).foregroundStyle(.white.opacity(0.75)).frame(width: 38, alignment: .trailing)
+            }
+            HStack(spacing: 8) {
+                Image(systemName: "speaker.wave.2").foregroundStyle(.white.opacity(0.75))
+                Text("Sound volume").font(.system(size: 12, weight: .semibold)).foregroundStyle(.white)
+                Slider(value: Binding(get: { model.sfxVolume }, set: { model.setSfxVolume($0) }), in: 0...1)
+                    .accessibilityIdentifier("sfxVolumeSlider")
+                Text("\(Int(model.sfxVolume * 100))%").font(.caption.monospacedDigit()).foregroundStyle(.white.opacity(0.75)).frame(width: 38, alignment: .trailing)
+            }
         }
     }
 }

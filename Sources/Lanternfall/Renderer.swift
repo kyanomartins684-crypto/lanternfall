@@ -61,7 +61,7 @@ final class Renderer: NSObject, MTKViewDelegate {
     private let stateLock = NSLock()
     private var pendingCoords: [ChunkCoordinate] = []
     private var requested: Set<ChunkCoordinate> = []
-    private let buildQueue = DispatchQueue(label: "lanternfall.chunkbuild", qos: .userInitiated)
+    private let buildQueue = DispatchQueue(label: "lanternfall.chunkbuild", qos: .utility)
     private var chunksBuilt: Set<ChunkCoordinate> = []
     private var pendingMeshData: [(ChunkCoordinate, ChunkMeshData)] = []
     private var lastStreamTime: CFTimeInterval = 0
@@ -188,6 +188,12 @@ final class Renderer: NSObject, MTKViewDelegate {
                 coords.append(ChunkCoordinate(x: pcx + dx, y: layer, z: pcz + dz))
             }
         }
+        // Build the chunk under the player first, then the nearest ring, so terrain appears quickly.
+        coords.sort { a, b in
+            let da = (a.x - pcx) * (a.x - pcx) + (a.z - pcz) * (a.z - pcz)
+            let db = (b.x - pcx) * (b.x - pcx) + (b.z - pcz) * (b.z - pcz)
+            return da < db
+        }
         enqueue(coords)
     }
 
@@ -218,9 +224,11 @@ final class Renderer: NSObject, MTKViewDelegate {
     }
 
     private func uploadPending() {
+        // Upload at most two finished chunks per frame so buffer creation never stalls a frame.
         stateLock.lock()
-        let items = pendingMeshData
-        pendingMeshData.removeAll()
+        let take = min(pendingMeshData.count, 2)
+        let items = Array(pendingMeshData.prefix(take))
+        pendingMeshData.removeFirst(take)
         stateLock.unlock()
         for (coord, data) in items {
             let mesh = meshes[coord] ?? ChunkRenderMesh(coord: coord)
@@ -262,9 +270,13 @@ final class Renderer: NSObject, MTKViewDelegate {
             for dz in -radius...radius where dx * dx + dz * dz <= radius * radius + 1 {
                 wanted.append(ChunkCoordinate(x: pcx + dx, y: layer, z: pcz + dz))
                 if dx * dx + dz * dz <= 2 {
-                    // Load neighbouring vertical layers near the player for caves and tall builds.
-                    wanted.append(ChunkCoordinate(x: pcx + dx, y: layer + 1, z: pcz + dz))
-                    if engine.player.position.y < Float(layer * 32) + 6 {
+                    // Only load the chunk layer above when the player is near this layer's ceiling,
+                    // and the layer below when near its floor. Requesting both at all times tripled
+                    // the number of terrain chunks that had to be generated on the surface.
+                    if p.y > Float((layer + 1) * 32) - 6 {
+                        wanted.append(ChunkCoordinate(x: pcx + dx, y: layer + 1, z: pcz + dz))
+                    }
+                    if p.y < Float(layer * 32) + 3 {
                         wanted.append(ChunkCoordinate(x: pcx + dx, y: layer - 1, z: pcz + dz))
                     }
                 }
@@ -354,7 +366,9 @@ final class Renderer: NSObject, MTKViewDelegate {
 
         encoder.setDepthStencilState(depthState)
         encoder.setCullMode(.back)
-        encoder.setFrontFacing(.counterClockwise)
+        // Quads are built counter-clockwise in world space (+Y up). Metal's clip space has +Y up
+        // and treats clockwise triangles as front-facing, so use clockwise front faces here.
+        encoder.setFrontFacing(.clockwise)
         encoder.setVertexBytes(&uniforms, length: MemoryLayout<Uniforms>.stride, index: 1)
         encoder.setFragmentBytes(&uniforms, length: MemoryLayout<Uniforms>.stride, index: 1)
         encoder.setFragmentTexture(atlasTexture, index: 0)

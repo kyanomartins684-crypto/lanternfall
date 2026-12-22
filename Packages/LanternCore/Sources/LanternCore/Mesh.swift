@@ -88,6 +88,61 @@ public struct ChunkMeshData: Sendable {
     public var triangleCount: Int { (opaque.indices.count + cutout.indices.count + translucent.indices.count) / 3 }
 }
 
+/// Immutable copy of one chunk plus its one-block margin and its packed light map.
+/// Lighting and meshing read only this snapshot, so they never hold the world lock.
+struct MeshSnapshot {
+    static let margin = 34
+    let chunkX: Int
+    let chunkY: Int
+    let chunkZ: Int
+    let seed: Int
+    /// 34x34x34 blocks in local coordinates -1...32, indexed (y * 34 + z) * 34 + x after +1 shift.
+    let blocks: [BlockID]
+    /// 32x32x32 packed light, indexed (y * 32 + z) * 32 + x.
+    let light: [UInt8]
+
+    init(coord: ChunkCoordinate, seed: Int, blocks: [BlockID], light: [UInt8]) {
+        self.chunkX = coord.x
+        self.chunkY = coord.y
+        self.chunkZ = coord.z
+        self.seed = seed
+        self.blocks = blocks
+        self.light = light
+    }
+
+    @inline(__always)
+    func blockLocal(_ lx: Int, _ ly: Int, _ lz: Int) -> BlockID {
+        blocks[((ly + 1) * 34 + (lz + 1)) * 34 + (lx + 1)]
+    }
+
+    @inline(__always)
+    func block(_ wx: Int, _ wy: Int, _ wz: Int) -> BlockID {
+        let lx = wx - chunkX * 32, ly = wy - chunkY * 32, lz = wz - chunkZ * 32
+        if lx < -1 || lx > 32 || ly < -1 || ly > 32 || lz < -1 || lz > 32 {
+            if wy < 0 { return B.deeprock }
+            return B.air
+        }
+        return blocks[((ly + 1) * 34 + (lz + 1)) * 34 + (lx + 1)]
+    }
+
+    @inline(__always)
+    func isOpaqueFullCube(_ wx: Int, _ wy: Int, _ wz: Int) -> Bool {
+        BlockCatalog.shared.trait(block(wx, wy, wz)).opaqueCube
+    }
+
+    @inline(__always)
+    func lightAt(_ wx: Int, _ wy: Int, _ wz: Int) -> (block: UInt8, sky: UInt8) {
+        let lx = wx - chunkX * 32, ly = wy - chunkY * 32, lz = wz - chunkZ * 32
+        if lx >= 0, lx < 32, ly >= 0, ly < 32, lz >= 0, lz < 32 {
+            let packed = light[(ly * 32 + lz) * 32 + lx]
+            return (packed >> 4, packed & 0x0F)
+        }
+        let t = BlockCatalog.shared.trait(block(wx, wy, wz))
+        if t.opaqueCube { return (t.light, 0) }
+        return (t.light, 15)
+    }
+}
+
 public enum ChunkMesher {
     private struct MaskCell: Equatable {
         var tile: UInt16
@@ -103,15 +158,42 @@ public enum ChunkMesher {
     private static let atlas = TextureAtlas.shared
     private static let catalog = BlockCatalog.shared
 
-    public static func build(coord: ChunkCoordinate, chunk: Chunk, world: World) -> ChunkMeshData {
+    static func build(coord: ChunkCoordinate, snapshot: MeshSnapshot) -> ChunkMeshData {
         var out = ChunkMeshData()
         let ox = coord.x * 32, oy = coord.y * 32, oz = coord.z * 32
 
         // 1. Greedy meshed full cubes, one rendering layer at a time.
-        for layer in [RenderLayer.opaque, RenderLayer.cutout, RenderLayer.translucent] {
+        // One 32^3 scan with reference-free traits records the tight bounds of each layer and
+        // whether any custom-shape blocks exist. Most surface chunks only need a few y slices.
+        let traits = catalog.traits
+        let blocks = snapshot.blocks
+        var boundsO = LayerBounds(), boundsC = LayerBounds(), boundsT = LayerBounds()
+        var hasCustom = false
+        for ly in 0..<32 {
+            for lz in 0..<32 {
+                let base = ((ly + 1) * 34 + (lz + 1)) * 34 + 1
+                for lx in 0..<32 {
+                    let id = blocks[base + lx]
+                    if id == B.air { continue }
+                    let t = traits[Int(id)]
+                    if t.shape == .cube {
+                        switch t.layer {
+                        case .opaque: boundsO.add(lx, ly, lz)
+                        case .cutout: boundsC.add(lx, ly, lz)
+                        case .translucent: boundsT.add(lx, ly, lz)
+                        case .none: break
+                        }
+                    } else if t.shape != .none {
+                        hasCustom = true
+                    }
+                }
+            }
+        }
+        let layers: [(RenderLayer, LayerBounds)] = [(.opaque, boundsO), (.cutout, boundsC), (.translucent, boundsT)]
+        for (layer, bounds) in layers where !bounds.isEmpty {
             var target = MeshBuffer()
             for face in BlockFace.allCases {
-                greedyLayer(face: face, layer: layer, ox: ox, oy: oy, oz: oz, chunk: chunk, world: world, out: &target)
+                greedyLayer(face: face, layer: layer, bounds: bounds, ox: ox, oy: oy, oz: oz, snapshot: snapshot, out: &target)
             }
             switch layer {
             case .opaque: out.opaque.append(target)
@@ -122,126 +204,150 @@ public enum ChunkMesher {
         }
 
         // 2. Custom shapes, plants and liquids.
+        if hasCustom {
         for ly in 0..<32 {
             for lz in 0..<32 {
                 for lx in 0..<32 {
-                    let id = chunk.getLocal(lx, ly, lz)
+                    let id = snapshot.blockLocal(lx, ly, lz)
                     if id == B.air { continue }
+                    let t = traits[Int(id)]
+                    if t.shape == .cube || t.shape == .none { continue }
                     let def = catalog[id]
-                    if def.shape == .cube || def.shape == .none { continue }
                     let wx = ox + lx, wy = oy + ly, wz = oz + lz
-                    let variant = Int(MathUtil.hash(wx, wy, wz, seed: Int(truncatingIfNeeded: world.seed) &+ 771) % 3)
+                    let variant = Int(MathUtil.hash(wx, wy, wz, seed: snapshot.seed &+ 771) % 3)
                     switch def.shape {
                     case .liquid:
-                        addLiquid(def: def, x: wx, y: wy, z: wz, chunk: chunk, lx: lx, ly: ly, lz: lz, world: world, out: &out)
+                        addLiquid(def: def, x: wx, y: wy, z: wz, snapshot: snapshot, out: &out)
                     case .cross:
-                        addCross(def: def, x: wx, y: wy, z: wz, variant: variant, world: world, out: &out)
+                        addCross(def: def, x: wx, y: wy, z: wz, variant: variant, snapshot: snapshot, out: &out)
                     case .slab:
-                        addCustom(def: def, variant: variant, world: world, x: wx, y: wy, z: wz, boxes: [Box(SIMD3(0, 0, 0), SIMD3(1, 0.5, 1))], out: &out)
+                        addCustom(def: def, variant: variant, snapshot: snapshot, x: wx, y: wy, z: wz, boxes: [Box(SIMD3(0, 0, 0), SIMD3(1, 0.5, 1))], out: &out)
                     case .stairs:
-                        addCustom(def: def, variant: variant, world: world, x: wx, y: wy, z: wz, boxes: [
+                        addCustom(def: def, variant: variant, snapshot: snapshot, x: wx, y: wy, z: wz, boxes: [
                             Box(SIMD3(0, 0, 0), SIMD3(1, 0.5, 1)),
                             Box(SIMD3(0, 0.5, 0.5), SIMD3(1, 1, 1)),
                         ], out: &out)
                     case .fence:
                         var boxes = [Box(SIMD3(0.375, 0, 0.375), SIMD3(0.625, 1, 0.625))]
-                        if connectsFence(world.meshBlock(wx + 1, wy, wz)) { boxes += [Box(SIMD3(0.625, 0.25, 0.4375), SIMD3(1, 0.4375, 0.5625)), Box(SIMD3(0.625, 0.625, 0.4375), SIMD3(1, 0.8125, 0.5625))] }
-                        if connectsFence(world.meshBlock(wx - 1, wy, wz)) { boxes += [Box(SIMD3(0, 0.25, 0.4375), SIMD3(0.375, 0.4375, 0.5625)), Box(SIMD3(0, 0.625, 0.4375), SIMD3(0.375, 0.8125, 0.5625))] }
-                        if connectsFence(world.meshBlock(wx, wy, wz + 1)) { boxes += [Box(SIMD3(0.4375, 0.25, 0.625), SIMD3(0.5625, 0.4375, 1)), Box(SIMD3(0.4375, 0.625, 0.625), SIMD3(0.5625, 0.8125, 1))] }
-                        if connectsFence(world.meshBlock(wx, wy, wz - 1)) { boxes += [Box(SIMD3(0.4375, 0.25, 0), SIMD3(0.5625, 0.4375, 0.375)), Box(SIMD3(0.4375, 0.625, 0), SIMD3(0.5625, 0.8125, 0.375))] }
-                        addCustom(def: def, variant: variant, world: world, x: wx, y: wy, z: wz, boxes: boxes, out: &out)
+                        if connectsFence(snapshot.block(wx + 1, wy, wz)) { boxes += [Box(SIMD3(0.625, 0.25, 0.4375), SIMD3(1, 0.4375, 0.5625)), Box(SIMD3(0.625, 0.625, 0.4375), SIMD3(1, 0.8125, 0.5625))] }
+                        if connectsFence(snapshot.block(wx - 1, wy, wz)) { boxes += [Box(SIMD3(0, 0.25, 0.4375), SIMD3(0.375, 0.4375, 0.5625)), Box(SIMD3(0, 0.625, 0.4375), SIMD3(0.375, 0.8125, 0.5625))] }
+                        if connectsFence(snapshot.block(wx, wy, wz + 1)) { boxes += [Box(SIMD3(0.4375, 0.25, 0.625), SIMD3(0.5625, 0.4375, 1)), Box(SIMD3(0.4375, 0.625, 0.625), SIMD3(0.5625, 0.8125, 1))] }
+                        if connectsFence(snapshot.block(wx, wy, wz - 1)) { boxes += [Box(SIMD3(0.4375, 0.25, 0), SIMD3(0.5625, 0.4375, 0.375)), Box(SIMD3(0.4375, 0.625, 0), SIMD3(0.5625, 0.8125, 0.375))] }
+                        addCustom(def: def, variant: variant, snapshot: snapshot, x: wx, y: wy, z: wz, boxes: boxes, out: &out)
                     case .door:
-                        addCustom(def: def, variant: variant, world: world, x: wx, y: wy, z: wz, boxes: [Box(SIMD3(0.06, 0, 0), SIMD3(0.94, 0.94, 0.16))], out: &out)
+                        addCustom(def: def, variant: variant, snapshot: snapshot, x: wx, y: wy, z: wz, boxes: [Box(SIMD3(0.06, 0, 0), SIMD3(0.94, 0.94, 0.16))], out: &out)
                     case .trapdoor:
-                        addCustom(def: def, variant: variant, world: world, x: wx, y: wy, z: wz, boxes: [Box(SIMD3(0, 0, 0), SIMD3(1, 0.1875, 1))], out: &out)
+                        addCustom(def: def, variant: variant, snapshot: snapshot, x: wx, y: wy, z: wz, boxes: [Box(SIMD3(0, 0, 0), SIMD3(1, 0.1875, 1))], out: &out)
                     case .ladder:
-                        addCustom(def: def, variant: variant, world: world, x: wx, y: wy, z: wz, boxes: [Box(SIMD3(0.08, 0, 0.02), SIMD3(0.92, 1, 0.1))], out: &out)
+                        addCustom(def: def, variant: variant, snapshot: snapshot, x: wx, y: wy, z: wz, boxes: [Box(SIMD3(0.08, 0, 0.02), SIMD3(0.92, 1, 0.1))], out: &out)
                     case .small:
                         let h: Float = (def.key == "torch" || def.key == "lantern") ? 0.72 : 0.68
-                        addCustom(def: def, variant: variant, world: world, x: wx, y: wy, z: wz, boxes: [Box(SIMD3(0.375, 0, 0.375), SIMD3(0.625, h, 0.625))], out: &out)
+                        addCustom(def: def, variant: variant, snapshot: snapshot, x: wx, y: wy, z: wz, boxes: [Box(SIMD3(0.375, 0, 0.375), SIMD3(0.625, h, 0.625))], out: &out)
                     case .wire:
-                        addCustom(def: def, variant: variant, world: world, x: wx, y: wy, z: wz, boxes: [Box(SIMD3(0, 0, 0.42), SIMD3(1, 0.07, 0.58))], out: &out)
+                        addCustom(def: def, variant: variant, snapshot: snapshot, x: wx, y: wy, z: wz, boxes: [Box(SIMD3(0, 0, 0.42), SIMD3(1, 0.07, 0.58))], out: &out)
                     default: break
                     }
                 }
             }
         }
+        }
         return out
     }
 
     private static func connectsFence(_ id: BlockID) -> Bool {
-        let d = catalog[id]
+        let d = catalog.trait(id)
         return d.solid && !d.liquid && d.shape != .fence || d.shape == .fence
     }
 
     // MARK: Greedy cube mesher
 
-    private static func greedyLayer(face: BlockFace, layer: RenderLayer, ox: Int, oy: Int, oz: Int, chunk: Chunk, world: World, out: inout MeshBuffer) {
-        let n = face.normalInt
+    private struct LayerBounds {
+        var minX = 32, maxX = -1, minY = 32, maxY = -1, minZ = 32, maxZ = -1
+        var isEmpty: Bool { maxX < minX }
+        mutating func add(_ x: Int, _ y: Int, _ z: Int) {
+            if x < minX { minX = x }; if x > maxX { maxX = x }
+            if y < minY { minY = y }; if y > maxY { maxY = y }
+            if z < minZ { minZ = z }; if z > maxZ { maxZ = z }
+        }
+    }
+
+    private static func greedyLayer(face: BlockFace, layer: RenderLayer, bounds: LayerBounds, ox: Int, oy: Int, oz: Int, snapshot: MeshSnapshot, out: inout MeshBuffer) {
+        let traits = catalog.traits
+        let blocks = snapshot.blocks
         let right: SIMD3<Int>
         let up: SIMD3<Int>
+        // Ranges of s (slice axis), u and v (mask axes) restricted to this layer's bounds.
+        let s0: Int, s1: Int, u0: Int, u1: Int, v0: Int, v1: Int
         switch face {
-        case .posX: right = SIMD3(0, 0, -1); up = SIMD3(0, 1, 0)
-        case .negX: right = SIMD3(0, 0, 1); up = SIMD3(0, 1, 0)
-        case .posY: right = SIMD3(1, 0, 0); up = SIMD3(0, 0, -1)
-        case .negY: right = SIMD3(1, 0, 0); up = SIMD3(0, 0, 1)
-        case .posZ: right = SIMD3(1, 0, 0); up = SIMD3(0, 1, 0)
-        case .negZ: right = SIMD3(-1, 0, 0); up = SIMD3(0, 1, 0)
+        case .posX:
+            right = SIMD3(0, 0, -1); up = SIMD3(0, 1, 0)
+            s0 = bounds.minX; s1 = bounds.maxX; v0 = bounds.minY; v1 = bounds.maxY; u0 = 31 - bounds.maxZ; u1 = 31 - bounds.minZ
+        case .negX:
+            right = SIMD3(0, 0, 1); up = SIMD3(0, 1, 0)
+            s0 = bounds.minX; s1 = bounds.maxX; v0 = bounds.minY; v1 = bounds.maxY; u0 = bounds.minZ; u1 = bounds.maxZ
+        case .posY:
+            right = SIMD3(1, 0, 0); up = SIMD3(0, 0, -1)
+            s0 = bounds.minY; s1 = bounds.maxY; u0 = bounds.minX; u1 = bounds.maxX; v0 = 31 - bounds.maxZ; v1 = 31 - bounds.minZ
+        case .negY:
+            right = SIMD3(1, 0, 0); up = SIMD3(0, 0, 1)
+            s0 = bounds.minY; s1 = bounds.maxY; u0 = bounds.minX; u1 = bounds.maxX; v0 = bounds.minZ; v1 = bounds.maxZ
+        case .posZ:
+            right = SIMD3(1, 0, 0); up = SIMD3(0, 1, 0)
+            s0 = bounds.minZ; s1 = bounds.maxZ; u0 = bounds.minX; u1 = bounds.maxX; v0 = bounds.minY; v1 = bounds.maxY
+        case .negZ:
+            right = SIMD3(-1, 0, 0); up = SIMD3(0, 1, 0)
+            s0 = bounds.minZ; s1 = bounds.maxZ; u0 = 31 - bounds.maxX; u1 = 31 - bounds.minX; v0 = bounds.minY; v1 = bounds.maxY
         }
+        let nx = face.normalInt.x, ny = face.normalInt.y, nz = face.normalInt.z
 
-        for s in 0..<32 {
+        for s in s0...s1 {
             var mask = [MaskCell?](repeating: nil, count: 1024)
-            for v in 0..<32 {
-                for u in 0..<32 {
-                    let blockLocal: SIMD3<Int>
-                    let planeLocal: SIMD3<Int>
+            for v in v0...v1 {
+                for u in u0...u1 {
+                    let bx: Int, by: Int, bz: Int
                     switch face {
-                    case .posX:
-                        blockLocal = SIMD3(s, v, 31 - u); planeLocal = SIMD3(s + 1, v, 32 - u)
-                    case .negX:
-                        blockLocal = SIMD3(s, v, u); planeLocal = SIMD3(s, v, u)
-                    case .posY:
-                        blockLocal = SIMD3(u, s, 31 - v); planeLocal = SIMD3(u, s + 1, 32 - v)
-                    case .negY:
-                        blockLocal = SIMD3(u, s, v); planeLocal = SIMD3(u, s, v)
-                    case .posZ:
-                        blockLocal = SIMD3(u, v, s); planeLocal = SIMD3(u, v, s + 1)
-                    case .negZ:
-                        blockLocal = SIMD3(31 - u, v, s); planeLocal = SIMD3(32 - u, v, s)
+                    case .posX: bx = s; by = v; bz = 31 - u
+                    case .negX: bx = s; by = v; bz = u
+                    case .posY: bx = u; by = s; bz = 31 - v
+                    case .negY: bx = u; by = s; bz = v
+                    case .posZ: bx = u; by = v; bz = s
+                    case .negZ: bx = 31 - u; by = v; bz = s
                     }
-                    let wx = ox + blockLocal.x, wy = oy + blockLocal.y, wz = oz + blockLocal.z
-                    let id = chunk.getLocal(blockLocal.x, blockLocal.y, blockLocal.z)
-                    let def = catalog[id]
-                    guard def.shape == .cube, def.layer == layer else { continue }
-                    let nx = wx + n.x, ny = wy + n.y, nz = wz + n.z
-                    let neighbor = world.meshDefinition(nx, ny, nz)
-                    guard shouldDraw(def: def, neighbor: neighbor) else { continue }
+                    let id = blocks[((by + 1) * 34 + (bz + 1)) * 34 + (bx + 1)]
+                    if id == B.air { continue }
+                    let t = traits[Int(id)]
+                    guard t.shape == .cube, t.layer == layer else { continue }
+                    let wx = ox + bx, wy = oy + by, wz = oz + bz
+                    let nxw = wx + nx, nyw = wy + ny, nzw = wz + nz
+                    let neighborID = snapshot.block(nxw, nyw, nzw)
+                    // Hidden faces: same transparent block next door or an opaque full cube.
+                    if neighborID == id && layer != .opaque { continue }
+                    if traits[Int(neighborID)].opaqueCube { continue }
 
-                    let light = world.light(nx, ny, nz)
+                    let light = snapshot.lightAt(nxw, nyw, nzw)
                     let bl = Int(light.block & 15), sl = Int(light.sky & 15)
-                    let ao = ambientOcclusion(wx: wx, wy: wy, wz: wz, n: n, right: right, up: up, world: world)
-                    let variant = Int(MathUtil.hash(wx, wy, wz, seed: Int(truncatingIfNeeded: world.seed) &+ 771) % 3)
-                    let texFace = textureFace(for: face)
-                    let tile = atlas.tileIndex(block: def, face: texFace, variant: variant)
-                    _ = planeLocal
+                    let ao = ambientOcclusion(wx: wx, wy: wy, wz: wz, n: face.normalInt, right: right, up: up, snapshot: snapshot)
+                    let variant = Int(MathUtil.hash(wx, wy, wz, seed: snapshot.seed &+ 771) % 3)
+                    let def = catalog[id]
+                    let tile = atlas.tileIndex(block: def, face: textureFace(for: face), variant: variant)
                     mask[v * 32 + u] = MaskCell(tile: UInt16(tile), blockLight: UInt8(bl), skyLight: UInt8(sl), ao: ao, anim: 0, face: UInt8(face.rawValue))
                 }
             }
             // Greedy rectangle extraction.
             var used = [Bool](repeating: false, count: 1024)
-            for v in 0..<32 {
-                var u = 0
-                while u < 32 {
+            for v in v0...v1 {
+                var u = u0
+                while u <= u1 {
                     let idx = v * 32 + u
                     guard !used[idx], let cell = mask[idx] else { u += 1; continue }
                     var w = 1
-                    while u + w < 32 {
+                    while u + w <= u1 {
                         let j = v * 32 + u + w
                         if used[j] || mask[j] != cell { break }
                         w += 1
                     }
                     var h = 1
-                    heightLoop: while v + h < 32 {
+                    heightLoop: while v + h <= v1 {
                         for k in 0..<w {
                             let j = (v + h) * 32 + u + k
                             if used[j] || mask[j] != cell { break heightLoop }
@@ -281,16 +387,9 @@ public enum ChunkMesher {
         }
     }
 
-    private static func shouldDraw(def: BlockDefinition, neighbor: BlockDefinition) -> Bool {
-        if neighbor.id == def.id && def.layer != .opaque { return false }
-        let neighborOpaque = neighbor.shape == .cube && neighbor.solid && !neighbor.transparent && neighbor.layer == .opaque
-        if neighborOpaque { return false }
-        return true
-    }
-
-    private static func ambientOcclusion(wx: Int, wy: Int, wz: Int, n: SIMD3<Int>, right: SIMD3<Int>, up: SIMD3<Int>, world: World) -> UInt8 {
+    private static func ambientOcclusion(wx: Int, wy: Int, wz: Int, n: SIMD3<Int>, right: SIMD3<Int>, up: SIMD3<Int>, snapshot: MeshSnapshot) -> UInt8 {
         let front = SIMD3(wx + n.x, wy + n.y, wz + n.z)
-        func occ(_ p: SIMD3<Int>) -> Bool { world.isOpaqueFullCube(p.x, p.y, p.z) }
+        func occ(_ p: SIMD3<Int>) -> Bool { snapshot.isOpaqueFullCube(p.x, p.y, p.z) }
         func offset(_ base: SIMD3<Int>, _ dir: SIMD3<Int>, _ amount: Int) -> SIMD3<Int> {
             SIMD3(base.x + dir.x * amount, base.y + dir.y * amount, base.z + dir.z * amount)
         }
@@ -336,7 +435,7 @@ public enum ChunkMesher {
         }
     }
 
-    private static func addCustom(def: BlockDefinition, variant: Int, world: World, x: Int, y: Int, z: Int, boxes: [Box], out: inout ChunkMeshData) {
+    private static func addCustom(def: BlockDefinition, variant: Int, snapshot: MeshSnapshot, x: Int, y: Int, z: Int, boxes: [Box], out: inout ChunkMeshData) {
         var buf = MeshBuffer()
         let lx = Float(x), ly = Float(y), lz = Float(z)
         for box in boxes {
@@ -351,7 +450,7 @@ public enum ChunkMesher {
                 case .posZ: onBoundary = box.max.z >= 1
                 case .negZ: onBoundary = box.min.z <= 0
                 }
-                if onBoundary && world.isOpaqueFullCube(x + face.normalInt.x, y + face.normalInt.y, z + face.normalInt.z) { continue }
+                if onBoundary && snapshot.isOpaqueFullCube(x + face.normalInt.x, y + face.normalInt.y, z + face.normalInt.z) { continue }
                 let tile: Int
                 if def.key == "ladder" {
                     tile = atlas.tileIndex(key: def.primaryTextureKey, variant: variant)
@@ -359,7 +458,7 @@ public enum ChunkMesher {
                     tile = atlas.tileIndex(block: def, face: face, variant: variant)
                 }
                 let (origin, right, up) = boxFace(face: face, box: box, base: SIMD3(lx, ly, lz))
-                let light = world.light(x + face.normalInt.x, y + face.normalInt.y, z + face.normalInt.z)
+                let light = snapshot.lightAt(x + face.normalInt.x, y + face.normalInt.y, z + face.normalInt.z)
                 appendQuad(to: &buf, origin: origin, right: right, up: up, width: 1, height: 1, face: face, tile: tile, blockLight: Int(light.block), skyLight: Int(light.sky), aoTuple: 0xFF, anim: 0)
             }
         }
@@ -384,11 +483,11 @@ public enum ChunkMesher {
         }
     }
 
-    private static func addCross(def: BlockDefinition, x: Int, y: Int, z: Int, variant: Int, world: World, out: inout ChunkMeshData) {
+    private static func addCross(def: BlockDefinition, x: Int, y: Int, z: Int, variant: Int, snapshot: MeshSnapshot, out: inout ChunkMeshData) {
         var buf = MeshBuffer()
         let tile = atlas.tileIndex(key: def.primaryTextureKey)
         let h: Float = def.key == "tall_grass" || def.key == "glowcap" ? 0.82 : (def.key.hasPrefix("moonwheat") || def.key.hasPrefix("sunroot") ? 0.9 : 0.95)
-        let light = world.light(x, y, z)
+        let light = snapshot.lightAt(x, y, z)
         let bx = Float(x), by = Float(y), bz = Float(z)
         let planes: [(SIMD3<Float>, SIMD3<Float>, SIMD3<Float>)] = [
             (SIMD3(0.12, 0, 0.12), SIMD3(0.76, 0, 0.76), SIMD3(0, h, 0)),
@@ -407,8 +506,8 @@ public enum ChunkMesher {
         }
     }
 
-    private static func addLiquid(def: BlockDefinition, x: Int, y: Int, z: Int, chunk: Chunk, lx: Int, ly: Int, lz: Int, world: World, out: inout ChunkMeshData) {
-        let above = world.meshBlock(x, y + 1, z)
+    private static func addLiquid(def: BlockDefinition, x: Int, y: Int, z: Int, snapshot: MeshSnapshot, out: inout ChunkMeshData) {
+        let above = snapshot.block(x, y + 1, z)
         let sameAbove = above == def.id
         let top: Float = sameAbove ? 1.0 : 0.875
         let isWater = def.key == "water"
@@ -416,13 +515,12 @@ public enum ChunkMesher {
         let anim = isWater ? 1 : 2
         var buf = MeshBuffer()
         let bx = Float(x), by = Float(y), bz = Float(z)
-        let light = world.light(x, y, z)
+        let light = snapshot.lightAt(x, y, z)
         for face in BlockFace.allCases {
             if face == .posY && sameAbove { continue }
-            let neighbor = world.meshBlock(x + face.normalInt.x, y + face.normalInt.y, z + face.normalInt.z)
+            let neighbor = snapshot.block(x + face.normalInt.x, y + face.normalInt.y, z + face.normalInt.z)
             if neighbor == def.id { continue }
-            let nDef = catalog[neighbor]
-            if nDef.shape == .cube && nDef.solid && !nDef.transparent && nDef.layer == .opaque { continue }
+            if catalog.trait(neighbor).opaqueCube { continue }
             let origin: SIMD3<Float>
             let right: SIMD3<Float>
             let up: SIMD3<Float>
@@ -437,7 +535,6 @@ public enum ChunkMesher {
             }
             appendQuad(to: &buf, origin: origin, right: right, up: up, width: 1, height: 1, face: face, tile: baseTile, blockLight: Int(max(light.block, def.light)), skyLight: Int(light.sky), aoTuple: 0xFF, anim: anim)
         }
-        _ = (lx, ly, lz)
         out.translucent.append(buf)
     }
 }

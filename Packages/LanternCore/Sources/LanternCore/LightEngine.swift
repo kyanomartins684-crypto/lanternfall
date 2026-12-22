@@ -9,105 +9,137 @@ public enum LightEngine {
         public let sky: UInt8
     }
 
+    private static let n = 34
+    private static let total = 34 * 34 * 34
+    private static let dx: [Int] = [1, -1, 0, 0, 0, 0]
+    private static let dy: [Int] = [0, 0, 1, -1, 0, 0]
+    private static let dz: [Int] = [0, 0, 0, 0, 1, -1]
+
     public static func pack(block: UInt8, sky: UInt8) -> UInt8 {
         ((block & 0x0F) << 4) | (sky & 0x0F)
     }
 
     /// Computes block light and sky light for one chunk with a one-block border.
     public static func computeLight(coord: ChunkCoordinate, world: World) -> [UInt8] {
-        let n = 34
-        let ox = coord.x * 32 - 1, oy = coord.y * 32 - 1, oz = coord.z * 32 - 1
-        let total = n * n * n
+        computeLight(coord: coord, blocks: world.copyBlockMargin(coord: coord))
+    }
+
+    /// Pure snapshot version: no world lock is held while the flood fills run.
+    static func computeLight(coord: ChunkCoordinate, blocks: [BlockID]) -> [UInt8] {
+        let n = LightEngine.n
+        let hotTraits = BlockCatalog.shared.traits
         var blockLight = [UInt8](repeating: 0, count: total)
         var skyLight = [UInt8](repeating: 0, count: total)
         var solid = [Bool](repeating: false, count: total)
-        var emitters: [(Int, UInt8)] = []
-        var skyQueue: [Int] = []
+        var blockQueue = [Int32]()
+        blockQueue.reserveCapacity(512)
 
-        func idx(_ x: Int, _ y: Int, _ z: Int) -> Int { (y * n + z) * n + x }
+        blocks.withUnsafeBufferPointer { bp in
+            solid.withUnsafeMutableBufferPointer { sp in
+                blockLight.withUnsafeMutableBufferPointer { blp in
+                    skyLight.withUnsafeMutableBufferPointer { slp in
+                        var i = 0
+                        for _ in 0..<n {
+                            for _ in 0..<n {
+                                for _ in 0..<n {
+                                    let t = hotTraits[Int(bp[i])]
+                                    let opaque = t.opaqueCube
+                                    sp[i] = opaque
+                                    if t.light > 0 && !opaque {
+                                        blp[i] = t.light
+                                        if t.light > 1 { blockQueue.append(Int32(i)) }
+                                    }
+                                    i += 1
+                                }
+                            }
+                        }
 
-        for ly in 0..<n {
-            let wy = oy + ly
-            for lz in 0..<n {
-                let wz = oz + lz
-                for lx in 0..<n {
-                    let wx = ox + lx
-                    let id = world.meshBlock(wx, wy, wz)
-                    let def = BlockCatalog.shared[id]
-                    let opaque = def.shape == .cube && def.solid && !def.transparent && def.layer == .opaque
-                    let i = idx(lx, ly, lz)
-                    solid[i] = opaque
-                    if def.light > 0 && !opaque {
-                        blockLight[i] = def.light
-                        emitters.append((i, def.light))
+                        // Sky columns: full strength until the first opaque block.
+                        let layer = n * n
+                        for lz in 0..<n {
+                            for lx in 0..<n {
+                                var cur = (n - 1) * layer + lz * n + lx
+                                while cur >= 0 {
+                                    if sp[cur] { break }
+                                    slp[cur] = 15
+                                    cur -= layer
+                                }
+                            }
+                        }
+
+                        // Block-light flood fill. Level is stored in the cell itself.
+                        var head = 0
+                        while head < blockQueue.count {
+                            let ci = Int(blockQueue[head]); head += 1
+                            let level = blp[ci]
+                            if level <= 1 { continue }
+                            let lx = ci % n, lz = (ci / n) % n, ly = ci / layer
+                            let next = level - 1
+                            for d in 0..<6 {
+                                let nx = lx + dx[d], ny = ly + dy[d], nz = lz + dz[d]
+                                guard nx >= 0, nx < n, ny >= 0, ny < n, nz >= 0, nz < n else { continue }
+                                let j = ny * layer + nz * n + nx
+                                if sp[j] || blp[j] >= next { continue }
+                                blp[j] = next
+                                blockQueue.append(Int32(j))
+                            }
+                        }
+
+                        // Sky-light flood fill. Seed only sunlit cells that touch shade, so the
+                        // queue holds the shadow boundary instead of every open-sky cell.
+                        var skyQueue = [Int32]()
+                        skyQueue.reserveCapacity(1024)
+                        for ly in 0..<n {
+                            for lz in 0..<n {
+                                for lx in 0..<n {
+                                    let i = ly * layer + lz * n + lx
+                                    if slp[i] != 15 { continue }
+                                    var boundary = false
+                                    if lx > 0 && slp[i - 1] < 15 && !sp[i - 1] { boundary = true }
+                                    else if lx < n - 1 && slp[i + 1] < 15 && !sp[i + 1] { boundary = true }
+                                    else if lz > 0 && slp[i - n] < 15 && !sp[i - n] { boundary = true }
+                                    else if lz < n - 1 && slp[i + n] < 15 && !sp[i + n] { boundary = true }
+                                    else if ly > 0 && !sp[i - layer] && slp[i - layer] < 15 { boundary = true }
+                                    if boundary { skyQueue.append(Int32(i)) }
+                                }
+                            }
+                        }
+                        var shead = 0
+                        while shead < skyQueue.count {
+                            let ci = Int(skyQueue[shead]); shead += 1
+                            let level = slp[ci]
+                            if level <= 1 { continue }
+                            let lx = ci % n, lz = (ci / n) % n, ly = ci / layer
+                            for d in 0..<6 {
+                                let nx = lx + dx[d], ny = ly + dy[d], nz = lz + dz[d]
+                                guard nx >= 0, nx < n, ny >= 0, ny < n, nz >= 0, nz < n else { continue }
+                                let j = ny * layer + nz * n + nx
+                                if sp[j] { continue }
+                                // Direct sun straight down keeps its strength.
+                                let next = (d == 3) ? level : level - 1
+                                if slp[j] >= next { continue }
+                                slp[j] = next
+                                skyQueue.append(Int32(j))
+                            }
+                        }
                     }
                 }
-            }
-        }
-
-        // Sky columns: full strength until the first opaque block.
-        for lz in 0..<n {
-            for lx in 0..<n {
-                var open = true
-                for ly in stride(from: n - 1, through: 0, by: -1) {
-                    let i = idx(lx, ly, lz)
-                    if solid[i] {
-                        open = false
-                        break
-                    }
-                    if open {
-                        skyLight[i] = 15
-                        skyQueue.append(i)
-                    }
-                }
-            }
-        }
-
-        // Block-light flood fill.
-        var q = emitters
-        var head = 0
-        while head < q.count {
-            let (i, level) = q[head]; head += 1
-            if level <= 1 { continue }
-            let lx = i % n, lz = (i / n) % n, ly = i / (n * n)
-            let next = level - 1
-            for (dx, dy, dz) in [(1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1)] {
-                let nx = lx + dx, ny = ly + dy, nz = lz + dz
-                guard nx >= 0, nx < n, ny >= 0, ny < n, nz >= 0, nz < n else { continue }
-                let j = idx(nx, ny, nz)
-                if solid[j] || blockLight[j] >= next { continue }
-                blockLight[j] = next
-                q.append((j, next))
-            }
-        }
-
-        // Sky-light flood fill (every step costs one level after entering shade).
-        var sq = skyQueue
-        var shead = 0
-        while shead < sq.count {
-            let i = sq[shead]; shead += 1
-            let level = skyLight[i]
-            if level <= 1 { continue }
-            let lx = i % n, lz = (i / n) % n, ly = i / (n * n)
-            for (dx, dy, dz) in [(1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1)] {
-                let nx = lx + dx, ny = ly + dy, nz = lz + dz
-                guard nx >= 0, nx < n, ny >= 0, ny < n, nz >= 0, nz < n else { continue }
-                let j = idx(nx, ny, nz)
-                if solid[j] { continue }
-                // Direct sun straight down keeps its strength.
-                let next = (dx == 0 && dz == 0 && dy == -1) ? level : level - 1
-                if skyLight[j] >= next { continue }
-                skyLight[j] = next
-                sq.append(j)
             }
         }
 
         var result = [UInt8](repeating: 0, count: 32 * 32 * 32)
-        for y in 0..<32 {
-            for z in 0..<32 {
-                for x in 0..<32 {
-                    let i = idx(x + 1, y + 1, z + 1)
-                    result[(y * 32 + z) * 32 + x] = pack(block: blockLight[i], sky: skyLight[i])
+        result.withUnsafeMutableBufferPointer { rp in
+            blockLight.withUnsafeBufferPointer { blp in
+                skyLight.withUnsafeBufferPointer { slp in
+                    for y in 0..<32 {
+                        for z in 0..<32 {
+                            let src = ((y + 1) * n + (z + 1)) * n + 1
+                            let dst = (y * 32 + z) * 32
+                            for x in 0..<32 {
+                                rp[dst + x] = ((blp[src + x] & 0x0F) << 4) | (slp[src + x] & 0x0F)
+                            }
+                        }
+                    }
                 }
             }
         }

@@ -54,9 +54,19 @@ public final class World: @unchecked Sendable {
 
     // MARK: Chunk access
 
+    /// Generates a missing chunk without holding the world lock during terrain generation.
+    /// The lock is only held for the dictionary checks and the insert, so the main game loop
+    /// never waits for a whole terrain or cave generation pass.
     public func ensureChunk(_ coord: ChunkCoordinate) {
-        lock.lock(); defer { lock.unlock() }
-        ensureChunkLocked(coord)
+        guard coord.y >= 0, coord.y < TerrainGenerator.verticalChunks else { return }
+        lock.lock()
+        let exists = chunks[coord] != nil
+        lock.unlock()
+        if exists { return }
+        let generated = generator.generateChunk(coord)
+        lock.lock()
+        if chunks[coord] == nil { chunks[coord] = generated }
+        lock.unlock()
     }
 
     private func ensureChunkLocked(_ coord: ChunkCoordinate) {
@@ -64,6 +74,74 @@ public final class World: @unchecked Sendable {
         if chunks[coord] == nil {
             chunks[coord] = generator.generateChunk(coord)
         }
+    }
+
+    /// Makes sure the four horizontal neighbours exist before lighting and meshing.
+    /// Vertical and diagonal neighbours are only needed for a one-block margin at chunk borders;
+    /// treating an unloaded margin cell as open air saves generating up to 23 full chunks for
+    /// every surface chunk, which was the main cause of slow loading and low frame rate.
+    /// Missing neighbours are generated outside the lock.
+    private func ensureMeshNeighbors(_ coord: ChunkCoordinate) {
+        let offsets = [(1, 0), (-1, 0), (0, 1), (0, -1)]
+        var missing: [ChunkCoordinate] = []
+        lock.lock()
+        for (dx, dz) in offsets {
+            let n = ChunkCoordinate(x: coord.x + dx, y: coord.y, z: coord.z + dz)
+            if chunks[n] == nil { missing.append(n) }
+        }
+        lock.unlock()
+        for n in missing {
+            let generated = generator.generateChunk(n)
+            lock.lock()
+            if chunks[n] == nil { chunks[n] = generated }
+            lock.unlock()
+        }
+    }
+
+    /// Copies the 34x34x34 block margin (one block on every side) needed to light and mesh a chunk.
+    public func copyBlockMargin(coord: ChunkCoordinate) -> [BlockID] {
+        ensureChunk(coord)
+        ensureMeshNeighbors(coord)
+        lock.lock(); defer { lock.unlock() }
+        return blockMarginLocked(coord: coord)
+    }
+
+    /// Caller holds the lock and has ensured all neighbours exist.
+    private func blockMarginLocked(coord: ChunkCoordinate) -> [BlockID] {
+        let n = MeshSnapshot.margin
+        var result = [BlockID](repeating: B.air, count: n * n * n)
+        var neighbors = [Chunk?](repeating: nil, count: 27)
+        for dy in 0..<3 { for dz in 0..<3 { for dx in 0..<3 {
+            let cy = coord.y + dy - 1
+            if cy >= 0, cy < TerrainGenerator.verticalChunks {
+                neighbors[(dy * 3 + dz) * 3 + dx] = chunks[ChunkCoordinate(x: coord.x + dx - 1, y: cy, z: coord.z + dz - 1)]
+            }
+        } } }
+        let baseY = coord.y * 32
+        for ly in -1...32 {
+            let wy = baseY + ly
+            if wy < 0 {
+                for lz in -1...32 {
+                    let row = ((ly + 1) * n + (lz + 1)) * n
+                    for lx in -1...32 { result[row + lx + 1] = B.deeprock }
+                }
+                continue
+            }
+            if wy >= TerrainGenerator.worldHeight { continue }
+            let cyi = ly < 0 ? 0 : (ly > 31 ? 2 : 1)
+            let sly = ly & 31
+            for lz in -1...32 {
+                let czi = lz < 0 ? 0 : (lz > 31 ? 2 : 1)
+                let slz = lz & 31
+                let row = ((ly + 1) * n + (lz + 1)) * n
+                for lx in -1...32 {
+                    let cxi = lx < 0 ? 0 : (lx > 31 ? 2 : 1)
+                    guard let c = neighbors[(cyi * 3 + czi) * 3 + cxi] else { continue }
+                    result[row + lx + 1] = c.blocks[(sly * 32 + slz) * 32 + (lx & 31)]
+                }
+            }
+        }
+        return result
     }
 
     public func ensureChunk(at position: Position) {
@@ -107,15 +185,15 @@ public final class World: @unchecked Sendable {
         BlockCatalog.shared[block(at: p)]
     }
 
+    @inline(__always)
     public func isSolid(_ x: Int, _ y: Int, _ z: Int) -> Bool {
-        let id = block(x, y, z)
-        let d = BlockCatalog.shared[id]
-        return d.solid && !d.liquid
+        let t = BlockCatalog.shared.trait(block(x, y, z))
+        return t.solid && !t.liquid
     }
 
+    @inline(__always)
     public func isOpaqueFullCube(_ id: BlockID) -> Bool {
-        let d = BlockCatalog.shared[id]
-        return d.shape == .cube && d.solid && !d.transparent && d.layer == .opaque
+        BlockCatalog.shared.trait(id).opaqueCube
     }
 
     public func isOpaqueFullCube(_ x: Int, _ y: Int, _ z: Int) -> Bool {
@@ -130,10 +208,9 @@ public final class World: @unchecked Sendable {
             let packed = light[(ly * 32 + lz) * 32 + lx]
             return (packed >> 4, packed & 0x0F)
         }
-        let id = block(x, y, z)
-        let def = BlockCatalog.shared[id]
-        if def.solid && !def.transparent && def.layer == .opaque { return (def.light, 0) }
-        return (def.light, 15)
+        let t = BlockCatalog.shared.trait(block(x, y, z))
+        if t.opaqueCube { return (t.light, 0) }
+        return (t.light, 15)
     }
 
     @discardableResult
@@ -187,23 +264,29 @@ public final class World: @unchecked Sendable {
 
     // MARK: Meshing
 
+    /// Builds a chunk mesh mostly off the world lock. Terrain generation, flood-fill light and
+    /// greedy meshing all run on snapshots; the lock is only held for short copies.
     public func buildMesh(_ coord: ChunkCoordinate) -> ChunkMeshData {
-        lock.lock(); defer { lock.unlock() }
         guard coord.y >= 0, coord.y < TerrainGenerator.verticalChunks else { return ChunkMeshData() }
-        // Meshing needs all 26 neighbours for face culling and AO.
-        for dx in -1...1 {
-            for dy in -1...1 {
-                for dz in -1...1 {
-                    let n = ChunkCoordinate(x: coord.x + dx, y: coord.y + dy, z: coord.z + dz)
-                    if n.y >= 0 && n.y < TerrainGenerator.verticalChunks { ensureChunkLocked(n) }
-                }
-            }
+        ensureChunk(coord)
+        ensureMeshNeighbors(coord)
+        lock.lock()
+        guard let center = chunks[coord] else { lock.unlock(); return ChunkMeshData() }
+        let blocks = blockMarginLocked(coord: coord)
+        let cachedLight = center.light
+        let seed = Int(truncatingIfNeeded: self.seed)
+        lock.unlock()
+        let lightMap: [UInt8]
+        if let cachedLight = cachedLight {
+            lightMap = cachedLight
+        } else {
+            lightMap = LightEngine.computeLight(coord: coord, blocks: blocks)
+            lock.lock()
+            if let c = chunks[coord], c.light == nil { c.light = lightMap }
+            lock.unlock()
         }
-        let center = chunks[coord]!
-        if center.light == nil {
-            center.light = LightEngine.computeLight(coord: coord, world: self)
-        }
-        return ChunkMesher.build(coord: coord, chunk: center, world: self)
+        let snapshot = MeshSnapshot(coord: coord, seed: seed, blocks: blocks, light: lightMap)
+        return ChunkMesher.build(coord: coord, snapshot: snapshot)
     }
 
     /// Restores a saved chunk and marks it as player-modified.
@@ -281,10 +364,13 @@ public final class World: @unchecked Sendable {
     }
 
     public func highestSolidY(x: Int, z: Int) -> Int {
-        var y = TerrainGenerator.worldHeight - 1
+        // Terrain height is known analytically. Starting the scan a little above it removes
+        // about 50 useless air lookups per call (creatures call this every frame).
+        lock.lock(); defer { lock.unlock() }
+        var y = min(TerrainGenerator.worldHeight - 1, generator.height(at: x, z: z) + 18)
         while y > 0 {
-            let def = BlockCatalog.shared[block(x, y, z)]
-            if def.solid || def.liquid { return y + 1 }
+            let t = BlockCatalog.shared.trait(blockLocked(x, y, z))
+            if t.solid || t.liquid { return y + 1 }
             y -= 1
         }
         return 1

@@ -2,13 +2,18 @@ import Foundation
 import AVFoundation
 
 /// All Lanternfall sound is generated here with AVAudioEngine: no audio files are used.
-/// Short one-shot tone/noise voices play over a quiet evolving pad.
+/// An original four-chord ambient pad loop plays as background music, and short
+/// tone/noise voices play for footsteps, block breaks, hits, pickups, menu clicks and more.
 final class ProceduralAudio {
     private let engine = AVAudioEngine()
     private var sourceNode: AVAudioSourceNode?
     private let sampleRate: Double = 44_100
     private let lock = NSLock()
     private var running = false
+
+    // User settings (0...1). Applied inside the render callback so changes are instant and click-free.
+    private var musicVolume: Float = 0.7
+    private var sfxVolume: Float = 0.9
 
     private struct Voice {
         var frequency: Float
@@ -22,7 +27,18 @@ final class ProceduralAudio {
     private var voices: [Voice] = []
     private var padPhase: Float = 0
     private var padTime: Float = 0
+    private var padRoot: Float = 110
     private var noiseState: UInt32 = 0x1234567
+
+    /// Original slow chord loop: A2, C3, G2, D3. Root frequencies in hertz.
+    private let chordRoots: [Float] = [110.0, 130.81, 98.0, 146.83]
+
+    func setVolumes(music: Float, sfx: Float) {
+        lock.lock()
+        musicVolume = max(0, min(1, music))
+        sfxVolume = max(0, min(1, sfx))
+        lock.unlock()
+    }
 
     func start() {
         lock.lock()
@@ -42,7 +58,7 @@ final class ProceduralAudio {
         sourceNode = node
         engine.attach(node)
         engine.connect(node, to: engine.mainMixerNode, format: format)
-        engine.mainMixerNode.outputVolume = 0.7
+        engine.mainMixerNode.outputVolume = 1.0
         do {
             try engine.start()
         } catch {
@@ -68,7 +84,11 @@ final class ProceduralAudio {
     }
 
     func handle(_ event: String) {
-        if event == "footstep" {
+        if event == "click" || event == "menu" {
+            // Soft wooden tap for buttons and menu choices.
+            trigger(640, duration: 0.035, amplitude: 0.10, wave: 1, slide: -180)
+            trigger(980, duration: 0.022, amplitude: 0.05)
+        } else if event == "footstep" {
             trigger(85, duration: 0.09, amplitude: 0.10, wave: 2, slide: -40)
         } else if event.hasPrefix("break:") {
             trigger(170, duration: 0.16, amplitude: 0.22, wave: 1, slide: -90)
@@ -117,18 +137,25 @@ final class ProceduralAudio {
         newVoices.reserveCapacity(localVoices.count)
         var phase = padPhase
         var pTime = padTime
+        var root = padRoot
         var noise = noiseState
         let isRunning = running
+        let musicGain = musicVolume
+        let sfxGain = sfxVolume
+        let roots = chordRoots
         for frame in 0..<frameCount {
             var sample: Float = 0
             pTime += dt
             if pTime > 3600 { pTime -= 3600 }
             if isRunning {
-                // Quiet night-friendly pad: open fifths that slowly breathe.
-                let pad = sin(phase) * 0.022 + sin(phase * 1.5) * 0.012 + sin(phase * 2.0) * 0.008
+                // Original background music: a slow four-chord pad that gently breathes.
+                let chord = Int(pTime / 8.0) % roots.count
+                let target = roots[chord]
+                root += (target - root) * min(1, dt * 0.5)
+                let pad = sin(phase) * 0.032 + sin(phase * 1.5) * 0.017 + sin(phase * 2.0) * 0.010
                 let breathe = 0.65 + 0.35 * sin(pTime * 0.11)
-                sample += pad * breathe
-                phase += dt * 110.0 * (1.0 + 0.004 * sin(pTime * 0.07))
+                sample += pad * breathe * musicGain
+                phase += dt * root * 2.0 * Float.pi
                 if phase > Float.pi * 2 { phase -= Float.pi * 2 }
             }
             out[frame] = sample
@@ -153,7 +180,7 @@ final class ProceduralAudio {
                 default:
                     s = sin(voice.phase)
                 }
-                out[frame] += s * env * voice.amplitude
+                out[frame] += s * env * voice.amplitude * sfxGain
                 voice.phase += dt * freq * 2 * Float.pi
                 if voice.phase > Float.pi * 2 { voice.phase -= Float.pi * 2 }
                 voice.remaining -= dt
@@ -163,6 +190,7 @@ final class ProceduralAudio {
         voices = newVoices
         padPhase = phase
         padTime = pTime
+        padRoot = root
         noiseState = noise
         lock.unlock()
         // Soft clip so stacked voices never produce harsh distortion.
