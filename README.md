@@ -72,7 +72,7 @@ swift test -Xswiftc -disable-batch-mode
 | Glide (with a glider) | Hold Glide while falling | Hold Space while falling | — |
 | Debug overlay | Pause > Debug Menu | J | — |
 
-Touch controls can be turned off in Settings or the Pause menu when you use a keyboard, mouse or controller. The same Settings sheet and Pause menu also show the full control list and two sliders for Music volume and Sound volume.
+Touch controls can be turned off in Settings or the Pause menu when you use a keyboard, mouse or controller. The same Settings sheet and Pause menu also show the full control list and two sliders for Music volume and Sound volume. Open **Remap Controls…** in the title Settings sheet or the Pause menu to change what each of the six touch buttons does, switch to a left-handed touch layout (joystick on the right), and choose which controller button performs each action. Changes save at once; buttons already in use swap with the chosen action.
 
 ## Game features
 
@@ -85,7 +85,7 @@ Touch controls can be turned off in Settings or the Pause menu when you use a ke
 - **Villagers, trade and quests**: Tinkerfolk trader, smith, farmer and mapmaker; coin trades that unlock new items; journal with goals, hints, explored-chunk map and achievements.
 - **Farming**: hoes till grass, loam, moss or fen mud into farm plots; emberberry, moonwheat and sunroot crops grow through stages; nearby water or rain speeds growth.
 - **Saving**: multiple named worlds with seed, mode, difficulty, player, inventory, time, weather, bosses, crops, map and compressed player-modified chunks. Autosave every 60 seconds and when the app leaves the foreground.
-- **Menus**: title screen with world list, new-world sheet (name, seed, mode, difficulty), settings, pause, pack, crafting, journal and debug menu.
+- **Menus**: title screen with world list, new-world sheet (name, seed, mode, difficulty), settings, control remapping (touch buttons, left-handed layout, controller buttons), pause, pack, crafting, journal and debug menu.
 - **Debug menu**: live FPS/chunk/draw counts, seed, position, light levels, entity count, time/weather, time-of-day buttons, heal, fly, debug kit, teleport to spawn and mode switching.
 - **Audio**: all sound is synthesized with AVAudioEngine: an original slow four-chord background music loop plus one-shot menu click, footstep, break, place, hit, hurt, pickup, craft, trade, eat, bow, boss and snuff sounds. Music and sound volumes have separate sliders in Settings and the Pause menu; the menu click plays on title, settings, world, pause and sheet buttons.
 
@@ -101,9 +101,9 @@ Touch controls can be turned off in Settings or the Pause menu when you use a ke
 ## Project layout
 
 - `Packages/LanternCore/Sources/LanternCore` — engine and testable core (no SwiftUI or Metal imports):
-  `Blocks.swift`, `Items.swift`, `Math.swift`, `Noise.swift`, `TerrainGenerator.swift`, `Chunk.swift`, `Mesh.swift`, `LightEngine.swift`, `Engine.swift`, `Persistence.swift`, `TextureAtlas.swift`, texture painters and JSON resources.
+  `Blocks.swift`, `Items.swift`, `Math.swift`, `Noise.swift`, `TerrainGenerator.swift`, `Chunk.swift`, `Mesh.swift`, `LightEngine.swift`, `Engine.swift`, `Persistence.swift`, `WorldSession.swift`, `Controls.swift`, `AudioSettings.swift`, `TextureAtlas.swift`, texture painters and JSON resources.
 - `Sources/Lanternfall` — app and rendering: `LanternfallApp.swift`, `Renderer.swift`, `Shaders.metal`, `GameModel.swift`, `TitleUI.swift`, `HUDUI.swift`, `PanelsUI.swift`, `ProceduralAudio.swift`.
-- `Packages/LanternCore/Tests/LanternCoreTests` — core tests (also copied to `Tests/LanternCoreTests` for the Xcode test target).
+- `Packages/LanternCore/Tests/LanternCoreTests` — core tests `Phase1Tests`, `Phase2Tests`, `Phase3Tests` and the performance probe (also copied to `Tests/LanternCoreTests` for the Xcode test target). `Phase3Tests` covers control remapping, audio loop/volume saving, the app-level save/reopen path, inventory/crafting, health/hunger, and weapons/creatures.
 - `Tests/LanternfallUITests` — UI tests: launch (`testAppLaunches`) and the end-to-end world loop (`testWorldLoopCoversCoreActions`).
 - `Tools/generate_data.py` — regenerates the block, item and recipe JSON resources.
 - `project.yml` — XcodeGen project definition.

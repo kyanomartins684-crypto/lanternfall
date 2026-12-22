@@ -1,5 +1,6 @@
 import Foundation
 import AVFoundation
+import LanternCore
 
 /// All Lanternfall sound is generated here with AVAudioEngine: no audio files are used.
 /// An original four-chord ambient pad loop plays as background music, and short
@@ -30,8 +31,6 @@ final class ProceduralAudio {
     private var padRoot: Float = 110
     private var noiseState: UInt32 = 0x1234567
 
-    /// Original slow chord loop: A2, C3, G2, D3. Root frequencies in hertz.
-    private let chordRoots: [Float] = [110.0, 130.81, 98.0, 146.83]
 
     func setVolumes(music: Float, sfx: Float) {
         lock.lock()
@@ -142,14 +141,14 @@ final class ProceduralAudio {
         let isRunning = running
         let musicGain = musicVolume
         let sfxGain = sfxVolume
-        let roots = chordRoots
+        let roots = MusicLoop.chordRoots
         for frame in 0..<frameCount {
             var sample: Float = 0
             pTime += dt
             if pTime > 3600 { pTime -= 3600 }
             if isRunning {
                 // Original background music: a slow four-chord pad that gently breathes.
-                let chord = Int(pTime / 8.0) % roots.count
+                let chord = Int(pTime / MusicLoop.secondsPerChord) % max(1, roots.count)
                 let target = roots[chord]
                 root += (target - root) * min(1, dt * 0.5)
                 let pad = sin(phase) * 0.032 + sin(phase * 1.5) * 0.017 + sin(phase * 2.0) * 0.010

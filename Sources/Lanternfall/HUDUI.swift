@@ -407,21 +407,48 @@ struct TouchControlsView: View {
         VStack {
             Spacer()
             HStack(alignment: .bottom) {
-                joystick.padding(.leading, 10).padding(.bottom, 6)
-                Spacer(minLength: 0)
-                HStack(alignment: .bottom, spacing: 8) {
-                    VStack(spacing: 8) {
-                        HoldCircleButton(title: "Jump", system: "arrow.up", id: "jumpButton", size: 50, tint: Color(red: 0.25, green: 0.55, blue: 0.78), onDown: { model.setJumpHeld($0) })
-                        HoldCircleButton(title: "Sneak", system: "arrow.down", id: "sneakButton", size: 46, tint: Color(red: 0.35, green: 0.4, blue: 0.48), onDown: { model.setCrouchHeld($0) })
-                    }
-                    HoldCircleButton(title: "Use", system: "hand.tap.fill", id: "useButton", size: 56, tint: Color(red: 0.28, green: 0.62, blue: 0.42), onDown: { _ in }, onTap: { model.requestUse() })
-                    HoldCircleButton(title: "Glide", system: "wind", id: "glideButton", size: 46, tint: Color(red: 0.42, green: 0.45, blue: 0.7), onDown: { model.setGlideHeld($0) })
-                    HoldCircleButton(title: "Mine", system: "hammer.fill", id: "mineButton", size: 74, tint: Color(red: 0.8, green: 0.45, blue: 0.2), onDown: { model.setTouchPrimary($0) })
-                    HoldCircleButton(title: "Run", system: "figure.run", id: "sprintButton", size: 46, tint: Color(red: 0.68, green: 0.5, blue: 0.25), onDown: { model.setSprintHeld($0) })
+                if model.controls.touchLeftHanded {
+                    buttonCluster.padding(.leading, 10).padding(.bottom, 6)
+                    Spacer(minLength: 0)
+                    joystick.padding(.trailing, 10).padding(.bottom, 6)
+                } else {
+                    joystick.padding(.leading, 10).padding(.bottom, 6)
+                    Spacer(minLength: 0)
+                    buttonCluster.padding(.trailing, 10).padding(.bottom, 6)
                 }
-                .padding(.trailing, 10)
-                .padding(.bottom, 6)
             }
+        }
+    }
+
+    /// The six on-screen buttons, each showing the action assigned to its slot in Control Settings.
+    private var buttonCluster: some View {
+        HStack(alignment: .bottom, spacing: 8) {
+            VStack(spacing: 8) {
+                touchButton(model.controls.touch.smallTop)
+                touchButton(model.controls.touch.smallBottom)
+            }
+            touchButton(model.controls.touch.middle)
+            touchButton(model.controls.touch.side)
+            touchButton(model.controls.touch.large)
+            touchButton(model.controls.touch.run)
+        }
+    }
+
+    @ViewBuilder
+    private func touchButton(_ action: TouchAction) -> some View {
+        switch action {
+        case .jump:
+            HoldCircleButton(title: action.title, system: action.systemImage, id: action.buttonID, size: 50, tint: Color(red: 0.25, green: 0.55, blue: 0.78), onDown: { model.setJumpHeld($0) })
+        case .sneak:
+            HoldCircleButton(title: action.title, system: action.systemImage, id: action.buttonID, size: 46, tint: Color(red: 0.35, green: 0.4, blue: 0.48), onDown: { model.setCrouchHeld($0) })
+        case .use:
+            HoldCircleButton(title: action.title, system: action.systemImage, id: action.buttonID, size: 56, tint: Color(red: 0.28, green: 0.62, blue: 0.42), onDown: { _ in }, onTap: { model.requestUse() })
+        case .glide:
+            HoldCircleButton(title: action.title, system: action.systemImage, id: action.buttonID, size: 46, tint: Color(red: 0.42, green: 0.45, blue: 0.7), onDown: { model.setGlideHeld($0) })
+        case .mine:
+            HoldCircleButton(title: action.title, system: action.systemImage, id: action.buttonID, size: 74, tint: Color(red: 0.8, green: 0.45, blue: 0.2), onDown: { model.setTouchPrimary($0) })
+        case .sprint:
+            HoldCircleButton(title: action.title, system: action.systemImage, id: action.buttonID, size: 46, tint: Color(red: 0.68, green: 0.5, blue: 0.25), onDown: { model.setSprintHeld($0) })
         }
     }
 

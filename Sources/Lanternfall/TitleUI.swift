@@ -274,6 +274,7 @@ struct NewWorldSheet: View {
 struct TitleSettingsSheet: View {
     @ObservedObject var model: GameModel
     @Environment(\.dismiss) private var dismiss
+    @State private var showControls = false
 
     var body: some View {
         ZStack {
@@ -291,6 +292,12 @@ struct TitleSettingsSheet: View {
                     Text(String(format: "%.1f×", model.lookSensitivity)).monospacedDigit().foregroundStyle(.white.opacity(0.75))
                 }
                 AudioVolumeControls(model: model)
+                Button("Remap Touch & Controller Controls…") {
+                    model.uiClick()
+                    showControls = true
+                }
+                .buttonStyle(SecondaryPillButtonStyle())
+                .accessibilityIdentifier("openRemapButton")
                 Text("On iPhone and iPad, drag the left stick to move and drag the rest of the screen to look. Turn touch controls off when you use a keyboard, mouse or controller.")
                     .font(.caption)
                     .foregroundStyle(.white.opacity(0.6))
@@ -308,6 +315,97 @@ struct TitleSettingsSheet: View {
             .frame(maxWidth: 480)
             .background(Color.black.opacity(0.35), in: RoundedRectangle(cornerRadius: 18))
             .padding(16)
+        }
+        .sheet(isPresented: $showControls) { ControlRemapSheet(model: model) }
+    }
+}
+
+/// Settings screen for remapping the six touch buttons, their handedness and controller buttons.
+struct ControlRemapSheet: View {
+    @ObservedObject var model: GameModel
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        ZStack {
+            Color(red: 0.06, green: 0.1, blue: 0.13).ignoresSafeArea()
+            ScrollView {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("Control Settings")
+                        .font(.title2.weight(.bold))
+                        .foregroundStyle(Color(red: 1.0, green: 0.86, blue: 0.58))
+                    Text("TOUCH CONTROLS")
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundStyle(.white.opacity(0.6))
+                    Toggle("Show touch controls", isOn: Binding(get: { model.touchControls }, set: { model.setTouchControls($0) }))
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .accessibilityIdentifier("remapTouchToggle")
+                    Toggle("Left-handed layout (joystick on the right)", isOn: Binding(get: { model.controls.touchLeftHanded }, set: { model.setTouchLeftHanded($0) }))
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .accessibilityIdentifier("leftHandedToggle")
+                    ForEach(TouchSlot.allCases, id: \.self) { slot in
+                        HStack(spacing: 8) {
+                            Text(slot.title).font(.system(size: 12, weight: .semibold)).foregroundStyle(.white)
+                            Spacer(minLength: 8)
+                            Picker(slot.title, selection: Binding(
+                                get: { model.controls.touch.action(for: slot) },
+                                set: { model.assignTouchAction($0, to: slot) }
+                            )) {
+                                ForEach(TouchAction.allCases, id: \.self) { action in Text(action.title).tag(action) }
+                            }
+                            .pickerStyle(.menu)
+                            .frame(maxWidth: 230)
+                            .accessibilityIdentifier("touchSlot-\(slot.rawValue)")
+                        }
+                    }
+                    Text("Each touch button can do any action. Picking an action that is already on another button swaps the two buttons.")
+                        .font(.caption)
+                        .foregroundStyle(.white.opacity(0.6))
+                    Divider().overlay(Color.white.opacity(0.16))
+                    Text("CONTROLLER BUTTONS")
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundStyle(.white.opacity(0.6))
+                    ForEach(ControllerAction.allCases, id: \.self) { action in
+                        HStack(spacing: 8) {
+                            Text(action.title).font(.system(size: 12, weight: .semibold)).foregroundStyle(.white)
+                            Spacer(minLength: 8)
+                            Picker(action.title, selection: Binding(
+                                get: { model.controls.controller.button(for: action) },
+                                set: { model.assignControllerButton($0, to: action) }
+                            )) {
+                                ForEach(ControllerButton.allCases, id: \.self) { button in Text(button.title).tag(button) }
+                            }
+                            .pickerStyle(.menu)
+                            .frame(maxWidth: 230)
+                            .accessibilityIdentifier("controllerAction-\(action.rawValue)")
+                        }
+                    }
+                    Text("The sticks always move and look. Picking a button that is already in use swaps the two actions. Changes save at once.")
+                        .font(.caption)
+                        .foregroundStyle(.white.opacity(0.6))
+                    HStack {
+                        Button("Reset to Defaults") {
+                            model.uiClick()
+                            model.resetControls()
+                        }
+                        .buttonStyle(SecondaryPillButtonStyle())
+                        .accessibilityIdentifier("resetControlsButton")
+                        Spacer()
+                        Button("Done") {
+                            model.uiClick()
+                            dismiss()
+                        }
+                        .buttonStyle(PrimaryPillButtonStyle())
+                        .accessibilityIdentifier("remapDoneButton")
+                    }
+                    .padding(.top, 4)
+                }
+                .padding(20)
+                .frame(maxWidth: 540)
+                .background(Color.black.opacity(0.35), in: RoundedRectangle(cornerRadius: 18))
+                .padding(16)
+            }
         }
     }
 }

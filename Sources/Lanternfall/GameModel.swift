@@ -28,8 +28,7 @@ final class GameModel: ObservableObject {
     @Published var currentWorldName: String = ""
     var renderer: Renderer?
     private(set) var engine: GameEngine?
-    private var currentSaveID: UUID?
-    private let saveStore = SaveStore.shared
+    private let session = WorldSession(store: SaveStore.shared)
 
     // Settings
     @Published var lookSensitivity: Double = 1.0
@@ -37,6 +36,7 @@ final class GameModel: ObservableObject {
     @Published var showDebugHUD: Bool = false
     @Published var musicVolume: Double = 0.7
     @Published var sfxVolume: Double = 0.9
+    @Published var controls: ControlSettings = .defaults
 
     // HUD
     @Published var fps: Double = 0
@@ -79,12 +79,14 @@ final class GameModel: ObservableObject {
     private var sprintHeld = false
     private var glideHeld = false
     private var previousKeys: Set<Int> = []
-    private var previousControllerButtons: Set<String> = []
+    private var previousControllerActions: Set<ControllerAction> = []
     private var mouseMonitor: Any?
     private var keyMonitor: Any?
     private var hudTimer: Float = 0
     private var controllerObservers: [NSObjectProtocol] = []
     private let audio = ProceduralAudio()
+    private let audioSettingsStore = AudioSettingsStore()
+    private let controlsStore = ControlSettingsStore()
     private var started = false
 
     private init() {
@@ -97,9 +99,11 @@ final class GameModel: ObservableObject {
         touchControls = defaults.object(forKey: "lf.touchControls") != nil ? defaults.bool(forKey: "lf.touchControls") : true
 #endif
         showDebugHUD = defaults.bool(forKey: "lf.showDebugHUD")
-        if defaults.object(forKey: "lf.musicVolume") != nil { musicVolume = min(1, max(0, defaults.double(forKey: "lf.musicVolume"))) }
-        if defaults.object(forKey: "lf.sfxVolume") != nil { sfxVolume = min(1, max(0, defaults.double(forKey: "lf.sfxVolume"))) }
+        let audioSettings = audioSettingsStore.load()
+        musicVolume = audioSettings.musicVolume
+        sfxVolume = audioSettings.sfxVolume
         audio.setVolumes(music: Float(musicVolume), sfx: Float(sfxVolume))
+        controls = controlsStore.load()
     }
 
     func start() {
@@ -116,7 +120,7 @@ final class GameModel: ObservableObject {
     }
 
     func refreshWorlds() {
-        worlds = saveStore.list()
+        worlds = session.worlds()
     }
 
     // MARK: Settings
@@ -132,15 +136,39 @@ final class GameModel: ObservableObject {
     }
 
     func setMusicVolume(_ value: Double) {
-        musicVolume = min(1, max(0, value))
-        UserDefaults.standard.set(musicVolume, forKey: "lf.musicVolume")
+        let settings = AudioSettings(musicVolume: value, sfxVolume: sfxVolume)
+        musicVolume = settings.musicVolume
+        audioSettingsStore.save(AudioSettings(musicVolume: musicVolume, sfxVolume: sfxVolume))
         audio.setVolumes(music: Float(musicVolume), sfx: Float(sfxVolume))
     }
 
     func setSfxVolume(_ value: Double) {
-        sfxVolume = min(1, max(0, value))
-        UserDefaults.standard.set(sfxVolume, forKey: "lf.sfxVolume")
+        let settings = AudioSettings(musicVolume: musicVolume, sfxVolume: value)
+        sfxVolume = settings.sfxVolume
+        audioSettingsStore.save(AudioSettings(musicVolume: musicVolume, sfxVolume: sfxVolume))
         audio.setVolumes(music: Float(musicVolume), sfx: Float(sfxVolume))
+    }
+
+    // MARK: Control remapping
+
+    func setTouchLeftHanded(_ on: Bool) {
+        controls.touchLeftHanded = on
+        controlsStore.save(controls)
+    }
+
+    func assignTouchAction(_ action: TouchAction, to slot: TouchSlot) {
+        controls.touch.assign(action, to: slot)
+        controlsStore.save(controls)
+    }
+
+    func assignControllerButton(_ button: ControllerButton, to action: ControllerAction) {
+        controls.controller.assign(button, to: action)
+        controlsStore.save(controls)
+    }
+
+    func resetControls() {
+        controls = .defaults
+        controlsStore.save(controls)
     }
 
     /// Plays the short menu click. Call from buttons before their action.
@@ -174,7 +202,7 @@ final class GameModel: ObservableObject {
             let newEngine = GameEngine(seed: seed, name: worldName, mode: mode, difficulty: difficulty)
             DispatchQueue.main.async {
                 guard let self = self, self.screen == .title else { return }
-                self.currentSaveID = nil
+                self.session.beginNewWorld()
                 self.startPlaying(engine: newEngine)
                 self.statusMessage = ""
                 // Save the new world immediately so it appears on the title screen.
@@ -185,17 +213,16 @@ final class GameModel: ObservableObject {
 
     func loadWorld(_ info: SavedWorldInfo) {
         statusMessage = "Loading \(info.name)…"
-        guard let loaded = saveStore.load(id: info.id) else {
+        guard let loaded = session.loadWorld(id: info.id) else {
             statusMessage = "That world could not be loaded."
             return
         }
-        currentSaveID = info.id
         startPlaying(engine: loaded)
         statusMessage = ""
     }
 
     func deleteWorld(_ info: SavedWorldInfo) {
-        saveStore.delete(id: info.id)
+        session.deleteWorld(id: info.id)
         refreshWorlds()
     }
 
@@ -210,6 +237,7 @@ final class GameModel: ObservableObject {
             DispatchQueue.main.async { self?.saveCurrent(silent: true) }
         }
         engine = newEngine
+        session.adopt(engine: newEngine, id: session.currentSaveID)
         currentWorldName = newEngine.name
         let newRenderer = Renderer(device: device, engine: newEngine)
         newRenderer?.onFrame = { [weak self] dt in self?.tick(dt) }
@@ -226,6 +254,7 @@ final class GameModel: ObservableObject {
         panel = .none
         screen = .playing
         previousKeys = []
+        previousControllerActions = []
         pendingLook = .zero
         pendingScroll = 0
         pendingUse = 0
@@ -241,20 +270,16 @@ final class GameModel: ObservableObject {
 
     func saveCurrent(silent: Bool = false) {
         guard let engine = engine else { return }
-        let id = currentSaveID ?? UUID()
-        if let saved = saveStore.save(engine: engine, id: id) {
-            currentSaveID = saved
-            lastSavedText = "Saved"
-            if !silent { engine.toast("World saved.") }
-            refreshWorlds()
-        } else {
-            lastSavedText = "Save failed"
-            engine.toast("Could not save the world.")
-        }
+        if session.engine !== engine { session.adopt(engine: engine, id: session.currentSaveID) }
+        _ = session.saveCurrent(silent: silent)
+        lastSavedText = session.lastSavedText
+        refreshWorlds()
     }
 
     func quitToTitle(save: Bool) {
-        if save { saveCurrent(silent: true) }
+        if let engine = engine, session.engine !== engine { session.adopt(engine: engine, id: session.currentSaveID) }
+        _ = session.quitToTitle(save: save)
+        if !session.lastSavedText.isEmpty { lastSavedText = session.lastSavedText }
         engine?.onSave = nil
         engine?.paused = true
         // Keep the audio engine and background music running so the title screen stays alive.
@@ -398,32 +423,47 @@ final class GameModel: ObservableObject {
                 previousKeys = []
             }
 
-            // Game controller.
+            // Game controller, using the remapped buttons from Control Settings.
             if let gp = GCController.current?.extendedGamepad {
                 let lx = gp.leftThumbstick.xAxis.value, ly = gp.leftThumbstick.yAxis.value
                 if abs(lx) > 0.18 || abs(ly) > 0.18 { input.move = SIMD2<Float>(lx, ly) }
                 let rx = gp.rightThumbstick.xAxis.value, ry = gp.rightThumbstick.yAxis.value
                 if abs(rx) > 0.16 { keyboardLook.x += rx * 2.6 * dt * Float(lookSensitivity) }
                 if abs(ry) > 0.16 { keyboardLook.y -= ry * 2.0 * dt * Float(lookSensitivity) }
-                if gp.buttonA.isPressed { input.jump = true }
-                if gp.leftTrigger.isPressed { input.crouch = true }
-                if gp.leftShoulder.isPressed || gp.rightShoulder.isPressed { input.sprint = true }
-                if gp.rightTrigger.value > 0.35 { primaryActive = true }
-                var held = Set<String>()
-                if gp.buttonB.isPressed { held.insert("b") }
-                if gp.buttonX.isPressed { held.insert("x") }
-                if gp.buttonY.isPressed { held.insert("y") }
-                if gp.dpad.left.isPressed { held.insert("dl") }
-                if gp.dpad.right.isPressed { held.insert("dr") }
-                let edges = held.subtracting(previousControllerButtons)
-                previousControllerButtons = held
-                if edges.contains("b") { edgeUse = true }
-                if edges.contains("x") { engine.scrollSelection(1) }
-                if edges.contains("y") { engine.eatSelected() }
-                if edges.contains("dr") { engine.scrollSelection(1) }
-                if edges.contains("dl") { engine.scrollSelection(-1) }
+                let bindings = controls.controller
+                func pressed(_ button: ControllerButton) -> Bool {
+                    switch button {
+                    case .buttonA: return gp.buttonA.isPressed
+                    case .buttonB: return gp.buttonB.isPressed
+                    case .buttonX: return gp.buttonX.isPressed
+                    case .buttonY: return gp.buttonY.isPressed
+                    case .leftShoulder: return gp.leftShoulder.isPressed
+                    case .rightShoulder: return gp.rightShoulder.isPressed
+                    case .leftTrigger: return gp.leftTrigger.value > 0.35
+                    case .rightTrigger: return gp.rightTrigger.value > 0.35
+                    case .dpadUp: return gp.dpad.up.isPressed
+                    case .dpadDown: return gp.dpad.down.isPressed
+                    case .dpadLeft: return gp.dpad.left.isPressed
+                    case .dpadRight: return gp.dpad.right.isPressed
+                    }
+                }
+                if pressed(bindings.button(for: .jump)) { input.jump = true }
+                if pressed(bindings.button(for: .sneak)) { input.crouch = true }
+                if pressed(bindings.button(for: .sprint)) { input.sprint = true }
+                if pressed(bindings.button(for: .glide)) { input.glide = true }
+                if pressed(bindings.button(for: .attack)) { primaryActive = true }
+                var heldActions = Set<ControllerAction>()
+                for action in ControllerAction.allCases where pressed(bindings.button(for: action)) {
+                    heldActions.insert(action)
+                }
+                let edges = heldActions.subtracting(previousControllerActions)
+                previousControllerActions = heldActions
+                if edges.contains(.use) { edgeUse = true }
+                if edges.contains(.eat) { engine.eatSelected() }
+                if edges.contains(.quickNext) { engine.scrollSelection(1) }
+                if edges.contains(.quickPrev) { engine.scrollSelection(-1) }
             } else {
-                previousControllerButtons = []
+                previousControllerActions = []
             }
 
             input.look += keyboardLook
@@ -440,6 +480,7 @@ final class GameModel: ObservableObject {
             pendingScroll = 0
             pendingUse = 0
             previousKeys = []
+            previousControllerActions = []
             touchMove = .zero
         }
 

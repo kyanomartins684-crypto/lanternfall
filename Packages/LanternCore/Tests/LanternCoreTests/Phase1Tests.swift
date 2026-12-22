@@ -81,6 +81,53 @@ final class Phase1Tests: XCTestCase {
         }
     }
 
+    func testIsolatedBlockMeshNormalsPointOutward() {
+        // Place one opaque cube in cleared air and check that every triangle of its mesh
+        // winds so its computed normal points away from the block centre. With Metal's
+        // clockwise front-facing rule these are the visible outside faces, not the inside.
+        let world = World(seed: 12345)
+        let coord = ChunkCoordinate(x: 0, y: 2, z: 0)
+        let bx = 6, bz = 6
+        let ground = world.highestSolidY(x: bx, z: bz)
+        let by = min(90, max(ground + 2, 70))
+        for dx in -2...2 { for dy in -2...2 { for dz in -2...2 {
+            world.setBlock(bx + dx, by + dy, bz + dz, B.air)
+        } } }
+        world.setBlock(bx, by, bz, B.slate)
+        let mesh = world.buildMesh(coord)
+        let v = mesh.opaque.vertices
+        let idx = mesh.opaque.indices
+        let localY = by - coord.y * 32
+        let lo = SIMD3<Float>(Float(bx), Float(localY), Float(bz))
+        let hi = lo + SIMD3<Float>(1, 1, 1)
+        let center = (lo + hi) * 0.5
+        func inside(_ p: SIMD3<Float>) -> Bool {
+            p.x >= lo.x - 0.001 && p.x <= hi.x + 0.001 &&
+            p.y >= lo.y - 0.001 && p.y <= hi.y + 0.001 &&
+            p.z >= lo.z - 0.001 && p.z <= hi.z + 0.001
+        }
+        var faces = Set<String>()
+        var triangles = 0
+        for t in stride(from: 0, to: idx.count, by: 3) {
+            let a = v[Int(idx[t])], b = v[Int(idx[t + 1])], c = v[Int(idx[t + 2])]
+            let pa = SIMD3<Float>(a.x, a.y, a.z)
+            let pb = SIMD3<Float>(b.x, b.y, b.z)
+            let pc = SIMD3<Float>(c.x, c.y, c.z)
+            guard inside(pa), inside(pb), inside(pc) else { continue }
+            let cross = simd_cross(pb - pa, pc - pa)
+            XCTAssertGreaterThan(simd_length(cross), 0.001, "Degenerate triangle")
+            let outward = simd_normalize(cross)
+            let centroid = (pa + pb + pc) / 3
+            XCTAssertGreaterThan(simd_dot(outward, centroid - center), 0, "Triangle faces into the block")
+            XCTAssertEqual(abs(outward.x) + abs(outward.y) + abs(outward.z), 1, accuracy: 0.001, "Face is not axis aligned")
+            let nx = Int(outward.x.rounded()), ny = Int(outward.y.rounded()), nz = Int(outward.z.rounded())
+            faces.insert("\(nx),\(ny),\(nz)")
+            triangles += 1
+        }
+        XCTAssertEqual(triangles, 12, "An isolated cube has two triangles per face")
+        XCTAssertEqual(faces, ["1,0,0", "-1,0,0", "0,1,0", "0,-1,0", "0,0,1", "0,0,-1"])
+    }
+
     func testMeshTriangleWindingMatchesFaceNormals() {
         // The Metal renderer treats clockwise triangles as front-facing (standard right-handed
         // view with Metal's top-left viewport flip). Geometry triangles must therefore wind

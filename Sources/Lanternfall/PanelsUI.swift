@@ -491,6 +491,7 @@ struct MapCanvas: View {
 
 struct PausePanel: View {
     @ObservedObject var model: GameModel
+    @State private var showControls = false
 
     var body: some View {
         PanelContainer(title: "Paused", subtitle: "\(model.currentWorldName) · \(model.dayText) · \(model.weatherText)", close: { model.resumeGame() }) {
@@ -512,6 +513,10 @@ struct PausePanel: View {
                         .buttonStyle(SecondaryPillButtonStyle())
                         .frame(maxWidth: .infinity)
                         .accessibilityIdentifier("debugMenuButton")
+                    Button("Remap Controls…") { model.uiClick(); showControls = true }
+                        .buttonStyle(SecondaryPillButtonStyle())
+                        .frame(maxWidth: .infinity)
+                        .accessibilityIdentifier("pauseRemapButton")
                     Button("Quit Without Saving") { model.quitToTitle(save: false) }
                         .font(.caption)
                         .foregroundStyle(.white.opacity(0.55))
@@ -538,7 +543,7 @@ struct PausePanel: View {
                     AudioVolumeControls(model: model)
                     Toggle("Debug overlay (J)", isOn: Binding(get: { model.showDebugHUD }, set: { model.setDebugHUD($0) }))
                         .font(.system(size: 12, weight: .semibold))
-                    Text("Keyboard: WASD, mouse look, F mine/attack, R or E use, Q eat, 1–8 quick slots, B pack, C craft, M journal, P pause, T fly (creative), J debug overlay.\nTouch: left stick moves, drag the view to look, hold Mine to break or attack, Use to place or talk.\nController: sticks move and look, A jumps, X uses, Y eats, B places, RT mines, LT sneaks.")
+                    Text("Keyboard: WASD, mouse look, F mine/attack, R or E use, Q eat, 1–8 quick slots, B pack, C craft, M journal, P pause, T fly (creative), J debug overlay.\nTouch: left stick moves, drag the view to look, hold Mine to break or attack, Use to place or talk. Touch buttons and the left-handed layout can be changed in Remap Controls.\nController: sticks move and look. Default buttons are A jump, B use, X next slot, Y eat, RT mine/attack, LT sneak, LB sprint, RB glide, D-pad left previous slot. These can be changed in Remap Controls.")
                         .font(.system(size: 9.5))
                         .foregroundStyle(.white.opacity(0.62))
                         .fixedSize(horizontal: false, vertical: true)
@@ -548,8 +553,9 @@ struct PausePanel: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .frame(maxHeight: 250, alignment: .top)
+            .frame(maxHeight: 330, alignment: .top)
         }
+        .sheet(isPresented: $showControls) { ControlRemapSheet(model: model) }
     }
 }
 

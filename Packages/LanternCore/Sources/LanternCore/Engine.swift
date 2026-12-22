@@ -1460,7 +1460,11 @@ public final class GameEngine {
             return
         }
         if dist > 36 { e.state = .idle; return }
-        if dist < 22 { e.state = .chase }
+        // Only promote calm states. Forcing chase here also overwrote windup/attack every
+        // frame, so melee creatures reset their wind-up and never landed a hit.
+        if dist < 22 && (e.state == .idle || e.state == .wander || e.state == .flee || e.state == .notice) {
+            e.state = .chase
+        }
         switch e.state {
         case .idle, .wander:
             wander(&e, dt: dt, range: 6, speed: 1.1)
