@@ -39,4 +39,4 @@ Use a new Survival world with the default seed unless stated otherwise.
 
 ## On-device status
 
-This build has been compiled and tested in the Mac environment and on the iOS Simulator. A physical-device run has not been performed by the build agent, because no device is connected. Complete the checklist above before treating the app as device-verified.
+This build has been compiled for macOS and iOS Simulator. On the iPhone 16 Pro iOS 18.5 simulator it was installed, launched and checked on the title screen only. The automated world-loop test compiled but did not run because the simulator was shut down (the host was under heavy load from other builds). Walking, mining, placing, crafting, saving and loading on the simulator still need to be checked with the commands in `README.md` or by hand. A physical-device run has not been performed, because no device is connected. Complete the checklist above before treating the app as device-verified.

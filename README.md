@@ -95,7 +95,7 @@ Touch controls can be turned off in Settings or the Pause menu when you use a ke
   `Blocks.swift`, `Items.swift`, `Math.swift`, `Noise.swift`, `TerrainGenerator.swift`, `Chunk.swift`, `Mesh.swift`, `LightEngine.swift`, `Engine.swift`, `Persistence.swift`, `TextureAtlas.swift`, texture painters and JSON resources.
 - `Sources/Lanternfall` — app and rendering: `LanternfallApp.swift`, `Renderer.swift`, `Shaders.metal`, `GameModel.swift`, `TitleUI.swift`, `HUDUI.swift`, `PanelsUI.swift`, `ProceduralAudio.swift`.
 - `Packages/LanternCore/Tests/LanternCoreTests` — core tests (also copied to `Tests/LanternCoreTests` for the Xcode test target).
-- `Tests/LanternfallUITests` — launch UI test.
+- `Tests/LanternfallUITests` — UI tests: launch (`testAppLaunches`) and the end-to-end world loop (`testWorldLoopCoversCoreActions`).
 - `Tools/generate_data.py` — regenerates the block, item and recipe JSON resources.
 - `project.yml` — XcodeGen project definition.
 
