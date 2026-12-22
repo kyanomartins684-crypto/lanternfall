@@ -1,0 +1,3708 @@
+{
+ "version": 1,
+ "recipes": [
+  {
+   "id": "planks_umbrellawood",
+   "station": "hand",
+   "inputs": [
+    {
+     "item": "block:umbrellawood_log",
+     "count": 1
+    }
+   ],
+   "output": {
+    "item": "block:umbrellawood_planks",
+    "count": 4
+   },
+   "unlock": null
+  },
+  {
+   "id": "sticks_umbrellawood",
+   "station": "hand",
+   "inputs": [
+    {
+     "item": "block:umbrellawood_planks",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "stick",
+    "count": 4
+   },
+   "unlock": null
+  },
+  {
+   "id": "workbench_umbrellawood",
+   "station": "hand",
+   "inputs": [
+    {
+     "item": "block:umbrellawood_planks",
+     "count": 4
+    }
+   ],
+   "output": {
+    "item": "block:workbench",
+    "count": 1
+   },
+   "unlock": null
+  },
+  {
+   "id": "umbrellawood_stairs",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:umbrellawood_planks",
+     "count": 6
+    }
+   ],
+   "output": {
+    "item": "block:umbrellawood_stairs",
+    "count": 6
+   },
+   "unlock": "block:umbrellawood_planks"
+  },
+  {
+   "id": "umbrellawood_slab",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:umbrellawood_planks",
+     "count": 3
+    }
+   ],
+   "output": {
+    "item": "block:umbrellawood_slab",
+    "count": 6
+   },
+   "unlock": "block:umbrellawood_planks"
+  },
+  {
+   "id": "umbrellawood_fence",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:umbrellawood_planks",
+     "count": 4
+    }
+   ],
+   "output": {
+    "item": "block:umbrellawood_fence",
+    "count": 3
+   },
+   "unlock": "block:umbrellawood_planks"
+  },
+  {
+   "id": "umbrellawood_door",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:umbrellawood_planks",
+     "count": 6
+    }
+   ],
+   "output": {
+    "item": "block:umbrellawood_door",
+    "count": 3
+   },
+   "unlock": "block:umbrellawood_planks"
+  },
+  {
+   "id": "umbrellawood_trapdoor",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:umbrellawood_planks",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "block:umbrellawood_trapdoor",
+    "count": 6
+   },
+   "unlock": "block:umbrellawood_planks"
+  },
+  {
+   "id": "planks_fenwillow",
+   "station": "hand",
+   "inputs": [
+    {
+     "item": "block:fenwillow_log",
+     "count": 1
+    }
+   ],
+   "output": {
+    "item": "block:fenwillow_planks",
+    "count": 4
+   },
+   "unlock": null
+  },
+  {
+   "id": "sticks_fenwillow",
+   "station": "hand",
+   "inputs": [
+    {
+     "item": "block:fenwillow_planks",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "stick",
+    "count": 4
+   },
+   "unlock": null
+  },
+  {
+   "id": "workbench_fenwillow",
+   "station": "hand",
+   "inputs": [
+    {
+     "item": "block:fenwillow_planks",
+     "count": 4
+    }
+   ],
+   "output": {
+    "item": "block:workbench",
+    "count": 1
+   },
+   "unlock": null
+  },
+  {
+   "id": "fenwillow_stairs",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:fenwillow_planks",
+     "count": 6
+    }
+   ],
+   "output": {
+    "item": "block:fenwillow_stairs",
+    "count": 6
+   },
+   "unlock": "block:fenwillow_planks"
+  },
+  {
+   "id": "fenwillow_slab",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:fenwillow_planks",
+     "count": 3
+    }
+   ],
+   "output": {
+    "item": "block:fenwillow_slab",
+    "count": 6
+   },
+   "unlock": "block:fenwillow_planks"
+  },
+  {
+   "id": "fenwillow_fence",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:fenwillow_planks",
+     "count": 4
+    }
+   ],
+   "output": {
+    "item": "block:fenwillow_fence",
+    "count": 3
+   },
+   "unlock": "block:fenwillow_planks"
+  },
+  {
+   "id": "fenwillow_door",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:fenwillow_planks",
+     "count": 6
+    }
+   ],
+   "output": {
+    "item": "block:fenwillow_door",
+    "count": 3
+   },
+   "unlock": "block:fenwillow_planks"
+  },
+  {
+   "id": "fenwillow_trapdoor",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:fenwillow_planks",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "block:fenwillow_trapdoor",
+    "count": 6
+   },
+   "unlock": "block:fenwillow_planks"
+  },
+  {
+   "id": "planks_frostpine",
+   "station": "hand",
+   "inputs": [
+    {
+     "item": "block:frostpine_log",
+     "count": 1
+    }
+   ],
+   "output": {
+    "item": "block:frostpine_planks",
+    "count": 4
+   },
+   "unlock": null
+  },
+  {
+   "id": "sticks_frostpine",
+   "station": "hand",
+   "inputs": [
+    {
+     "item": "block:frostpine_planks",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "stick",
+    "count": 4
+   },
+   "unlock": null
+  },
+  {
+   "id": "workbench_frostpine",
+   "station": "hand",
+   "inputs": [
+    {
+     "item": "block:frostpine_planks",
+     "count": 4
+    }
+   ],
+   "output": {
+    "item": "block:workbench",
+    "count": 1
+   },
+   "unlock": null
+  },
+  {
+   "id": "frostpine_stairs",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:frostpine_planks",
+     "count": 6
+    }
+   ],
+   "output": {
+    "item": "block:frostpine_stairs",
+    "count": 6
+   },
+   "unlock": "block:frostpine_planks"
+  },
+  {
+   "id": "frostpine_slab",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:frostpine_planks",
+     "count": 3
+    }
+   ],
+   "output": {
+    "item": "block:frostpine_slab",
+    "count": 6
+   },
+   "unlock": "block:frostpine_planks"
+  },
+  {
+   "id": "frostpine_fence",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:frostpine_planks",
+     "count": 4
+    }
+   ],
+   "output": {
+    "item": "block:frostpine_fence",
+    "count": 3
+   },
+   "unlock": "block:frostpine_planks"
+  },
+  {
+   "id": "frostpine_door",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:frostpine_planks",
+     "count": 6
+    }
+   ],
+   "output": {
+    "item": "block:frostpine_door",
+    "count": 3
+   },
+   "unlock": "block:frostpine_planks"
+  },
+  {
+   "id": "frostpine_trapdoor",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:frostpine_planks",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "block:frostpine_trapdoor",
+    "count": 6
+   },
+   "unlock": "block:frostpine_planks"
+  },
+  {
+   "id": "torches",
+   "station": "hand",
+   "inputs": [
+    {
+     "item": "stick",
+     "count": 1
+    },
+    {
+     "item": "coal",
+     "count": 1
+    }
+   ],
+   "output": {
+    "item": "block:torch",
+    "count": 4
+   },
+   "unlock": "coal"
+  },
+  {
+   "id": "ladder",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "stick",
+     "count": 7
+    }
+   ],
+   "output": {
+    "item": "block:ladder",
+    "count": 3
+   },
+   "unlock": null
+  },
+  {
+   "id": "cloth",
+   "station": "hand",
+   "inputs": [
+    {
+     "item": "fiber",
+     "count": 4
+    }
+   ],
+   "output": {
+    "item": "cloth",
+    "count": 1
+   },
+   "unlock": "fiber"
+  },
+  {
+   "id": "woven_white",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "cloth",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "block:woven_white",
+    "count": 2
+   },
+   "unlock": "cloth"
+  },
+  {
+   "id": "woven_teal",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "cloth",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "block:woven_teal",
+    "count": 2
+   },
+   "unlock": "cloth"
+  },
+  {
+   "id": "woven_amber",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "cloth",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "block:woven_amber",
+    "count": 2
+   },
+   "unlock": "cloth"
+  },
+  {
+   "id": "woven_violet",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "cloth",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "block:woven_violet",
+    "count": 2
+   },
+   "unlock": "cloth"
+  },
+  {
+   "id": "woven_moss",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "cloth",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "block:woven_moss",
+    "count": 2
+   },
+   "unlock": "cloth"
+  },
+  {
+   "id": "woven_rose",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "cloth",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "block:woven_rose",
+    "count": 2
+   },
+   "unlock": "cloth"
+  },
+  {
+   "id": "woven_slate",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "cloth",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "block:woven_slate",
+    "count": 2
+   },
+   "unlock": "cloth"
+  },
+  {
+   "id": "woven_sand",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "cloth",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "block:woven_sand",
+    "count": 2
+   },
+   "unlock": "cloth"
+  },
+  {
+   "id": "pick_wood",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:umbrellawood_planks",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "pick_wood",
+    "count": 1
+   },
+   "unlock": "block:umbrellawood_planks"
+  },
+  {
+   "id": "axe_wood",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:umbrellawood_planks",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "axe_wood",
+    "count": 1
+   },
+   "unlock": "block:umbrellawood_planks"
+  },
+  {
+   "id": "spade_wood",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:umbrellawood_planks",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "spade_wood",
+    "count": 1
+   },
+   "unlock": "block:umbrellawood_planks"
+  },
+  {
+   "id": "hoe_wood",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:umbrellawood_planks",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "hoe_wood",
+    "count": 1
+   },
+   "unlock": "block:umbrellawood_planks"
+  },
+  {
+   "id": "shears_wood",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:umbrellawood_planks",
+     "count": 2
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "shears_wood",
+    "count": 1
+   },
+   "unlock": "block:umbrellawood_planks"
+  },
+  {
+   "id": "fishing_rod_wood",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:umbrellawood_planks",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    },
+    {
+     "item": "fiber",
+     "count": 3
+    }
+   ],
+   "output": {
+    "item": "fishing_rod_wood",
+    "count": 1
+   },
+   "unlock": "block:umbrellawood_planks"
+  },
+  {
+   "id": "grapple_hook_wood",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:umbrellawood_planks",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "grapple_hook_wood",
+    "count": 1
+   },
+   "unlock": "block:umbrellawood_planks"
+  },
+  {
+   "id": "glider_wood",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:umbrellawood_planks",
+     "count": 2
+    },
+    {
+     "item": "stick",
+     "count": 2
+    },
+    {
+     "item": "fiber",
+     "count": 3
+    }
+   ],
+   "output": {
+    "item": "glider_wood",
+    "count": 1
+   },
+   "unlock": "block:umbrellawood_planks"
+  },
+  {
+   "id": "blade_wood",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:umbrellawood_planks",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "blade_wood",
+    "count": 1
+   },
+   "unlock": "block:umbrellawood_planks"
+  },
+  {
+   "id": "spear_wood",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:umbrellawood_planks",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "spear_wood",
+    "count": 1
+   },
+   "unlock": "block:umbrellawood_planks"
+  },
+  {
+   "id": "maul_wood",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:umbrellawood_planks",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "maul_wood",
+    "count": 1
+   },
+   "unlock": "block:umbrellawood_planks"
+  },
+  {
+   "id": "daggers_wood",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:umbrellawood_planks",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "daggers_wood",
+    "count": 1
+   },
+   "unlock": "block:umbrellawood_planks"
+  },
+  {
+   "id": "shortbow_wood",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:umbrellawood_planks",
+     "count": 2
+    },
+    {
+     "item": "stick",
+     "count": 3
+    }
+   ],
+   "output": {
+    "item": "shortbow_wood",
+    "count": 1
+   },
+   "unlock": "block:umbrellawood_planks"
+  },
+  {
+   "id": "crossbow_wood",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:umbrellawood_planks",
+     "count": 2
+    },
+    {
+     "item": "stick",
+     "count": 3
+    }
+   ],
+   "output": {
+    "item": "crossbow_wood",
+    "count": 1
+   },
+   "unlock": "block:umbrellawood_planks"
+  },
+  {
+   "id": "sling_wood",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:umbrellawood_planks",
+     "count": 2
+    },
+    {
+     "item": "stick",
+     "count": 3
+    }
+   ],
+   "output": {
+    "item": "sling_wood",
+    "count": 1
+   },
+   "unlock": "block:umbrellawood_planks"
+  },
+  {
+   "id": "lumen_staff_wood",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:umbrellawood_planks",
+     "count": 2
+    },
+    {
+     "item": "lumen_shard",
+     "count": 2
+    },
+    {
+     "item": "stick",
+     "count": 4
+    }
+   ],
+   "output": {
+    "item": "lumen_staff_wood",
+    "count": 1
+   },
+   "unlock": "block:umbrellawood_planks"
+  },
+  {
+   "id": "shield_wood",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:umbrellawood_planks",
+     "count": 4
+    },
+    {
+     "item": "stick",
+     "count": 1
+    }
+   ],
+   "output": {
+    "item": "shield_wood",
+    "count": 1
+   },
+   "unlock": "block:umbrellawood_planks"
+  },
+  {
+   "id": "pick_slate",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:cut_slate",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "pick_slate",
+    "count": 1
+   },
+   "unlock": "block:cut_slate"
+  },
+  {
+   "id": "axe_slate",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:cut_slate",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "axe_slate",
+    "count": 1
+   },
+   "unlock": "block:cut_slate"
+  },
+  {
+   "id": "spade_slate",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:cut_slate",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "spade_slate",
+    "count": 1
+   },
+   "unlock": "block:cut_slate"
+  },
+  {
+   "id": "hoe_slate",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:cut_slate",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "hoe_slate",
+    "count": 1
+   },
+   "unlock": "block:cut_slate"
+  },
+  {
+   "id": "shears_slate",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:cut_slate",
+     "count": 2
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "shears_slate",
+    "count": 1
+   },
+   "unlock": "block:cut_slate"
+  },
+  {
+   "id": "fishing_rod_slate",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:cut_slate",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    },
+    {
+     "item": "fiber",
+     "count": 3
+    }
+   ],
+   "output": {
+    "item": "fishing_rod_slate",
+    "count": 1
+   },
+   "unlock": "block:cut_slate"
+  },
+  {
+   "id": "grapple_hook_slate",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:cut_slate",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "grapple_hook_slate",
+    "count": 1
+   },
+   "unlock": "block:cut_slate"
+  },
+  {
+   "id": "glider_slate",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:cut_slate",
+     "count": 2
+    },
+    {
+     "item": "stick",
+     "count": 2
+    },
+    {
+     "item": "fiber",
+     "count": 3
+    }
+   ],
+   "output": {
+    "item": "glider_slate",
+    "count": 1
+   },
+   "unlock": "block:cut_slate"
+  },
+  {
+   "id": "blade_slate",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:cut_slate",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "blade_slate",
+    "count": 1
+   },
+   "unlock": "block:cut_slate"
+  },
+  {
+   "id": "spear_slate",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:cut_slate",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "spear_slate",
+    "count": 1
+   },
+   "unlock": "block:cut_slate"
+  },
+  {
+   "id": "maul_slate",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:cut_slate",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "maul_slate",
+    "count": 1
+   },
+   "unlock": "block:cut_slate"
+  },
+  {
+   "id": "daggers_slate",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:cut_slate",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "daggers_slate",
+    "count": 1
+   },
+   "unlock": "block:cut_slate"
+  },
+  {
+   "id": "shortbow_slate",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:cut_slate",
+     "count": 2
+    },
+    {
+     "item": "stick",
+     "count": 3
+    }
+   ],
+   "output": {
+    "item": "shortbow_slate",
+    "count": 1
+   },
+   "unlock": "block:cut_slate"
+  },
+  {
+   "id": "crossbow_slate",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:cut_slate",
+     "count": 2
+    },
+    {
+     "item": "stick",
+     "count": 3
+    }
+   ],
+   "output": {
+    "item": "crossbow_slate",
+    "count": 1
+   },
+   "unlock": "block:cut_slate"
+  },
+  {
+   "id": "sling_slate",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:cut_slate",
+     "count": 2
+    },
+    {
+     "item": "stick",
+     "count": 3
+    }
+   ],
+   "output": {
+    "item": "sling_slate",
+    "count": 1
+   },
+   "unlock": "block:cut_slate"
+  },
+  {
+   "id": "lumen_staff_slate",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:cut_slate",
+     "count": 2
+    },
+    {
+     "item": "lumen_shard",
+     "count": 2
+    },
+    {
+     "item": "stick",
+     "count": 4
+    }
+   ],
+   "output": {
+    "item": "lumen_staff_slate",
+    "count": 1
+   },
+   "unlock": "block:cut_slate"
+  },
+  {
+   "id": "shield_slate",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:cut_slate",
+     "count": 4
+    },
+    {
+     "item": "stick",
+     "count": 1
+    }
+   ],
+   "output": {
+    "item": "shield_slate",
+    "count": 1
+   },
+   "unlock": "block:cut_slate"
+  },
+  {
+   "id": "pick_copper",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "copper_ingot",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "pick_copper",
+    "count": 1
+   },
+   "unlock": "copper_ingot"
+  },
+  {
+   "id": "axe_copper",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "copper_ingot",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "axe_copper",
+    "count": 1
+   },
+   "unlock": "copper_ingot"
+  },
+  {
+   "id": "spade_copper",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "copper_ingot",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "spade_copper",
+    "count": 1
+   },
+   "unlock": "copper_ingot"
+  },
+  {
+   "id": "hoe_copper",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "copper_ingot",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "hoe_copper",
+    "count": 1
+   },
+   "unlock": "copper_ingot"
+  },
+  {
+   "id": "shears_copper",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "copper_ingot",
+     "count": 2
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "shears_copper",
+    "count": 1
+   },
+   "unlock": "copper_ingot"
+  },
+  {
+   "id": "fishing_rod_copper",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "copper_ingot",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    },
+    {
+     "item": "fiber",
+     "count": 3
+    }
+   ],
+   "output": {
+    "item": "fishing_rod_copper",
+    "count": 1
+   },
+   "unlock": "copper_ingot"
+  },
+  {
+   "id": "grapple_hook_copper",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "copper_ingot",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "grapple_hook_copper",
+    "count": 1
+   },
+   "unlock": "copper_ingot"
+  },
+  {
+   "id": "glider_copper",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "copper_ingot",
+     "count": 2
+    },
+    {
+     "item": "stick",
+     "count": 2
+    },
+    {
+     "item": "fiber",
+     "count": 3
+    }
+   ],
+   "output": {
+    "item": "glider_copper",
+    "count": 1
+   },
+   "unlock": "copper_ingot"
+  },
+  {
+   "id": "blade_copper",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "copper_ingot",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "blade_copper",
+    "count": 1
+   },
+   "unlock": "copper_ingot"
+  },
+  {
+   "id": "spear_copper",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "copper_ingot",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "spear_copper",
+    "count": 1
+   },
+   "unlock": "copper_ingot"
+  },
+  {
+   "id": "maul_copper",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "copper_ingot",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "maul_copper",
+    "count": 1
+   },
+   "unlock": "copper_ingot"
+  },
+  {
+   "id": "daggers_copper",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "copper_ingot",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "daggers_copper",
+    "count": 1
+   },
+   "unlock": "copper_ingot"
+  },
+  {
+   "id": "shortbow_copper",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "copper_ingot",
+     "count": 2
+    },
+    {
+     "item": "stick",
+     "count": 3
+    }
+   ],
+   "output": {
+    "item": "shortbow_copper",
+    "count": 1
+   },
+   "unlock": "copper_ingot"
+  },
+  {
+   "id": "crossbow_copper",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "copper_ingot",
+     "count": 2
+    },
+    {
+     "item": "stick",
+     "count": 3
+    }
+   ],
+   "output": {
+    "item": "crossbow_copper",
+    "count": 1
+   },
+   "unlock": "copper_ingot"
+  },
+  {
+   "id": "sling_copper",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "copper_ingot",
+     "count": 2
+    },
+    {
+     "item": "stick",
+     "count": 3
+    }
+   ],
+   "output": {
+    "item": "sling_copper",
+    "count": 1
+   },
+   "unlock": "copper_ingot"
+  },
+  {
+   "id": "lumen_staff_copper",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "copper_ingot",
+     "count": 2
+    },
+    {
+     "item": "lumen_shard",
+     "count": 2
+    },
+    {
+     "item": "stick",
+     "count": 4
+    }
+   ],
+   "output": {
+    "item": "lumen_staff_copper",
+    "count": 1
+   },
+   "unlock": "copper_ingot"
+  },
+  {
+   "id": "shield_copper",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "copper_ingot",
+     "count": 4
+    },
+    {
+     "item": "stick",
+     "count": 1
+    }
+   ],
+   "output": {
+    "item": "shield_copper",
+    "count": 1
+   },
+   "unlock": "copper_ingot"
+  },
+  {
+   "id": "copper_head",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "copper_ingot",
+     "count": 4
+    }
+   ],
+   "output": {
+    "item": "copper_head",
+    "count": 1
+   },
+   "unlock": "copper_ingot"
+  },
+  {
+   "id": "copper_chest",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "copper_ingot",
+     "count": 7
+    }
+   ],
+   "output": {
+    "item": "copper_chest",
+    "count": 1
+   },
+   "unlock": "copper_ingot"
+  },
+  {
+   "id": "copper_legs",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "copper_ingot",
+     "count": 5
+    }
+   ],
+   "output": {
+    "item": "copper_legs",
+    "count": 1
+   },
+   "unlock": "copper_ingot"
+  },
+  {
+   "id": "copper_feet",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "copper_ingot",
+     "count": 3
+    }
+   ],
+   "output": {
+    "item": "copper_feet",
+    "count": 1
+   },
+   "unlock": "copper_ingot"
+  },
+  {
+   "id": "pick_iron",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "iron_ingot",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "pick_iron",
+    "count": 1
+   },
+   "unlock": "iron_ingot"
+  },
+  {
+   "id": "axe_iron",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "iron_ingot",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "axe_iron",
+    "count": 1
+   },
+   "unlock": "iron_ingot"
+  },
+  {
+   "id": "spade_iron",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "iron_ingot",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "spade_iron",
+    "count": 1
+   },
+   "unlock": "iron_ingot"
+  },
+  {
+   "id": "hoe_iron",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "iron_ingot",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "hoe_iron",
+    "count": 1
+   },
+   "unlock": "iron_ingot"
+  },
+  {
+   "id": "shears_iron",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "iron_ingot",
+     "count": 2
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "shears_iron",
+    "count": 1
+   },
+   "unlock": "iron_ingot"
+  },
+  {
+   "id": "fishing_rod_iron",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "iron_ingot",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    },
+    {
+     "item": "fiber",
+     "count": 3
+    }
+   ],
+   "output": {
+    "item": "fishing_rod_iron",
+    "count": 1
+   },
+   "unlock": "iron_ingot"
+  },
+  {
+   "id": "grapple_hook_iron",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "iron_ingot",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "grapple_hook_iron",
+    "count": 1
+   },
+   "unlock": "iron_ingot"
+  },
+  {
+   "id": "glider_iron",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "iron_ingot",
+     "count": 2
+    },
+    {
+     "item": "stick",
+     "count": 2
+    },
+    {
+     "item": "fiber",
+     "count": 3
+    }
+   ],
+   "output": {
+    "item": "glider_iron",
+    "count": 1
+   },
+   "unlock": "iron_ingot"
+  },
+  {
+   "id": "blade_iron",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "iron_ingot",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "blade_iron",
+    "count": 1
+   },
+   "unlock": "iron_ingot"
+  },
+  {
+   "id": "spear_iron",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "iron_ingot",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "spear_iron",
+    "count": 1
+   },
+   "unlock": "iron_ingot"
+  },
+  {
+   "id": "maul_iron",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "iron_ingot",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "maul_iron",
+    "count": 1
+   },
+   "unlock": "iron_ingot"
+  },
+  {
+   "id": "daggers_iron",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "iron_ingot",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "daggers_iron",
+    "count": 1
+   },
+   "unlock": "iron_ingot"
+  },
+  {
+   "id": "shortbow_iron",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "iron_ingot",
+     "count": 2
+    },
+    {
+     "item": "stick",
+     "count": 3
+    }
+   ],
+   "output": {
+    "item": "shortbow_iron",
+    "count": 1
+   },
+   "unlock": "iron_ingot"
+  },
+  {
+   "id": "crossbow_iron",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "iron_ingot",
+     "count": 2
+    },
+    {
+     "item": "stick",
+     "count": 3
+    }
+   ],
+   "output": {
+    "item": "crossbow_iron",
+    "count": 1
+   },
+   "unlock": "iron_ingot"
+  },
+  {
+   "id": "sling_iron",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "iron_ingot",
+     "count": 2
+    },
+    {
+     "item": "stick",
+     "count": 3
+    }
+   ],
+   "output": {
+    "item": "sling_iron",
+    "count": 1
+   },
+   "unlock": "iron_ingot"
+  },
+  {
+   "id": "lumen_staff_iron",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "iron_ingot",
+     "count": 2
+    },
+    {
+     "item": "lumen_shard",
+     "count": 2
+    },
+    {
+     "item": "stick",
+     "count": 4
+    }
+   ],
+   "output": {
+    "item": "lumen_staff_iron",
+    "count": 1
+   },
+   "unlock": "iron_ingot"
+  },
+  {
+   "id": "shield_iron",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "iron_ingot",
+     "count": 4
+    },
+    {
+     "item": "stick",
+     "count": 1
+    }
+   ],
+   "output": {
+    "item": "shield_iron",
+    "count": 1
+   },
+   "unlock": "iron_ingot"
+  },
+  {
+   "id": "iron_head",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "iron_ingot",
+     "count": 4
+    }
+   ],
+   "output": {
+    "item": "iron_head",
+    "count": 1
+   },
+   "unlock": "iron_ingot"
+  },
+  {
+   "id": "iron_chest",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "iron_ingot",
+     "count": 7
+    }
+   ],
+   "output": {
+    "item": "iron_chest",
+    "count": 1
+   },
+   "unlock": "iron_ingot"
+  },
+  {
+   "id": "iron_legs",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "iron_ingot",
+     "count": 5
+    }
+   ],
+   "output": {
+    "item": "iron_legs",
+    "count": 1
+   },
+   "unlock": "iron_ingot"
+  },
+  {
+   "id": "iron_feet",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "iron_ingot",
+     "count": 3
+    }
+   ],
+   "output": {
+    "item": "iron_feet",
+    "count": 1
+   },
+   "unlock": "iron_ingot"
+  },
+  {
+   "id": "pick_silver",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "silver_ingot",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "pick_silver",
+    "count": 1
+   },
+   "unlock": "silver_ingot"
+  },
+  {
+   "id": "axe_silver",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "silver_ingot",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "axe_silver",
+    "count": 1
+   },
+   "unlock": "silver_ingot"
+  },
+  {
+   "id": "spade_silver",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "silver_ingot",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "spade_silver",
+    "count": 1
+   },
+   "unlock": "silver_ingot"
+  },
+  {
+   "id": "hoe_silver",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "silver_ingot",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "hoe_silver",
+    "count": 1
+   },
+   "unlock": "silver_ingot"
+  },
+  {
+   "id": "shears_silver",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "silver_ingot",
+     "count": 2
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "shears_silver",
+    "count": 1
+   },
+   "unlock": "silver_ingot"
+  },
+  {
+   "id": "fishing_rod_silver",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "silver_ingot",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    },
+    {
+     "item": "fiber",
+     "count": 3
+    }
+   ],
+   "output": {
+    "item": "fishing_rod_silver",
+    "count": 1
+   },
+   "unlock": "silver_ingot"
+  },
+  {
+   "id": "grapple_hook_silver",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "silver_ingot",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "grapple_hook_silver",
+    "count": 1
+   },
+   "unlock": "silver_ingot"
+  },
+  {
+   "id": "glider_silver",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "silver_ingot",
+     "count": 2
+    },
+    {
+     "item": "stick",
+     "count": 2
+    },
+    {
+     "item": "fiber",
+     "count": 3
+    }
+   ],
+   "output": {
+    "item": "glider_silver",
+    "count": 1
+   },
+   "unlock": "silver_ingot"
+  },
+  {
+   "id": "blade_silver",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "silver_ingot",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "blade_silver",
+    "count": 1
+   },
+   "unlock": "silver_ingot"
+  },
+  {
+   "id": "spear_silver",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "silver_ingot",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "spear_silver",
+    "count": 1
+   },
+   "unlock": "silver_ingot"
+  },
+  {
+   "id": "maul_silver",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "silver_ingot",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "maul_silver",
+    "count": 1
+   },
+   "unlock": "silver_ingot"
+  },
+  {
+   "id": "daggers_silver",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "silver_ingot",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "daggers_silver",
+    "count": 1
+   },
+   "unlock": "silver_ingot"
+  },
+  {
+   "id": "shortbow_silver",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "silver_ingot",
+     "count": 2
+    },
+    {
+     "item": "stick",
+     "count": 3
+    }
+   ],
+   "output": {
+    "item": "shortbow_silver",
+    "count": 1
+   },
+   "unlock": "silver_ingot"
+  },
+  {
+   "id": "crossbow_silver",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "silver_ingot",
+     "count": 2
+    },
+    {
+     "item": "stick",
+     "count": 3
+    }
+   ],
+   "output": {
+    "item": "crossbow_silver",
+    "count": 1
+   },
+   "unlock": "silver_ingot"
+  },
+  {
+   "id": "sling_silver",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "silver_ingot",
+     "count": 2
+    },
+    {
+     "item": "stick",
+     "count": 3
+    }
+   ],
+   "output": {
+    "item": "sling_silver",
+    "count": 1
+   },
+   "unlock": "silver_ingot"
+  },
+  {
+   "id": "lumen_staff_silver",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "silver_ingot",
+     "count": 2
+    },
+    {
+     "item": "lumen_shard",
+     "count": 2
+    },
+    {
+     "item": "stick",
+     "count": 4
+    }
+   ],
+   "output": {
+    "item": "lumen_staff_silver",
+    "count": 1
+   },
+   "unlock": "silver_ingot"
+  },
+  {
+   "id": "shield_silver",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "silver_ingot",
+     "count": 4
+    },
+    {
+     "item": "stick",
+     "count": 1
+    }
+   ],
+   "output": {
+    "item": "shield_silver",
+    "count": 1
+   },
+   "unlock": "silver_ingot"
+  },
+  {
+   "id": "silver_head",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "silver_ingot",
+     "count": 4
+    }
+   ],
+   "output": {
+    "item": "silver_head",
+    "count": 1
+   },
+   "unlock": "silver_ingot"
+  },
+  {
+   "id": "silver_chest",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "silver_ingot",
+     "count": 7
+    }
+   ],
+   "output": {
+    "item": "silver_chest",
+    "count": 1
+   },
+   "unlock": "silver_ingot"
+  },
+  {
+   "id": "silver_legs",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "silver_ingot",
+     "count": 5
+    }
+   ],
+   "output": {
+    "item": "silver_legs",
+    "count": 1
+   },
+   "unlock": "silver_ingot"
+  },
+  {
+   "id": "silver_feet",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "silver_ingot",
+     "count": 3
+    }
+   ],
+   "output": {
+    "item": "silver_feet",
+    "count": 1
+   },
+   "unlock": "silver_ingot"
+  },
+  {
+   "id": "pick_voidglass",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "voidglass_ingot",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "pick_voidglass",
+    "count": 1
+   },
+   "unlock": "voidglass_ingot"
+  },
+  {
+   "id": "axe_voidglass",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "voidglass_ingot",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "axe_voidglass",
+    "count": 1
+   },
+   "unlock": "voidglass_ingot"
+  },
+  {
+   "id": "spade_voidglass",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "voidglass_ingot",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "spade_voidglass",
+    "count": 1
+   },
+   "unlock": "voidglass_ingot"
+  },
+  {
+   "id": "hoe_voidglass",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "voidglass_ingot",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "hoe_voidglass",
+    "count": 1
+   },
+   "unlock": "voidglass_ingot"
+  },
+  {
+   "id": "shears_voidglass",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "voidglass_ingot",
+     "count": 2
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "shears_voidglass",
+    "count": 1
+   },
+   "unlock": "voidglass_ingot"
+  },
+  {
+   "id": "fishing_rod_voidglass",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "voidglass_ingot",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    },
+    {
+     "item": "fiber",
+     "count": 3
+    }
+   ],
+   "output": {
+    "item": "fishing_rod_voidglass",
+    "count": 1
+   },
+   "unlock": "voidglass_ingot"
+  },
+  {
+   "id": "grapple_hook_voidglass",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "voidglass_ingot",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "grapple_hook_voidglass",
+    "count": 1
+   },
+   "unlock": "voidglass_ingot"
+  },
+  {
+   "id": "glider_voidglass",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "voidglass_ingot",
+     "count": 2
+    },
+    {
+     "item": "stick",
+     "count": 2
+    },
+    {
+     "item": "fiber",
+     "count": 3
+    }
+   ],
+   "output": {
+    "item": "glider_voidglass",
+    "count": 1
+   },
+   "unlock": "voidglass_ingot"
+  },
+  {
+   "id": "blade_voidglass",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "voidglass_ingot",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "blade_voidglass",
+    "count": 1
+   },
+   "unlock": "voidglass_ingot"
+  },
+  {
+   "id": "spear_voidglass",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "voidglass_ingot",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "spear_voidglass",
+    "count": 1
+   },
+   "unlock": "voidglass_ingot"
+  },
+  {
+   "id": "maul_voidglass",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "voidglass_ingot",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "maul_voidglass",
+    "count": 1
+   },
+   "unlock": "voidglass_ingot"
+  },
+  {
+   "id": "daggers_voidglass",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "voidglass_ingot",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "daggers_voidglass",
+    "count": 1
+   },
+   "unlock": "voidglass_ingot"
+  },
+  {
+   "id": "shortbow_voidglass",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "voidglass_ingot",
+     "count": 2
+    },
+    {
+     "item": "stick",
+     "count": 3
+    }
+   ],
+   "output": {
+    "item": "shortbow_voidglass",
+    "count": 1
+   },
+   "unlock": "voidglass_ingot"
+  },
+  {
+   "id": "crossbow_voidglass",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "voidglass_ingot",
+     "count": 2
+    },
+    {
+     "item": "stick",
+     "count": 3
+    }
+   ],
+   "output": {
+    "item": "crossbow_voidglass",
+    "count": 1
+   },
+   "unlock": "voidglass_ingot"
+  },
+  {
+   "id": "sling_voidglass",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "voidglass_ingot",
+     "count": 2
+    },
+    {
+     "item": "stick",
+     "count": 3
+    }
+   ],
+   "output": {
+    "item": "sling_voidglass",
+    "count": 1
+   },
+   "unlock": "voidglass_ingot"
+  },
+  {
+   "id": "lumen_staff_voidglass",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "voidglass_ingot",
+     "count": 2
+    },
+    {
+     "item": "lumen_shard",
+     "count": 2
+    },
+    {
+     "item": "stick",
+     "count": 4
+    }
+   ],
+   "output": {
+    "item": "lumen_staff_voidglass",
+    "count": 1
+   },
+   "unlock": "voidglass_ingot"
+  },
+  {
+   "id": "shield_voidglass",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "voidglass_ingot",
+     "count": 4
+    },
+    {
+     "item": "stick",
+     "count": 1
+    }
+   ],
+   "output": {
+    "item": "shield_voidglass",
+    "count": 1
+   },
+   "unlock": "voidglass_ingot"
+  },
+  {
+   "id": "voidglass_head",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "voidglass_ingot",
+     "count": 4
+    }
+   ],
+   "output": {
+    "item": "voidglass_head",
+    "count": 1
+   },
+   "unlock": "voidglass_ingot"
+  },
+  {
+   "id": "voidglass_chest",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "voidglass_ingot",
+     "count": 7
+    }
+   ],
+   "output": {
+    "item": "voidglass_chest",
+    "count": 1
+   },
+   "unlock": "voidglass_ingot"
+  },
+  {
+   "id": "voidglass_legs",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "voidglass_ingot",
+     "count": 5
+    }
+   ],
+   "output": {
+    "item": "voidglass_legs",
+    "count": 1
+   },
+   "unlock": "voidglass_ingot"
+  },
+  {
+   "id": "voidglass_feet",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "voidglass_ingot",
+     "count": 3
+    }
+   ],
+   "output": {
+    "item": "voidglass_feet",
+    "count": 1
+   },
+   "unlock": "voidglass_ingot"
+  },
+  {
+   "id": "hide_head",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "leather",
+     "count": 4
+    }
+   ],
+   "output": {
+    "item": "hide_head",
+    "count": 1
+   },
+   "unlock": "leather"
+  },
+  {
+   "id": "hide_chest",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "leather",
+     "count": 7
+    }
+   ],
+   "output": {
+    "item": "hide_chest",
+    "count": 1
+   },
+   "unlock": "leather"
+  },
+  {
+   "id": "hide_legs",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "leather",
+     "count": 5
+    }
+   ],
+   "output": {
+    "item": "hide_legs",
+    "count": 1
+   },
+   "unlock": "leather"
+  },
+  {
+   "id": "hide_feet",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "leather",
+     "count": 3
+    }
+   ],
+   "output": {
+    "item": "hide_feet",
+    "count": 1
+   },
+   "unlock": "leather"
+  },
+  {
+   "id": "flint_arrow",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "stick",
+     "count": 1
+    },
+    {
+     "item": "flint",
+     "count": 1
+    }
+   ],
+   "output": {
+    "item": "flint_arrow",
+    "count": 8
+   },
+   "unlock": "flint"
+  },
+  {
+   "id": "iron_arrow",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "stick",
+     "count": 1
+    },
+    {
+     "item": "iron_ingot",
+     "count": 1
+    }
+   ],
+   "output": {
+    "item": "iron_arrow",
+    "count": 8
+   },
+   "unlock": "iron_ingot"
+  },
+  {
+   "id": "flare_arrow",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "stick",
+     "count": 1
+    },
+    {
+     "item": "lumen_shard",
+     "count": 1
+    },
+    {
+     "item": "coal",
+     "count": 1
+    }
+   ],
+   "output": {
+    "item": "flare_arrow",
+    "count": 8
+   },
+   "unlock": "coal"
+  },
+  {
+   "id": "bolt",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "stick",
+     "count": 1
+    },
+    {
+     "item": "iron_ingot",
+     "count": 1
+    }
+   ],
+   "output": {
+    "item": "bolt",
+    "count": 8
+   },
+   "unlock": "iron_ingot"
+  },
+  {
+   "id": "fire_flask",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "glass_shard",
+     "count": 3
+    },
+    {
+     "item": "coal",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "fire_flask",
+    "count": 2
+   },
+   "unlock": "glass_shard"
+  },
+  {
+   "id": "frost_flask",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "glass_shard",
+     "count": 3
+    },
+    {
+     "item": "block:rime_ice",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "frost_flask",
+    "count": 2
+   },
+   "unlock": "glass_shard"
+  },
+  {
+   "id": "flash_seed",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "lumen_shard",
+     "count": 2
+    },
+    {
+     "item": "fiber",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "flash_seed",
+    "count": 2
+   },
+   "unlock": "lumen_shard"
+  },
+  {
+   "id": "charcoal",
+   "station": "kiln",
+   "inputs": [
+    {
+     "item": "block:umbrellawood_log",
+     "count": 1
+    }
+   ],
+   "output": {
+    "item": "charcoal",
+    "count": 2
+   },
+   "unlock": null
+  },
+  {
+   "id": "glass",
+   "station": "kiln",
+   "inputs": [
+    {
+     "item": "block:pale_sand",
+     "count": 2
+    },
+    {
+     "item": "charcoal",
+     "count": 1
+    }
+   ],
+   "output": {
+    "item": "block:glass",
+    "count": 2
+   },
+   "unlock": "block:pale_sand"
+  },
+  {
+   "id": "tinted_glass",
+   "station": "kiln",
+   "inputs": [
+    {
+     "item": "block:glass",
+     "count": 2
+    },
+    {
+     "item": "coal",
+     "count": 1
+    }
+   ],
+   "output": {
+    "item": "block:tinted_glass",
+    "count": 2
+   },
+   "unlock": "coal"
+  },
+  {
+   "id": "clay_brick",
+   "station": "kiln",
+   "inputs": [
+    {
+     "item": "clay_ball",
+     "count": 2
+    },
+    {
+     "item": "charcoal",
+     "count": 1
+    }
+   ],
+   "output": {
+    "item": "block:clay_brick",
+    "count": 2
+   },
+   "unlock": "clay_ball"
+  },
+  {
+   "id": "cut_slate",
+   "station": "kiln",
+   "inputs": [
+    {
+     "item": "block:slate",
+     "count": 2
+    },
+    {
+     "item": "charcoal",
+     "count": 1
+    }
+   ],
+   "output": {
+    "item": "block:cut_slate",
+    "count": 2
+   },
+   "unlock": "block:slate"
+  },
+  {
+   "id": "slate_brick",
+   "station": "kiln",
+   "inputs": [
+    {
+     "item": "block:cut_slate",
+     "count": 2
+    },
+    {
+     "item": "charcoal",
+     "count": 1
+    }
+   ],
+   "output": {
+    "item": "block:slate_brick",
+    "count": 2
+   },
+   "unlock": "charcoal"
+  },
+  {
+   "id": "chalk_brick",
+   "station": "kiln",
+   "inputs": [
+    {
+     "item": "block:chalkstone",
+     "count": 2
+    },
+    {
+     "item": "charcoal",
+     "count": 1
+    }
+   ],
+   "output": {
+    "item": "block:chalk_brick",
+    "count": 2
+   },
+   "unlock": "charcoal"
+  },
+  {
+   "id": "slate_bricks",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:slate_brick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "block:slate_brick_slab",
+    "count": 2
+   },
+   "unlock": "block:slate_brick"
+  },
+  {
+   "id": "slate_brick_steps",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:slate_brick",
+     "count": 3
+    }
+   ],
+   "output": {
+    "item": "block:slate_brick_stairs",
+    "count": 3
+   },
+   "unlock": "block:slate_brick"
+  },
+  {
+   "id": "chalk_bricks",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:chalk_brick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "block:chalk_brick_slab",
+    "count": 2
+   },
+   "unlock": "block:chalk_brick"
+  },
+  {
+   "id": "chalk_brick_steps",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:chalk_brick",
+     "count": 3
+    }
+   ],
+   "output": {
+    "item": "block:chalk_brick_stairs",
+    "count": 3
+   },
+   "unlock": "block:chalk_brick"
+  },
+  {
+   "id": "clay_bricks",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:clay_brick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "block:clay_brick_slab",
+    "count": 2
+   },
+   "unlock": "block:clay_brick"
+  },
+  {
+   "id": "clay_brick_steps",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:clay_brick",
+     "count": 3
+    }
+   ],
+   "output": {
+    "item": "block:clay_brick_stairs",
+    "count": 3
+   },
+   "unlock": "block:clay_brick"
+  },
+  {
+   "id": "moonbread",
+   "station": "kiln",
+   "inputs": [
+    {
+     "item": "moonwheat_grain",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "moonbread",
+    "count": 1
+   },
+   "unlock": "moonwheat_grain"
+  },
+  {
+   "id": "roast_sunroot",
+   "station": "kiln",
+   "inputs": [
+    {
+     "item": "sunroot",
+     "count": 1
+    }
+   ],
+   "output": {
+    "item": "roast_sunroot",
+    "count": 1
+   },
+   "unlock": "sunroot"
+  },
+  {
+   "id": "glowcap_stew",
+   "station": "kiln",
+   "inputs": [
+    {
+     "item": "glowcap",
+     "count": 2
+    },
+    {
+     "item": "sunroot",
+     "count": 1
+    }
+   ],
+   "output": {
+    "item": "glowcap_stew",
+    "count": 1
+   },
+   "unlock": "glowcap"
+  },
+  {
+   "id": "grilled_glimmerfish",
+   "station": "kiln",
+   "inputs": [
+    {
+     "item": "glimmerfish",
+     "count": 1
+    },
+    {
+     "item": "emberberry",
+     "count": 1
+    }
+   ],
+   "output": {
+    "item": "grilled_glimmerfish",
+    "count": 1
+   },
+   "unlock": "glimmerfish"
+  },
+  {
+   "id": "copper_ingot",
+   "station": "forge",
+   "inputs": [
+    {
+     "item": "block:copper_ore",
+     "count": 1
+    },
+    {
+     "item": "coal",
+     "count": 1
+    }
+   ],
+   "output": {
+    "item": "copper_ingot",
+    "count": 1
+   },
+   "unlock": "raw_copper"
+  },
+  {
+   "id": "iron_ingot",
+   "station": "forge",
+   "inputs": [
+    {
+     "item": "block:iron_ore",
+     "count": 1
+    },
+    {
+     "item": "coal",
+     "count": 1
+    }
+   ],
+   "output": {
+    "item": "iron_ingot",
+    "count": 1
+   },
+   "unlock": "raw_iron"
+  },
+  {
+   "id": "silver_ingot",
+   "station": "forge",
+   "inputs": [
+    {
+     "item": "block:silver_ore",
+     "count": 1
+    },
+    {
+     "item": "coal",
+     "count": 1
+    }
+   ],
+   "output": {
+    "item": "silver_ingot",
+    "count": 1
+   },
+   "unlock": "raw_silver"
+  },
+  {
+   "id": "voidglass_ingot",
+   "station": "forge",
+   "inputs": [
+    {
+     "item": "voidglass_shard",
+     "count": 2
+    },
+    {
+     "item": "charcoal",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "voidglass_ingot",
+    "count": 1
+   },
+   "unlock": "voidglass_shard"
+  },
+  {
+   "id": "copper_block",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "copper_ingot",
+     "count": 4
+    }
+   ],
+   "output": {
+    "item": "block:copper_block",
+    "count": 1
+   },
+   "unlock": "copper_ingot"
+  },
+  {
+   "id": "iron_block",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "iron_ingot",
+     "count": 4
+    }
+   ],
+   "output": {
+    "item": "block:iron_block",
+    "count": 1
+   },
+   "unlock": "iron_ingot"
+  },
+  {
+   "id": "silver_block",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "silver_ingot",
+     "count": 4
+    }
+   ],
+   "output": {
+    "item": "block:silver_block",
+    "count": 1
+   },
+   "unlock": "silver_ingot"
+  },
+  {
+   "id": "copper_block_uncraft",
+   "station": "hand",
+   "inputs": [
+    {
+     "item": "block:copper_block",
+     "count": 1
+    }
+   ],
+   "output": {
+    "item": "copper_ingot",
+    "count": 4
+   },
+   "unlock": "block:copper_block"
+  },
+  {
+   "id": "kiln",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:pebblebed",
+     "count": 8
+    }
+   ],
+   "output": {
+    "item": "block:kiln",
+    "count": 1
+   },
+   "unlock": "block:pebblebed"
+  },
+  {
+   "id": "forge",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:slate",
+     "count": 8
+    },
+    {
+     "item": "coal",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "block:forge",
+    "count": 1
+   },
+   "unlock": "block:slate"
+  },
+  {
+   "id": "anvil",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "iron_ingot",
+     "count": 3
+    },
+    {
+     "item": "block:slate",
+     "count": 4
+    }
+   ],
+   "output": {
+    "item": "block:anvil",
+    "count": 1
+   },
+   "unlock": "iron_ingot"
+  },
+  {
+   "id": "storage_crate",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:umbrellawood_planks",
+     "count": 8
+    }
+   ],
+   "output": {
+    "item": "block:storage_crate",
+    "count": 1
+   },
+   "unlock": "block:umbrellawood_planks"
+  },
+  {
+   "id": "bedroll",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "cloth",
+     "count": 3
+    },
+    {
+     "item": "fiber",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "block:bedroll",
+    "count": 1
+   },
+   "unlock": "cloth"
+  },
+  {
+   "id": "lantern",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "iron_ingot",
+     "count": 2
+    },
+    {
+     "item": "lumen_shard",
+     "count": 1
+    }
+   ],
+   "output": {
+    "item": "block:lantern",
+    "count": 1
+   },
+   "unlock": "iron_ingot"
+  },
+  {
+   "id": "lumen_lamp",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:glass",
+     "count": 2
+    },
+    {
+     "item": "lumen_shard",
+     "count": 2
+    },
+    {
+     "item": "iron_ingot",
+     "count": 1
+    }
+   ],
+   "output": {
+    "item": "block:lumen_lamp",
+    "count": 1
+   },
+   "unlock": "lumen_shard"
+  },
+  {
+   "id": "rain_barrel",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:umbrellawood_planks",
+     "count": 6
+    },
+    {
+     "item": "iron_ingot",
+     "count": 1
+    }
+   ],
+   "output": {
+    "item": "block:rain_barrel",
+    "count": 1
+   },
+   "unlock": "iron_ingot"
+  },
+  {
+   "id": "sign",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "block:umbrellawood_planks",
+     "count": 2
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "block:sign",
+    "count": 1
+   },
+   "unlock": "block:umbrellawood_planks"
+  },
+  {
+   "id": "beacon",
+   "station": "forge",
+   "inputs": [
+    {
+     "item": "block:silver_block",
+     "count": 1
+    },
+    {
+     "item": "lumen_shard",
+     "count": 4
+    },
+    {
+     "item": "block:cut_slate",
+     "count": 4
+    }
+   ],
+   "output": {
+    "item": "block:beacon",
+    "count": 1
+   },
+   "unlock": "lumen_shard"
+  },
+  {
+   "id": "lever",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "stick",
+     "count": 2
+    },
+    {
+     "item": "copper_ingot",
+     "count": 1
+    }
+   ],
+   "output": {
+    "item": "block:lever",
+    "count": 1
+   },
+   "unlock": "copper_ingot"
+  },
+  {
+   "id": "pressure_plate",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "copper_ingot",
+     "count": 2
+    }
+   ],
+   "output": {
+    "item": "block:pressure_plate",
+    "count": 2
+   },
+   "unlock": "copper_ingot"
+  },
+  {
+   "id": "copper_wire",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "copper_ingot",
+     "count": 1
+    }
+   ],
+   "output": {
+    "item": "block:copper_wire",
+    "count": 4
+   },
+   "unlock": "copper_ingot"
+  },
+  {
+   "id": "powered_door",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "iron_ingot",
+     "count": 3
+    },
+    {
+     "item": "block:copper_wire",
+     "count": 1
+    }
+   ],
+   "output": {
+    "item": "block:powered_door",
+    "count": 1
+   },
+   "unlock": "iron_ingot"
+  },
+  {
+   "id": "piston",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "iron_ingot",
+     "count": 2
+    },
+    {
+     "item": "block:umbrellawood_planks",
+     "count": 3
+    },
+    {
+     "item": "copper_ingot",
+     "count": 1
+    }
+   ],
+   "output": {
+    "item": "block:piston",
+    "count": 1
+   },
+   "unlock": "iron_ingot"
+  },
+  {
+   "id": "lumen_sensor",
+   "station": "workbench",
+   "inputs": [
+    {
+     "item": "lumen_shard",
+     "count": 1
+    },
+    {
+     "item": "block:glass",
+     "count": 1
+    },
+    {
+     "item": "block:copper_wire",
+     "count": 1
+    }
+   ],
+   "output": {
+    "item": "block:lumen_sensor",
+    "count": 1
+   },
+   "unlock": "lumen_shard"
+  }
+ ]
+}

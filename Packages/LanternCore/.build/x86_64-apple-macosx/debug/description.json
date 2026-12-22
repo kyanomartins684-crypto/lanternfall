@@ -1,0 +1,974 @@
+{
+  "builtTestProducts" : [
+    {
+      "binaryPath" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCorePackageTests.xctest/Contents/MacOS/LanternCorePackageTests",
+      "packagePath" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore",
+      "productName" : "LanternCorePackageTests"
+    }
+  ],
+  "copyCommands" : {
+    "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore_LanternCore.bundle/blocks.json" : {
+      "inputs" : [
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/Resources/blocks.json"
+        }
+      ],
+      "outputs" : [
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore_LanternCore.bundle/blocks.json"
+        }
+      ]
+    },
+    "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore_LanternCore.bundle/items.json" : {
+      "inputs" : [
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/Resources/items.json"
+        }
+      ],
+      "outputs" : [
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore_LanternCore.bundle/items.json"
+        }
+      ]
+    },
+    "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore_LanternCore.bundle/recipes.json" : {
+      "inputs" : [
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/Resources/recipes.json"
+        }
+      ],
+      "outputs" : [
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore_LanternCore.bundle/recipes.json"
+        }
+      ]
+    }
+  },
+  "explicitTargetDependencyImportCheckingMode" : {
+    "none" : {
+
+    }
+  },
+  "generatedSourceTargetSet" : [
+
+  ],
+  "pluginDescriptions" : [
+
+  ],
+  "swiftCommands" : {
+    "C.LanternCore-x86_64-apple-macosx15.0-debug.module" : {
+      "executable" : "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc",
+      "fileList" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/sources",
+      "importPath" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/Modules",
+      "inputs" : [
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/Blocks.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/Chunk.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/Engine.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/Items.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/LightEngine.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/Math.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/Mesh.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/Noise.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/Persistence.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/TerrainGenerator.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/TextureAtlas.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/TexturePainterBlocks.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/TexturePainterCore.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/TexturePainterItems.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/DerivedSources/resource_bundle_accessor.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/swift-version--58304C5D6DBC2206.txt"
+        },
+        {
+          "kind" : "virtual",
+          "name" : "<LanternCore-x86_64-apple-macosx15.0-debug.module-resources>"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/sources"
+        }
+      ],
+      "isLibrary" : true,
+      "moduleName" : "LanternCore",
+      "moduleOutputPath" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/Modules/LanternCore.swiftmodule",
+      "objects" : [
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/Blocks.swift.o",
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/Chunk.swift.o",
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/Engine.swift.o",
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/Items.swift.o",
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/LightEngine.swift.o",
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/Math.swift.o",
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/Mesh.swift.o",
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/Noise.swift.o",
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/Persistence.swift.o",
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/TerrainGenerator.swift.o",
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/TextureAtlas.swift.o",
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/TexturePainterBlocks.swift.o",
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/TexturePainterCore.swift.o",
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/TexturePainterItems.swift.o",
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/resource_bundle_accessor.swift.o"
+      ],
+      "otherArguments" : [
+        "-target",
+        "x86_64-apple-macosx14.0",
+        "-incremental",
+        "-enable-batch-mode",
+        "-serialize-diagnostics",
+        "-index-store-path",
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/index/store",
+        "-Onone",
+        "-enable-testing",
+        "-j4",
+        "-DSWIFT_PACKAGE",
+        "-DDEBUG",
+        "-DSWIFT_MODULE_RESOURCE_BUNDLE_AVAILABLE",
+        "-module-cache-path",
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/ModuleCache",
+        "-parseable-output",
+        "-parse-as-library",
+        "-emit-objc-header",
+        "-emit-objc-header-path",
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/include/LanternCore-Swift.h",
+        "-swift-version",
+        "5",
+        "-plugin-path",
+        "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing",
+        "-sdk",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.2.sdk",
+        "-F",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks",
+        "-F",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/PrivateFrameworks",
+        "-I",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib",
+        "-L",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib",
+        "-g",
+        "-disable-batch-mode",
+        "-Xcc",
+        "-isysroot",
+        "-Xcc",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.2.sdk",
+        "-Xcc",
+        "-F",
+        "-Xcc",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks",
+        "-Xcc",
+        "-F",
+        "-Xcc",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/PrivateFrameworks",
+        "-Xcc",
+        "-fPIC",
+        "-Xcc",
+        "-g",
+        "-package-name",
+        "lanterncore"
+      ],
+      "outputFileMapPath" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/output-file-map.json",
+      "outputs" : [
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/Blocks.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/Chunk.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/Engine.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/Items.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/LightEngine.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/Math.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/Mesh.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/Noise.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/Persistence.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/TerrainGenerator.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/TextureAtlas.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/TexturePainterBlocks.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/TexturePainterCore.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/TexturePainterItems.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/resource_bundle_accessor.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/Modules/LanternCore.swiftmodule"
+        }
+      ],
+      "prepareForIndexing" : false,
+      "sources" : [
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/Blocks.swift",
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/Chunk.swift",
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/Engine.swift",
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/Items.swift",
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/LightEngine.swift",
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/Math.swift",
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/Mesh.swift",
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/Noise.swift",
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/Persistence.swift",
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/TerrainGenerator.swift",
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/TextureAtlas.swift",
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/TexturePainterBlocks.swift",
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/TexturePainterCore.swift",
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/TexturePainterItems.swift",
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/DerivedSources/resource_bundle_accessor.swift"
+      ],
+      "tempsPath" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build",
+      "wholeModuleOptimization" : false
+    },
+    "C.LanternCorePackageTests-x86_64-apple-macosx15.0-debug.module" : {
+      "executable" : "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc",
+      "fileList" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCorePackageTests.build/sources",
+      "importPath" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/Modules",
+      "inputs" : [
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCorePackageTests.derived/runner.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/swift-version--58304C5D6DBC2206.txt"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/Modules/LanternCoreTests.swiftmodule"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCorePackageTests.build/sources"
+        }
+      ],
+      "isLibrary" : true,
+      "moduleName" : "LanternCorePackageTests",
+      "moduleOutputPath" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/Modules/LanternCorePackageTests.swiftmodule",
+      "objects" : [
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCorePackageTests.build/runner.swift.o"
+      ],
+      "otherArguments" : [
+        "-target",
+        "x86_64-apple-macosx14.0",
+        "-incremental",
+        "-enable-batch-mode",
+        "-serialize-diagnostics",
+        "-index-store-path",
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/index/store",
+        "-Onone",
+        "-enable-testing",
+        "-Xfrontend",
+        "-enable-cross-import-overlays",
+        "-j4",
+        "-DSWIFT_PACKAGE",
+        "-DDEBUG",
+        "-DSWIFT_MODULE_RESOURCE_BUNDLE_UNAVAILABLE",
+        "-module-cache-path",
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/ModuleCache",
+        "-parseable-output",
+        "-parse-as-library",
+        "-emit-objc-header",
+        "-emit-objc-header-path",
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCorePackageTests.build/include/LanternCorePackageTests-Swift.h",
+        "-plugin-path",
+        "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing",
+        "-sdk",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.2.sdk",
+        "-F",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks",
+        "-F",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/PrivateFrameworks",
+        "-I",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib",
+        "-L",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib",
+        "-g",
+        "-disable-batch-mode",
+        "-Xcc",
+        "-isysroot",
+        "-Xcc",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.2.sdk",
+        "-Xcc",
+        "-F",
+        "-Xcc",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks",
+        "-Xcc",
+        "-F",
+        "-Xcc",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/PrivateFrameworks",
+        "-Xcc",
+        "-fPIC",
+        "-Xcc",
+        "-g",
+        "-package-name",
+        "lanterncore"
+      ],
+      "outputFileMapPath" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCorePackageTests.build/output-file-map.json",
+      "outputs" : [
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCorePackageTests.build/runner.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/Modules/LanternCorePackageTests.swiftmodule"
+        }
+      ],
+      "prepareForIndexing" : false,
+      "sources" : [
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCorePackageTests.derived/runner.swift"
+      ],
+      "tempsPath" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCorePackageTests.build",
+      "wholeModuleOptimization" : false
+    },
+    "C.LanternCoreTests-x86_64-apple-macosx15.0-debug.module" : {
+      "executable" : "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc",
+      "fileList" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCoreTests.build/sources",
+      "importPath" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/Modules",
+      "inputs" : [
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Tests/LanternCoreTests/Phase1Tests.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Tests/LanternCoreTests/Phase2Tests.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/swift-version--58304C5D6DBC2206.txt"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/Modules/LanternCore.swiftmodule"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCoreTests.build/sources"
+        }
+      ],
+      "isLibrary" : true,
+      "moduleName" : "LanternCoreTests",
+      "moduleOutputPath" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/Modules/LanternCoreTests.swiftmodule",
+      "objects" : [
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCoreTests.build/Phase1Tests.swift.o",
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCoreTests.build/Phase2Tests.swift.o"
+      ],
+      "otherArguments" : [
+        "-target",
+        "x86_64-apple-macosx14.0",
+        "-incremental",
+        "-enable-batch-mode",
+        "-serialize-diagnostics",
+        "-index-store-path",
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/index/store",
+        "-Onone",
+        "-enable-testing",
+        "-Xfrontend",
+        "-enable-cross-import-overlays",
+        "-j4",
+        "-DSWIFT_PACKAGE",
+        "-DDEBUG",
+        "-DSWIFT_MODULE_RESOURCE_BUNDLE_UNAVAILABLE",
+        "-module-cache-path",
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/ModuleCache",
+        "-parseable-output",
+        "-parse-as-library",
+        "-swift-version",
+        "5",
+        "-plugin-path",
+        "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing",
+        "-sdk",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.2.sdk",
+        "-F",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks",
+        "-F",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/PrivateFrameworks",
+        "-I",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib",
+        "-L",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib",
+        "-g",
+        "-disable-batch-mode",
+        "-Xcc",
+        "-isysroot",
+        "-Xcc",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.2.sdk",
+        "-Xcc",
+        "-F",
+        "-Xcc",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks",
+        "-Xcc",
+        "-F",
+        "-Xcc",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/PrivateFrameworks",
+        "-Xcc",
+        "-fPIC",
+        "-Xcc",
+        "-g",
+        "-package-name",
+        "lanterncore"
+      ],
+      "outputFileMapPath" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCoreTests.build/output-file-map.json",
+      "outputs" : [
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCoreTests.build/Phase1Tests.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCoreTests.build/Phase2Tests.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/Modules/LanternCoreTests.swiftmodule"
+        }
+      ],
+      "prepareForIndexing" : false,
+      "sources" : [
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Tests/LanternCoreTests/Phase1Tests.swift",
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Tests/LanternCoreTests/Phase2Tests.swift"
+      ],
+      "tempsPath" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCoreTests.build",
+      "wholeModuleOptimization" : false
+    }
+  },
+  "swiftFrontendCommands" : {
+
+  },
+  "swiftTargetScanArgs" : {
+    "LanternCore" : [
+      "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc",
+      "-module-name",
+      "LanternCore",
+      "-package-name",
+      "lanterncore",
+      "-c",
+      "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/Blocks.swift",
+      "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/Chunk.swift",
+      "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/Engine.swift",
+      "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/Items.swift",
+      "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/LightEngine.swift",
+      "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/Math.swift",
+      "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/Mesh.swift",
+      "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/Noise.swift",
+      "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/Persistence.swift",
+      "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/TerrainGenerator.swift",
+      "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/TextureAtlas.swift",
+      "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/TexturePainterBlocks.swift",
+      "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/TexturePainterCore.swift",
+      "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/TexturePainterItems.swift",
+      "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/DerivedSources/resource_bundle_accessor.swift",
+      "-I",
+      "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/Modules",
+      "-target",
+      "x86_64-apple-macosx14.0",
+      "-incremental",
+      "-enable-batch-mode",
+      "-serialize-diagnostics",
+      "-index-store-path",
+      "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/index/store",
+      "-Onone",
+      "-enable-testing",
+      "-j4",
+      "-DSWIFT_PACKAGE",
+      "-DDEBUG",
+      "-DSWIFT_MODULE_RESOURCE_BUNDLE_AVAILABLE",
+      "-module-cache-path",
+      "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/ModuleCache",
+      "-parseable-output",
+      "-parse-as-library",
+      "-emit-objc-header",
+      "-emit-objc-header-path",
+      "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/include/LanternCore-Swift.h",
+      "-swift-version",
+      "5",
+      "-plugin-path",
+      "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing",
+      "-sdk",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.2.sdk",
+      "-F",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks",
+      "-F",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/PrivateFrameworks",
+      "-I",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib",
+      "-L",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib",
+      "-g",
+      "-disable-batch-mode",
+      "-Xcc",
+      "-isysroot",
+      "-Xcc",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.2.sdk",
+      "-Xcc",
+      "-F",
+      "-Xcc",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks",
+      "-Xcc",
+      "-F",
+      "-Xcc",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/PrivateFrameworks",
+      "-Xcc",
+      "-fPIC",
+      "-Xcc",
+      "-g",
+      "-package-name",
+      "lanterncore",
+      "-driver-use-frontend-path",
+      "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc"
+    ],
+    "LanternCorePackageTests" : [
+      "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc",
+      "-module-name",
+      "LanternCorePackageTests",
+      "-package-name",
+      "lanterncore",
+      "-c",
+      "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCorePackageTests.derived/runner.swift",
+      "-I",
+      "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/Modules",
+      "-target",
+      "x86_64-apple-macosx14.0",
+      "-incremental",
+      "-enable-batch-mode",
+      "-serialize-diagnostics",
+      "-index-store-path",
+      "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/index/store",
+      "-Onone",
+      "-enable-testing",
+      "-Xfrontend",
+      "-enable-cross-import-overlays",
+      "-j4",
+      "-DSWIFT_PACKAGE",
+      "-DDEBUG",
+      "-DSWIFT_MODULE_RESOURCE_BUNDLE_UNAVAILABLE",
+      "-module-cache-path",
+      "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/ModuleCache",
+      "-parseable-output",
+      "-parse-as-library",
+      "-emit-objc-header",
+      "-emit-objc-header-path",
+      "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCorePackageTests.build/include/LanternCorePackageTests-Swift.h",
+      "-plugin-path",
+      "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing",
+      "-sdk",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.2.sdk",
+      "-F",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks",
+      "-F",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/PrivateFrameworks",
+      "-I",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib",
+      "-L",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib",
+      "-g",
+      "-disable-batch-mode",
+      "-Xcc",
+      "-isysroot",
+      "-Xcc",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.2.sdk",
+      "-Xcc",
+      "-F",
+      "-Xcc",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks",
+      "-Xcc",
+      "-F",
+      "-Xcc",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/PrivateFrameworks",
+      "-Xcc",
+      "-fPIC",
+      "-Xcc",
+      "-g",
+      "-package-name",
+      "lanterncore",
+      "-driver-use-frontend-path",
+      "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc"
+    ],
+    "LanternCoreTests" : [
+      "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc",
+      "-module-name",
+      "LanternCoreTests",
+      "-package-name",
+      "lanterncore",
+      "-c",
+      "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Tests/LanternCoreTests/Phase1Tests.swift",
+      "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Tests/LanternCoreTests/Phase2Tests.swift",
+      "-I",
+      "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/Modules",
+      "-target",
+      "x86_64-apple-macosx14.0",
+      "-incremental",
+      "-enable-batch-mode",
+      "-serialize-diagnostics",
+      "-index-store-path",
+      "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/index/store",
+      "-Onone",
+      "-enable-testing",
+      "-Xfrontend",
+      "-enable-cross-import-overlays",
+      "-j4",
+      "-DSWIFT_PACKAGE",
+      "-DDEBUG",
+      "-DSWIFT_MODULE_RESOURCE_BUNDLE_UNAVAILABLE",
+      "-module-cache-path",
+      "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/ModuleCache",
+      "-parseable-output",
+      "-parse-as-library",
+      "-swift-version",
+      "5",
+      "-plugin-path",
+      "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing",
+      "-sdk",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.2.sdk",
+      "-F",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks",
+      "-F",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/PrivateFrameworks",
+      "-I",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib",
+      "-L",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib",
+      "-g",
+      "-disable-batch-mode",
+      "-Xcc",
+      "-isysroot",
+      "-Xcc",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.2.sdk",
+      "-Xcc",
+      "-F",
+      "-Xcc",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks",
+      "-Xcc",
+      "-F",
+      "-Xcc",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/PrivateFrameworks",
+      "-Xcc",
+      "-fPIC",
+      "-Xcc",
+      "-g",
+      "-package-name",
+      "lanterncore",
+      "-driver-use-frontend-path",
+      "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc"
+    ]
+  },
+  "targetDependencyMap" : {
+    "LanternCore" : [
+
+    ],
+    "LanternCorePackageTests" : [
+      "LanternCoreTests",
+      "LanternCore"
+    ],
+    "LanternCoreTests" : [
+      "LanternCore"
+    ]
+  },
+  "testDiscoveryCommands" : {
+
+  },
+  "testEntryPointCommands" : {
+    "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCorePackageTests.derived/runner.swift" : {
+      "inputs" : [
+
+      ],
+      "outputs" : [
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCorePackageTests.derived/runner.swift"
+        }
+      ]
+    }
+  },
+  "traitConfiguration" : {
+    "default" : {
+
+    }
+  },
+  "writeCommands" : {
+    "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/sources" : {
+      "alwaysOutOfDate" : false,
+      "inputs" : [
+        {
+          "kind" : "virtual",
+          "name" : "<sources-file-list>"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/Blocks.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/Chunk.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/Engine.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/Items.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/LightEngine.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/Math.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/Mesh.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/Noise.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/Persistence.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/TerrainGenerator.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/TextureAtlas.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/TexturePainterBlocks.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/TexturePainterCore.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/TexturePainterItems.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/DerivedSources/resource_bundle_accessor.swift"
+        }
+      ],
+      "outputFilePath" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/sources"
+    },
+    "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCorePackageTests.build/sources" : {
+      "alwaysOutOfDate" : false,
+      "inputs" : [
+        {
+          "kind" : "virtual",
+          "name" : "<sources-file-list>"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCorePackageTests.derived/runner.swift"
+        }
+      ],
+      "outputFilePath" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCorePackageTests.build/sources"
+    },
+    "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCorePackageTests.product/Objects.LinkFileList" : {
+      "alwaysOutOfDate" : false,
+      "inputs" : [
+        {
+          "kind" : "virtual",
+          "name" : "<link-file-list>"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/Blocks.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/Chunk.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/Engine.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/Items.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/LightEngine.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/Math.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/Mesh.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/Noise.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/Persistence.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/TerrainGenerator.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/TextureAtlas.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/TexturePainterBlocks.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/TexturePainterCore.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/TexturePainterItems.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/resource_bundle_accessor.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCorePackageTests.build/runner.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCoreTests.build/Phase1Tests.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCoreTests.build/Phase2Tests.swift.o"
+        }
+      ],
+      "outputFilePath" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCorePackageTests.product/Objects.LinkFileList"
+    },
+    "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCoreTests.build/sources" : {
+      "alwaysOutOfDate" : false,
+      "inputs" : [
+        {
+          "kind" : "virtual",
+          "name" : "<sources-file-list>"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Tests/LanternCoreTests/Phase1Tests.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Tests/LanternCoreTests/Phase2Tests.swift"
+        }
+      ],
+      "outputFilePath" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCoreTests.build/sources"
+    },
+    "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/swift-version--58304C5D6DBC2206.txt" : {
+      "alwaysOutOfDate" : true,
+      "inputs" : [
+        {
+          "kind" : "virtual",
+          "name" : "<swift-get-version>"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc"
+        }
+      ],
+      "outputFilePath" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/swift-version--58304C5D6DBC2206.txt"
+    }
+  }
+}

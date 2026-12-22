@@ -1,0 +1,42 @@
+# Testing Lanternfall on a device
+
+This file explains how to put Lanternfall on a real iPhone or iPad and what to look for. Automated simulator checks cannot replace a physical-device run.
+
+## What you need
+
+- A Mac with Xcode 18 or newer (Xcode 26 is fine) and a wired connection or paired device
+- An iPhone or iPad on iOS/iPadOS 18 or newer
+- An Apple ID added to Xcode (Xcode > Settings > Accounts) for free provisioning
+
+## Install on the device
+
+1. Open `Lanternfall.xcodeproj` in Xcode.
+2. Select the `Lanternfall` target, then Signing & Capabilities.
+3. Turn on "Automatically manage signing" and choose your personal team.
+4. If Xcode reports a bundle identifier conflict, change `PRODUCT_BUNDLE_IDENTIFIER` (for example `com.yourname.lanternfall`). If you regenerate the project with XcodeGen, make the same change in `project.yml`.
+5. Connect the iPhone or iPad, trust the computer, enable Developer Mode on the device if iOS asks for it, and select the device as the run destination.
+6. Press Run. On first launch, trust your developer certificate in Settings > General > VPN & Device Management if the app does not open.
+
+For simulator testing, follow `README.md`; the required simulator is an iPhone 16 Pro running iOS 18.
+
+## Manual test checklist
+
+Use a new Survival world with the default seed unless stated otherwise.
+
+1. **Launch and menu**: the title screen appears in landscape; New World, Settings, saved worlds and Quit (Mac) work; create a world with a custom seed and name.
+2. **Movement**: left joystick moves; dragging the view turns the camera; Jump, Sneak and Run work; the world loads around the player without falling through the ground.
+3. **Mine and place**: hold Mine to break a tree log and a grass block; select a block in the quick bar and press Use to place it; confirm placed blocks persist after walking away and returning.
+4. **Craft**: open Pack/Crafting; craft planks from a log; place a Workbench and craft a workbench recipe standing near it; verify station requirements for kiln/forge recipes.
+5. **Survival loop**: eat Emberberry with Q or Pack > Eat; check hunger, stamina and health bars; let a Hollowling hit you at night; confirm torch light keeps Hollowlings away; die and recover the soul lantern at the death spot.
+6. **Farming**: craft a hoe if needed, till soil with Use, plant Emberberry, Moonwheat or Sunroot, and watch the crop advance stages (faster near water or in rain).
+7. **Lighting and weather**: check day, dusk, night and dawn; place a torch and a lumen lamp in a cave or at night; confirm the blocks light nearby terrain; verify fog, rain, snow and lumen storms fit the biome.
+8. **Village and trade**: find the Tinkerfolk stilt village, talk to all four villagers, trade copper coins for items and confirm recipes unlock.
+9. **Creatures and bosses**: trigger an arena beacon; check each boss has three phases; confirm The Hollow King and final Unlit lamps can be relit with Use while holding torches/lanterns; confirm The Unlit stays asleep until the other four beacons are lit; confirm the victory message after The Unlit falls.
+10. **Saving**: pause, Save, force-quit the app, reopen, load the world and confirm position, inventory, time, crops and modified blocks. Check the 60-second autosave and that Save & Quit to Title lists the world.
+11. **Audio**: confirm the ambient pad and footsteps, mining, placing, hits, crafting, pickups and boss sounds are audible. Audio was generated procedurally; no external files are used.
+12. **Controllers**: connect a Bluetooth or wired game controller; left/right sticks, A, B, X, Y, triggers and shoulders should work as listed in `README.md`.
+13. **Performance and thermal**: check frame rate in the Debug Menu and on the debug overlay (J) on the target device; watch for overheating during long play.
+
+## On-device status
+
+This build has been compiled and tested in the Mac environment and on the iOS Simulator. A physical-device run has not been performed by the build agent, because no device is connected. Complete the checklist above before treating the app as device-verified.

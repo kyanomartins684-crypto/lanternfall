@@ -1,0 +1,612 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		172E2BCE9AE2B97AE0D70BE8 /* Shaders.metal in Sources */ = {isa = PBXBuildFile; fileRef = 4700CDAAD0EADD335924EEFE /* Shaders.metal */; };
+		22A4DA403A548E7FD6F55100 /* LanternfallUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB2CB9AE300E3FBDFA806D70 /* LanternfallUITests.swift */; };
+		23F20B6D17AF10A6BC1CB676 /* Renderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB7E860681C4F33A8B668BD4 /* Renderer.swift */; };
+		468ED06AB500F193128BFB29 /* GameModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE3397181DBD2D9B0AE87B72 /* GameModel.swift */; };
+		4BE8827632FF0F5557565C1B /* PanelsUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F4F27671DB38B672B0F1369 /* PanelsUI.swift */; };
+		5E3B9736A7A72097962ECA2B /* HUDUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 483D4ECB9B64856E0898A00D /* HUDUI.swift */; };
+		86B3D975D42E2A307D5DF09F /* LanternCore in Frameworks */ = {isa = PBXBuildFile; productRef = 6C5F3C0E400770102DCD2C27 /* LanternCore */; };
+		8D7E4ADBEC8EDC7677C5F30E /* Phase2Tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ECC5BD6B7A4AAE9A21CA0F51 /* Phase2Tests.swift */; };
+		A490490AA9A940A95DEB0E31 /* LanternCore in Frameworks */ = {isa = PBXBuildFile; productRef = 488E221DB828F7CF6E3C225C /* LanternCore */; };
+		CDA4391BA97507F4873241C8 /* TitleUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2E574842F084B294B967CB6 /* TitleUI.swift */; };
+		DCC27D894F631F52B5F1EFF1 /* LanternfallApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAC6DD42C97C0B9C5C8E40DA /* LanternfallApp.swift */; };
+		EBECF63A42B299D2E0A1C524 /* ProceduralAudio.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DEF4ABD125D71078CF44195 /* ProceduralAudio.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		AD0D91092A0DF017D2581D03 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 60628B51429FC03913919DBB /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 1A55D8E08B2AD1B80D346E9D;
+			remoteInfo = Lanternfall;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		0178DDC0699B365A84106FD1 /* Lanternfall.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Lanternfall.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		1F4F27671DB38B672B0F1369 /* PanelsUI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanelsUI.swift; sourceTree = "<group>"; };
+		24C05FC784684668A54924E0 /* LanternCoreTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = LanternCoreTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		3F7E69D74CB28AB251EBF669 /* LanternCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = LanternCore; path = Packages/LanternCore; sourceTree = SOURCE_ROOT; };
+		4700CDAAD0EADD335924EEFE /* Shaders.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = Shaders.metal; sourceTree = "<group>"; };
+		483D4ECB9B64856E0898A00D /* HUDUI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HUDUI.swift; sourceTree = "<group>"; };
+		8DEF4ABD125D71078CF44195 /* ProceduralAudio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProceduralAudio.swift; sourceTree = "<group>"; };
+		A2E574842F084B294B967CB6 /* TitleUI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TitleUI.swift; sourceTree = "<group>"; };
+		AD50C3DD756890B4CE6451ED /* LanternfallUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = LanternfallUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		CB2CB9AE300E3FBDFA806D70 /* LanternfallUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanternfallUITests.swift; sourceTree = "<group>"; };
+		CB7E860681C4F33A8B668BD4 /* Renderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Renderer.swift; sourceTree = "<group>"; };
+		CE3397181DBD2D9B0AE87B72 /* GameModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameModel.swift; sourceTree = "<group>"; };
+		DAC6DD42C97C0B9C5C8E40DA /* LanternfallApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanternfallApp.swift; sourceTree = "<group>"; };
+		ECC5BD6B7A4AAE9A21CA0F51 /* Phase2Tests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Phase2Tests.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		DDE1EF7E08B7DFF6DF163973 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A490490AA9A940A95DEB0E31 /* LanternCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FE12FC4F32F662A14EA33E2F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				86B3D975D42E2A307D5DF09F /* LanternCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		1D7A14039F61684C788F960A /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				3F7E69D74CB28AB251EBF669 /* LanternCore */,
+			);
+			path = Packages;
+			sourceTree = "<group>";
+		};
+		1DF8186EE15F60A3E6B4EEA7 /* Lanternfall */ = {
+			isa = PBXGroup;
+			children = (
+				CE3397181DBD2D9B0AE87B72 /* GameModel.swift */,
+				483D4ECB9B64856E0898A00D /* HUDUI.swift */,
+				DAC6DD42C97C0B9C5C8E40DA /* LanternfallApp.swift */,
+				1F4F27671DB38B672B0F1369 /* PanelsUI.swift */,
+				8DEF4ABD125D71078CF44195 /* ProceduralAudio.swift */,
+				CB7E860681C4F33A8B668BD4 /* Renderer.swift */,
+				4700CDAAD0EADD335924EEFE /* Shaders.metal */,
+				A2E574842F084B294B967CB6 /* TitleUI.swift */,
+			);
+			path = Lanternfall;
+			sourceTree = "<group>";
+		};
+		2E5F3BA67FE682A588F5A6A2 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				1DF8186EE15F60A3E6B4EEA7 /* Lanternfall */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		3A6D5171E718DAB9078D0E73 /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				7E6E7D6FCED848DA598A30EA /* LanternCoreTests */,
+				DB7E8F0D5E9092E8D9924934 /* LanternfallUITests */,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		716C7993B7CA7E3B44EE16DF /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				24C05FC784684668A54924E0 /* LanternCoreTests.xctest */,
+				0178DDC0699B365A84106FD1 /* Lanternfall.app */,
+				AD50C3DD756890B4CE6451ED /* LanternfallUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		7E6E7D6FCED848DA598A30EA /* LanternCoreTests */ = {
+			isa = PBXGroup;
+			children = (
+				ECC5BD6B7A4AAE9A21CA0F51 /* Phase2Tests.swift */,
+			);
+			path = LanternCoreTests;
+			sourceTree = "<group>";
+		};
+		DAE0293BA7DEE7F6252DA3E6 = {
+			isa = PBXGroup;
+			children = (
+				1D7A14039F61684C788F960A /* Packages */,
+				2E5F3BA67FE682A588F5A6A2 /* Sources */,
+				3A6D5171E718DAB9078D0E73 /* Tests */,
+				716C7993B7CA7E3B44EE16DF /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		DB7E8F0D5E9092E8D9924934 /* LanternfallUITests */ = {
+			isa = PBXGroup;
+			children = (
+				CB2CB9AE300E3FBDFA806D70 /* LanternfallUITests.swift */,
+			);
+			path = LanternfallUITests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		1A55D8E08B2AD1B80D346E9D /* Lanternfall */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 03D313E205C1B1AD16DC9A2B /* Build configuration list for PBXNativeTarget "Lanternfall" */;
+			buildPhases = (
+				809F603A9073D80FD419B11D /* Sources */,
+				DDE1EF7E08B7DFF6DF163973 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Lanternfall;
+			packageProductDependencies = (
+				488E221DB828F7CF6E3C225C /* LanternCore */,
+			);
+			productName = Lanternfall;
+			productReference = 0178DDC0699B365A84106FD1 /* Lanternfall.app */;
+			productType = "com.apple.product-type.application";
+		};
+		7A869DCE435854DBCA4A2FB1 /* LanternCoreTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C5C461EEB018691A57A49793 /* Build configuration list for PBXNativeTarget "LanternCoreTests" */;
+			buildPhases = (
+				532242EF5E2DE3E75DE3F322 /* Sources */,
+				FE12FC4F32F662A14EA33E2F /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = LanternCoreTests;
+			packageProductDependencies = (
+				6C5F3C0E400770102DCD2C27 /* LanternCore */,
+			);
+			productName = LanternCoreTests;
+			productReference = 24C05FC784684668A54924E0 /* LanternCoreTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		FAC35E7D2273344E28A61A1F /* LanternfallUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 52C256234663DA9470B416D3 /* Build configuration list for PBXNativeTarget "LanternfallUITests" */;
+			buildPhases = (
+				B965CA6FB5B9FC74A21C765B /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B347A3611D5573E1C7207E3A /* PBXTargetDependency */,
+			);
+			name = LanternfallUITests;
+			packageProductDependencies = (
+			);
+			productName = LanternfallUITests;
+			productReference = AD50C3DD756890B4CE6451ED /* LanternfallUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		60628B51429FC03913919DBB /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 2600;
+				TargetAttributes = {
+					1A55D8E08B2AD1B80D346E9D = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					7A869DCE435854DBCA4A2FB1 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					FAC35E7D2273344E28A61A1F = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+						TestTargetID = 1A55D8E08B2AD1B80D346E9D;
+					};
+				};
+			};
+			buildConfigurationList = 7EEC36BBAAA74DC72DE1EB97 /* Build configuration list for PBXProject "Lanternfall" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = DAE0293BA7DEE7F6252DA3E6;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				E7950E1D456720CBE821E897 /* XCLocalSwiftPackageReference "Packages/LanternCore" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 716C7993B7CA7E3B44EE16DF /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				1A55D8E08B2AD1B80D346E9D /* Lanternfall */,
+				7A869DCE435854DBCA4A2FB1 /* LanternCoreTests */,
+				FAC35E7D2273344E28A61A1F /* LanternfallUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		532242EF5E2DE3E75DE3F322 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8D7E4ADBEC8EDC7677C5F30E /* Phase2Tests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		809F603A9073D80FD419B11D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				468ED06AB500F193128BFB29 /* GameModel.swift in Sources */,
+				5E3B9736A7A72097962ECA2B /* HUDUI.swift in Sources */,
+				DCC27D894F631F52B5F1EFF1 /* LanternfallApp.swift in Sources */,
+				4BE8827632FF0F5557565C1B /* PanelsUI.swift in Sources */,
+				EBECF63A42B299D2E0A1C524 /* ProceduralAudio.swift in Sources */,
+				23F20B6D17AF10A6BC1CB676 /* Renderer.swift in Sources */,
+				172E2BCE9AE2B97AE0D70BE8 /* Shaders.metal in Sources */,
+				CDA4391BA97507F4873241C8 /* TitleUI.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B965CA6FB5B9FC74A21C765B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				22A4DA403A548E7FD6F55100 /* LanternfallUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		B347A3611D5573E1C7207E3A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 1A55D8E08B2AD1B80D346E9D /* Lanternfall */;
+			targetProxy = AD0D91092A0DF017D2581D03 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		6608CD22B616A4F79503ACF4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.lanternfall.uitests;
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = YES;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Lanternfall;
+			};
+			name = Release;
+		};
+		67AE9C0688704932296ADA83 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		97FF33489E34DBCF7772A874 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.lanternfall.coretests;
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		A907D3222902226E6E03A71E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Sources/Lanternfall/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.lanternfall.game;
+				PRODUCT_NAME = Lanternfall;
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = YES;
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		AAD97920E07D840EE515807C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		E1CDAAFCF985248B5CCBA00B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.lanternfall.coretests;
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		E4CEF216053815BEEF76759A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.lanternfall.uitests;
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = YES;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Lanternfall;
+			};
+			name = Debug;
+		};
+		F68FB43DFC47667A20A21A88 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Sources/Lanternfall/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.lanternfall.game;
+				PRODUCT_NAME = Lanternfall;
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = YES;
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		03D313E205C1B1AD16DC9A2B /* Build configuration list for PBXNativeTarget "Lanternfall" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A907D3222902226E6E03A71E /* Debug */,
+				F68FB43DFC47667A20A21A88 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		52C256234663DA9470B416D3 /* Build configuration list for PBXNativeTarget "LanternfallUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E4CEF216053815BEEF76759A /* Debug */,
+				6608CD22B616A4F79503ACF4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		7EEC36BBAAA74DC72DE1EB97 /* Build configuration list for PBXProject "Lanternfall" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				67AE9C0688704932296ADA83 /* Debug */,
+				AAD97920E07D840EE515807C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		C5C461EEB018691A57A49793 /* Build configuration list for PBXNativeTarget "LanternCoreTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E1CDAAFCF985248B5CCBA00B /* Debug */,
+				97FF33489E34DBCF7772A874 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		E7950E1D456720CBE821E897 /* XCLocalSwiftPackageReference "Packages/LanternCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/LanternCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		488E221DB828F7CF6E3C225C /* LanternCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = LanternCore;
+		};
+		6C5F3C0E400770102DCD2C27 /* LanternCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = LanternCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 60628B51429FC03913919DBB /* Project object */;
+}

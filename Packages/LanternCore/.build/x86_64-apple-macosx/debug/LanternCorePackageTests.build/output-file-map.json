@@ -1,0 +1,12 @@
+{
+  "": {
+    "swift-dependencies": "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCorePackageTests.build/master.swiftdeps"
+  },
+  "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCorePackageTests.derived/runner.swift": {
+    "dependencies": "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCorePackageTests.build/runner.d",
+    "object": "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCorePackageTests.build/runner.swift.o",
+    "swiftmodule": "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCorePackageTests.build/runner~partial.swiftmodule",
+    "swift-dependencies": "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCorePackageTests.build/runner.swiftdeps",
+    "diagnostics": "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCorePackageTests.build/runner.dia"
+  }
+}
