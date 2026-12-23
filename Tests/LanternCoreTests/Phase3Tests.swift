@@ -193,6 +193,8 @@ final class Phase3Tests: XCTestCase {
         engine.scrollSelection(1)
         XCTAssertEqual(engine.inventory.selected, 7)
         engine.scrollSelection(1)
+        XCTAssertEqual(engine.inventory.selected, 8)
+        engine.scrollSelection(1)
         XCTAssertEqual(engine.inventory.selected, 0, "Quick slots wrap around")
     }
 

@@ -93,21 +93,21 @@ public enum ArmorSlot: String, Codable, CaseIterable, Sendable {
     case head, chest, legs, feet, charm
 }
 
-/// 8 quick slots followed by 32 backpack slots, plus four armor slots and one charm.
+/// 9 quick slots followed by 27 backpack slots, plus five armor/charm slots.
 public struct Inventory: Codable, Equatable, Sendable {
     public var slots: [ItemStack]
     public var armor: [ItemStack]
     public var selected: Int
 
     public init() {
-        slots = Array(repeating: .empty, count: 40)
+        slots = Array(repeating: .empty, count: 36)
         armor = Array(repeating: .empty, count: 5)
         selected = 0
     }
 
-    public static let quickCount = 8
-    public static let backpackCount = 32
-    public static let totalSlots = 40
+    public static let quickCount = 9
+    public static let backpackCount = 27
+    public static let totalSlots = 36
 
     public func count(of item: String) -> Int {
         slots.filter { $0.item == item }.reduce(0) { $0 + $1.count }

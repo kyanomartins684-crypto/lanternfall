@@ -189,6 +189,11 @@ public struct GameEntity: Codable, Identifiable, Sendable {
     public var maxHealth: Float { kind.maxHealth }
 }
 
+public enum CameraMode: String, Codable, Sendable {
+    case firstPerson
+    case thirdPerson
+}
+
 public struct PlayerState: Codable, Sendable {
     public var position: SIMD3<Float>
     public var velocity: SIMD3<Float> = .zero
@@ -212,6 +217,65 @@ public struct PlayerState: Codable, Sendable {
     public var buffTimer: Float = 0
     public var shieldBlockTimer: Float = 0
     public var lanternLight: Bool = true
+    public var cameraMode: CameraMode = .firstPerson
+
+    private enum CodingKeys: String, CodingKey {
+        case position, velocity, yaw, pitch, health, stamina, hunger, breath, onGround, flying, crouching, inWater, riding, bodyColor, hairStyle, outfitColor, fallStartY, slowTimer, buff, buffTimer, shieldBlockTimer, lanternLight, cameraMode
+    }
+
+    public init(position: SIMD3<Float>, velocity: SIMD3<Float> = .zero, yaw: Float = 0, pitch: Float = 0, health: Float = 100, stamina: Float = 100, hunger: Float = 100, breath: Float = 100, onGround: Bool = false, flying: Bool = false, crouching: Bool = false, inWater: Bool = false, riding: Bool = false, bodyColor: Int = 0, hairStyle: Int = 0, outfitColor: Int = 0, fallStartY: Float, slowTimer: Float = 0, buff: String? = nil, buffTimer: Float = 0, shieldBlockTimer: Float = 0, lanternLight: Bool = true, cameraMode: CameraMode = .firstPerson) {
+        self.position = position
+        self.velocity = velocity
+        self.yaw = yaw
+        self.pitch = pitch
+        self.health = health
+        self.stamina = stamina
+        self.hunger = hunger
+        self.breath = breath
+        self.onGround = onGround
+        self.flying = flying
+        self.crouching = crouching
+        self.inWater = inWater
+        self.riding = riding
+        self.bodyColor = bodyColor
+        self.hairStyle = hairStyle
+        self.outfitColor = outfitColor
+        self.fallStartY = fallStartY
+        self.slowTimer = slowTimer
+        self.buff = buff
+        self.buffTimer = buffTimer
+        self.shieldBlockTimer = shieldBlockTimer
+        self.lanternLight = lanternLight
+        self.cameraMode = cameraMode
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let decodedPosition = try c.decode(SIMD3<Float>.self, forKey: .position)
+        position = decodedPosition
+        velocity = try c.decodeIfPresent(SIMD3<Float>.self, forKey: .velocity) ?? .zero
+        yaw = try c.decodeIfPresent(Float.self, forKey: .yaw) ?? 0
+        pitch = try c.decodeIfPresent(Float.self, forKey: .pitch) ?? 0
+        health = try c.decodeIfPresent(Float.self, forKey: .health) ?? 100
+        stamina = try c.decodeIfPresent(Float.self, forKey: .stamina) ?? 100
+        hunger = try c.decodeIfPresent(Float.self, forKey: .hunger) ?? 100
+        breath = try c.decodeIfPresent(Float.self, forKey: .breath) ?? 100
+        onGround = try c.decodeIfPresent(Bool.self, forKey: .onGround) ?? false
+        flying = try c.decodeIfPresent(Bool.self, forKey: .flying) ?? false
+        crouching = try c.decodeIfPresent(Bool.self, forKey: .crouching) ?? false
+        inWater = try c.decodeIfPresent(Bool.self, forKey: .inWater) ?? false
+        riding = try c.decodeIfPresent(Bool.self, forKey: .riding) ?? false
+        bodyColor = try c.decodeIfPresent(Int.self, forKey: .bodyColor) ?? 0
+        hairStyle = try c.decodeIfPresent(Int.self, forKey: .hairStyle) ?? 0
+        outfitColor = try c.decodeIfPresent(Int.self, forKey: .outfitColor) ?? 0
+        fallStartY = try c.decodeIfPresent(Float.self, forKey: .fallStartY) ?? decodedPosition.y
+        slowTimer = try c.decodeIfPresent(Float.self, forKey: .slowTimer) ?? 0
+        buff = try c.decodeIfPresent(String.self, forKey: .buff)
+        buffTimer = try c.decodeIfPresent(Float.self, forKey: .buffTimer) ?? 0
+        shieldBlockTimer = try c.decodeIfPresent(Float.self, forKey: .shieldBlockTimer) ?? 0
+        lanternLight = try c.decodeIfPresent(Bool.self, forKey: .lanternLight) ?? true
+        cameraMode = try c.decodeIfPresent(CameraMode.self, forKey: .cameraMode) ?? .firstPerson
+    }
 }
 
 public struct PlayerInput: Sendable {

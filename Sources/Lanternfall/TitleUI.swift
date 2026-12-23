@@ -48,10 +48,10 @@ struct TitleView: View {
     private var leftColumn: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("LANTERNFALL")
-                .font(.system(size: 46, weight: .heavy, design: .serif))
-                .tracking(3)
+                .font(.system(size: 46, weight: .black, design: .monospaced))
+                .tracking(2)
                 .foregroundStyle(Color(red: 1.0, green: 0.86, blue: 0.58))
-                .shadow(color: .black.opacity(0.6), radius: 6, x: 0, y: 3)
+                .shadow(color: .black.opacity(0.8), radius: 0, x: 3, y: 3)
                 .minimumScaleFactor(0.7)
                 .lineLimit(1)
             Text("A voxel survival world lit by your own hands.")

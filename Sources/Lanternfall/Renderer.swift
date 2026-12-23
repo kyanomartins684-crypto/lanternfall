@@ -318,9 +318,19 @@ final class Renderer: NSObject, MTKViewDelegate {
         var fog: SIMD3<Float>
         var fogDensity: Float = 0.006
         if let engine = engine {
-            cameraPosition = engine.eyePosition
-            yaw = engine.player.yaw
-            pitch = engine.player.pitch
+            let thirdPerson = engine.player.cameraMode == .thirdPerson
+            if thirdPerson {
+                let distance: Float = 6.2
+                let height: Float = 2.9
+                let forward = SIMD3<Float>(sin(engine.player.yaw), 0, -cos(engine.player.yaw))
+                cameraPosition = engine.player.position - forward * distance + SIMD3<Float>(0, height, 0)
+                yaw = engine.player.yaw + .pi
+                pitch = -0.32
+            } else {
+                cameraPosition = engine.eyePosition
+                yaw = engine.player.yaw
+                pitch = engine.player.pitch
+            }
             let ds = engine.dayState
             daylight = ds.daylight
             switch ds.phase {
@@ -351,8 +361,14 @@ final class Renderer: NSObject, MTKViewDelegate {
 
         let size = view.drawableSize
         let aspect = Float(max(1, size.width) / max(1, size.height))
-        let direction = MathUtil.yawDirection(yaw: yaw, pitch: pitch)
-        let viewMatrix = Matrix4.lookAt(eye: cameraPosition, center: cameraPosition + direction, up: SIMD3(0, 1, 0))
+        let lookCenter: SIMD3<Float>
+        if let engine = engine, engine.player.cameraMode == .thirdPerson {
+            lookCenter = engine.player.position + SIMD3<Float>(0, 1.45, 0)
+        } else {
+            let direction = MathUtil.yawDirection(yaw: yaw, pitch: pitch)
+            lookCenter = cameraPosition + direction
+        }
+        let viewMatrix = Matrix4.lookAt(eye: cameraPosition, center: lookCenter, up: SIMD3(0, 1, 0))
         let proj = Matrix4.perspective(fovY: fov, aspect: aspect, near: 0.06, far: Float(renderDistance + 3) * 32 + 128)
         let nightAmbient: Float = 0.075
         var uniforms = Uniforms(
@@ -539,6 +555,9 @@ final class Renderer: NSObject, MTKViewDelegate {
             }
             appendCreature(&v, entity: e, shade: nightShade)
         }
+        if engine.player.cameraMode == .thirdPerson {
+            appendPlayer(&v, engine: engine, shade: nightShade, elapsed: elapsed)
+        }
         // Block target highlight and mining progress.
         if let target = engine.miningTarget ?? engine.blockTarget()?.block {
             let c = SIMD3(Float(target.x) + 0.5, Float(target.y) + 0.5, Float(target.z) + 0.5)
@@ -553,7 +572,10 @@ final class Renderer: NSObject, MTKViewDelegate {
         let kind = e.kind
         let s = max(0.7, kind.halfWidth * 1.35)
         let h = kind.height
-        let pos = e.position
+        let speed = simd_length(e.velocity)
+        let walkAmount = min(1.0, speed * 0.75)
+        let step = sin(elapsed * 9.0 + Float(e.variant) * 1.7) * walkAmount
+        let pos = e.position + SIMD3<Float>(0, 0.04 * abs(step) + (e.hurtFlash > 0 ? 0.08 * min(1, e.hurtFlash * 4) : 0), 0)
         let yaw = e.yaw
         let flash = e.hurtFlash > 0 ? min(1, e.hurtFlash * 4) : 0
         func col(_ r: Float, _ g: Float, _ b: Float) -> SIMD4<Float> {
@@ -670,6 +692,43 @@ final class Renderer: NSObject, MTKViewDelegate {
             break
         }
         _ = s; _ = h
+    }
+
+    private func appendPlayer(_ v: inout [EntityVertex], engine: GameEngine, shade: Float, elapsed: Float) {
+        let p = engine.player.position
+        let yaw = engine.player.yaw
+        let speed = simd_length(engine.player.velocity)
+        let walking = speed > 0.12 && engine.player.onGround
+        let jump = !engine.player.onGround
+        let step = walking ? sin(elapsed * 11.0) : 0
+        let bodyBob: Float = walking ? 0.05 * abs(sin(elapsed * 11.0)) : 0
+        let jumpLift: Float = jump ? min(0.18, max(0, engine.player.velocity.y * 0.06)) : 0
+        func col(_ r: Float, _ g: Float, _ b: Float) -> SIMD4<Float> { SIMD4(r * shade, g * shade, b * shade, 1) }
+        func part(_ ox: Float, _ oy: Float, _ oz: Float, _ sx: Float, _ sy: Float, _ sz: Float, _ c: SIMD4<Float>) {
+            let rx = ox * cos(yaw) - oz * sin(yaw)
+            let rz = ox * sin(yaw) + oz * cos(yaw)
+            addBox(&v, center: p + SIMD3(rx, oy + bodyBob + jumpLift, rz), size: SIMD3(sx, sy, sz), color: c, yaw: yaw)
+        }
+        let skin = col(0.86, 0.68, 0.52)
+        let shirt = col(0.32, 0.52, 0.78)
+        let pants = col(0.28, 0.30, 0.36)
+        let boot = col(0.18, 0.14, 0.12)
+        // Body and head.
+        part(0, 1.05, 0, 0.55, 0.72, 0.32, shirt)
+        part(0, 1.62, 0, 0.42, 0.42, 0.42, skin)
+        // Arms: swing with walk, lift while jumping.
+        let armSwing: Float = jump ? 0.45 : (walking ? step * 0.35 : 0)
+        part(-0.38, 1.05, 0.02, 0.16, 0.62, 0.2, shirt)
+        part(0.38, 1.05, 0.02, 0.16, 0.62, 0.2, shirt)
+        part(-0.38, 1.05 + armSwing, 0.05, 0.14, 0.18, 0.14, skin)
+        part(0.38, 1.05 - armSwing, 0.05, 0.14, 0.18, 0.14, skin)
+        // Legs: swing opposite, tuck on jump.
+        let legSwing: Float = jump ? 0.22 : (walking ? step * 0.32 : 0)
+        part(-0.16, 0.32 + (jump ? 0.12 : 0), 0.02, 0.2, 0.62, 0.24, pants)
+        part(0.16, 0.32 - (jump ? 0.12 : 0), 0.02, 0.2, 0.62, 0.24, pants)
+        part(-0.16, 0.05 + (walking ? abs(step) * 0.05 : 0), 0.04, 0.22, 0.16, 0.28, boot)
+        part(0.16, 0.05 + (walking ? abs(step) * 0.05 : 0), 0.04, 0.22, 0.16, 0.28, boot)
+        _ = legSwing
     }
 
     private func appendBoss(_ v: inout [EntityVertex], entity e: GameEntity, shade: Float) {

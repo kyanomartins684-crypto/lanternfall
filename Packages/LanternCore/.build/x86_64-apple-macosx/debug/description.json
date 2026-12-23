@@ -69,11 +69,19 @@
       "inputs" : [
         {
           "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/AudioSettings.swift"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/Blocks.swift"
         },
         {
           "kind" : "file",
           "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/Chunk.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/Controls.swift"
         },
         {
           "kind" : "file",
@@ -125,6 +133,10 @@
         },
         {
           "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/WorldSession.swift"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/DerivedSources/resource_bundle_accessor.swift"
         },
         {
@@ -144,8 +156,10 @@
       "moduleName" : "LanternCore",
       "moduleOutputPath" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/Modules/LanternCore.swiftmodule",
       "objects" : [
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/AudioSettings.swift.o",
         "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/Blocks.swift.o",
         "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/Chunk.swift.o",
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/Controls.swift.o",
         "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/Engine.swift.o",
         "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/Items.swift.o",
         "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/LightEngine.swift.o",
@@ -158,6 +172,7 @@
         "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/TexturePainterBlocks.swift.o",
         "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/TexturePainterCore.swift.o",
         "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/TexturePainterItems.swift.o",
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/WorldSession.swift.o",
         "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/resource_bundle_accessor.swift.o"
       ],
       "otherArguments" : [
@@ -183,6 +198,7 @@
         "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/include/LanternCore-Swift.h",
         "-swift-version",
         "5",
+        "-O",
         "-plugin-path",
         "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing",
         "-sdk",
@@ -220,11 +236,19 @@
       "outputs" : [
         {
           "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/AudioSettings.swift.o"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/Blocks.swift.o"
         },
         {
           "kind" : "file",
           "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/Chunk.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/Controls.swift.o"
         },
         {
           "kind" : "file",
@@ -276,6 +300,10 @@
         },
         {
           "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/WorldSession.swift.o"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/resource_bundle_accessor.swift.o"
         },
         {
@@ -285,8 +313,10 @@
       ],
       "prepareForIndexing" : false,
       "sources" : [
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/AudioSettings.swift",
         "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/Blocks.swift",
         "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/Chunk.swift",
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/Controls.swift",
         "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/Engine.swift",
         "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/Items.swift",
         "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/LightEngine.swift",
@@ -299,6 +329,7 @@
         "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/TexturePainterBlocks.swift",
         "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/TexturePainterCore.swift",
         "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/TexturePainterItems.swift",
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/WorldSession.swift",
         "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/DerivedSources/resource_bundle_accessor.swift"
       ],
       "tempsPath" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build",
@@ -413,11 +444,19 @@
       "inputs" : [
         {
           "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Tests/LanternCoreTests/PerfProbeTests.swift"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Tests/LanternCoreTests/Phase1Tests.swift"
         },
         {
           "kind" : "file",
           "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Tests/LanternCoreTests/Phase2Tests.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Tests/LanternCoreTests/Phase3Tests.swift"
         },
         {
           "kind" : "file",
@@ -436,8 +475,10 @@
       "moduleName" : "LanternCoreTests",
       "moduleOutputPath" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/Modules/LanternCoreTests.swiftmodule",
       "objects" : [
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCoreTests.build/PerfProbeTests.swift.o",
         "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCoreTests.build/Phase1Tests.swift.o",
-        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCoreTests.build/Phase2Tests.swift.o"
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCoreTests.build/Phase2Tests.swift.o",
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCoreTests.build/Phase3Tests.swift.o"
       ],
       "otherArguments" : [
         "-target",
@@ -498,6 +539,10 @@
       "outputs" : [
         {
           "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCoreTests.build/PerfProbeTests.swift.o"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCoreTests.build/Phase1Tests.swift.o"
         },
         {
@@ -506,13 +551,19 @@
         },
         {
           "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCoreTests.build/Phase3Tests.swift.o"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/Modules/LanternCoreTests.swiftmodule"
         }
       ],
       "prepareForIndexing" : false,
       "sources" : [
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Tests/LanternCoreTests/PerfProbeTests.swift",
         "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Tests/LanternCoreTests/Phase1Tests.swift",
-        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Tests/LanternCoreTests/Phase2Tests.swift"
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Tests/LanternCoreTests/Phase2Tests.swift",
+        "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Tests/LanternCoreTests/Phase3Tests.swift"
       ],
       "tempsPath" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCoreTests.build",
       "wholeModuleOptimization" : false
@@ -529,8 +580,10 @@
       "-package-name",
       "lanterncore",
       "-c",
+      "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/AudioSettings.swift",
       "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/Blocks.swift",
       "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/Chunk.swift",
+      "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/Controls.swift",
       "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/Engine.swift",
       "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/Items.swift",
       "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/LightEngine.swift",
@@ -543,6 +596,7 @@
       "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/TexturePainterBlocks.swift",
       "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/TexturePainterCore.swift",
       "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/TexturePainterItems.swift",
+      "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/WorldSession.swift",
       "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/DerivedSources/resource_bundle_accessor.swift",
       "-I",
       "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/Modules",
@@ -568,6 +622,7 @@
       "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/include/LanternCore-Swift.h",
       "-swift-version",
       "5",
+      "-O",
       "-plugin-path",
       "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing",
       "-sdk",
@@ -677,8 +732,10 @@
       "-package-name",
       "lanterncore",
       "-c",
+      "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Tests/LanternCoreTests/PerfProbeTests.swift",
       "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Tests/LanternCoreTests/Phase1Tests.swift",
       "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Tests/LanternCoreTests/Phase2Tests.swift",
+      "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Tests/LanternCoreTests/Phase3Tests.swift",
       "-I",
       "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/Modules",
       "-target",
@@ -781,11 +838,19 @@
         },
         {
           "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/AudioSettings.swift"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/Blocks.swift"
         },
         {
           "kind" : "file",
           "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/Chunk.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/Controls.swift"
         },
         {
           "kind" : "file",
@@ -837,6 +902,10 @@
         },
         {
           "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Sources/LanternCore/WorldSession.swift"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/DerivedSources/resource_bundle_accessor.swift"
         }
       ],
@@ -865,11 +934,19 @@
         },
         {
           "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/AudioSettings.swift.o"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/Blocks.swift.o"
         },
         {
           "kind" : "file",
           "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/Chunk.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/Controls.swift.o"
         },
         {
           "kind" : "file",
@@ -921,6 +998,10 @@
         },
         {
           "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/WorldSession.swift.o"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCore.build/resource_bundle_accessor.swift.o"
         },
         {
@@ -929,11 +1010,19 @@
         },
         {
           "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCoreTests.build/PerfProbeTests.swift.o"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCoreTests.build/Phase1Tests.swift.o"
         },
         {
           "kind" : "file",
           "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCoreTests.build/Phase2Tests.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCoreTests.build/Phase3Tests.swift.o"
         }
       ],
       "outputFilePath" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCorePackageTests.product/Objects.LinkFileList"
@@ -947,11 +1036,19 @@
         },
         {
           "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Tests/LanternCoreTests/PerfProbeTests.swift"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Tests/LanternCoreTests/Phase1Tests.swift"
         },
         {
           "kind" : "file",
           "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Tests/LanternCoreTests/Phase2Tests.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/Tests/LanternCoreTests/Phase3Tests.swift"
         }
       ],
       "outputFilePath" : "/Users/kyano/.config/freebuff-desktop/local-projects/a1140782-e477-49c7-bcfd-f2b899761f5e/Packages/LanternCore/.build/x86_64-apple-macosx/debug/LanternCoreTests.build/sources"

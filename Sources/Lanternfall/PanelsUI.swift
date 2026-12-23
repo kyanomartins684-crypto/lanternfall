@@ -153,16 +153,16 @@ struct InventoryPanel: View {
                     Text("QUICK BAR · slot \(selected + 1) selected")
                         .font(.system(size: 9, weight: .bold))
                         .foregroundStyle(.white.opacity(0.6))
-                    HStack(spacing: 4) {
+                    HStack(spacing: 3) {
                         ForEach(0..<Inventory.quickCount, id: \.self) { i in
-                            ItemTile(stack: inventory.slots[safe: i] ?? .empty, selected: i == selected, size: 40, accent: Color(red: 0.85, green: 0.52, blue: 0.2), action: { model.selectQuickFromUI(i) })
+                            ItemTile(stack: inventory.slots[safe: i] ?? .empty, selected: i == selected, size: 38, accent: Color(red: 0.85, green: 0.52, blue: 0.2), action: { model.selectQuickFromUI(i) })
                                 .accessibilityIdentifier("invQuick-\(i)")
                         }
                     }
                     Text("BACKPACK")
                         .font(.system(size: 9, weight: .bold))
                         .foregroundStyle(.white.opacity(0.6))
-                    LazyVGrid(columns: Array(repeating: GridItem(.fixed(40), spacing: 4), count: 8), spacing: 4) {
+                    LazyVGrid(columns: Array(repeating: GridItem(.fixed(38), spacing: 3), count: 9), spacing: 3) {
                         ForEach(0..<Inventory.backpackCount, id: \.self) { i in
                             let index = Inventory.quickCount + i
                             let stack = inventory.slots[safe: index] ?? .empty

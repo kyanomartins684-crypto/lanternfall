@@ -63,6 +63,7 @@ final class GameModel: ObservableObject {
     @Published var debugText = ""
     @Published var isCreative = false
     @Published var isFlying = false
+    @Published var thirdPersonCamera = false
     @Published var daylight: Float = 1.0
     @Published var playerPosition = SIMD3<Float>.zero
     @Published var weatherPhase: Weather = .clear
@@ -396,8 +397,8 @@ final class GameModel: ObservableObject {
                 if down(.upArrow) { keyboardLook.y -= 1.8 * dt }
                 if down(.downArrow) { keyboardLook.y += 1.8 * dt }
 
-                let tracked: [GCKeyCode] = [.keyE, .keyR, .keyQ, .one, .two, .three, .four, .five, .six, .seven, .eight,
-                                            .keyB, .keyC, .keyM, .keyP, .keyJ, .keyG, .keyH, .keyT, .keyP]
+                let tracked: [GCKeyCode] = [.keyE, .keyR, .keyQ, .one, .two, .three, .four, .five, .six, .seven, .eight, .nine,
+                                            .keyB, .keyC, .keyM, .keyP, .keyJ, .keyG, .keyH, .keyT, .keyV]
                 var held = Set<Int>()
                 for c in tracked where down(c) { held.insert(c.rawValue) }
                 let edges = held.subtracting(previousKeys)
@@ -412,6 +413,7 @@ final class GameModel: ObservableObject {
                 if edges.contains(GCKeyCode.six.rawValue) { engine.selectQuick(5) }
                 if edges.contains(GCKeyCode.seven.rawValue) { engine.selectQuick(6) }
                 if edges.contains(GCKeyCode.eight.rawValue) { engine.selectQuick(7) }
+                if edges.contains(GCKeyCode.nine.rawValue) { engine.selectQuick(8) }
                 if edges.contains(GCKeyCode.keyB.rawValue) { openPanel(.inventory) }
                 if edges.contains(GCKeyCode.keyC.rawValue) { openPanel(.craft) }
                 if edges.contains(GCKeyCode.keyM.rawValue) { openPanel(.journal) }
@@ -419,6 +421,7 @@ final class GameModel: ObservableObject {
                 if edges.contains(GCKeyCode.keyJ.rawValue) { setDebugHUD(!showDebugHUD) }
                 if edges.contains(GCKeyCode.keyG.rawValue) { _ = engine.collectSoulLantern() }
                 if edges.contains(GCKeyCode.keyT.rawValue) { engine.toggleCreativeFlight() }
+                if edges.contains(GCKeyCode.keyV.rawValue) { toggleCameraMode() }
             } else {
                 previousKeys = []
             }
@@ -544,6 +547,7 @@ final class GameModel: ObservableObject {
         miningProgress = engine.miningProgress
         isCreative = engine.mode == .creative
         isFlying = engine.player.flying
+        thirdPersonCamera = engine.player.cameraMode == .thirdPerson
         daylight = ds.daylight
         playerPosition = engine.player.position
         weatherPhase = engine.weather
@@ -701,5 +705,14 @@ extension GameEngine {
         guard mode == .creative else { toast("Creative mode is needed for free flight."); return }
         player.flying.toggle()
         if player.flying { player.velocity.y = 0 }
+    }
+}
+
+extension GameModel {
+    func toggleCameraMode() {
+        guard let engine = engine else { return }
+        engine.player.cameraMode = (engine.player.cameraMode == .firstPerson) ? .thirdPerson : .firstPerson
+        thirdPersonCamera = engine.player.cameraMode == .thirdPerson
+        refreshHUD(force: true)
     }
 }

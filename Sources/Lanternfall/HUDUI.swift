@@ -109,18 +109,23 @@ struct CrosshairView: View {
     var body: some View {
         VStack(spacing: 4) {
             ZStack {
-                Rectangle().fill(Color.white.opacity(0.85)).frame(width: 16, height: 2)
-                Rectangle().fill(Color.white.opacity(0.85)).frame(width: 2, height: 16)
-                Circle().stroke(Color.black.opacity(0.45), lineWidth: 1).frame(width: 7, height: 7)
+                Rectangle().fill(Color.white).frame(width: 18, height: 2)
+                Rectangle().fill(Color.white).frame(width: 2, height: 18)
+                Rectangle().fill(Color.black.opacity(0.55)).frame(width: 2, height: 2).offset(x: 0, y: 0)
             }
+            .shadow(color: .black.opacity(0.7), radius: 0, x: 1, y: 1)
             if progress > 0.01 {
                 ZStack(alignment: .leading) {
-                    Capsule().fill(Color.black.opacity(0.6)).frame(width: 46, height: 5)
-                    Capsule().fill(Color(red: 1.0, green: 0.75, blue: 0.3)).frame(width: 46 * CGFloat(min(1, progress)), height: 5)
+                    Rectangle().fill(Color.black.opacity(0.65)).frame(width: 46, height: 4)
+                    Rectangle().fill(Color(red: 1.0, green: 0.75, blue: 0.3)).frame(width: 46 * CGFloat(min(1, progress)), height: 4)
                 }
             }
         }
     }
+}
+
+func mcFont(_ size: CGFloat, weight: Font.Weight = .bold) -> Font {
+    .system(size: size, weight: weight, design: .monospaced)
 }
 
 struct StatBar: View {
@@ -153,17 +158,34 @@ struct StatusBarsView: View {
     @ObservedObject var model: GameModel
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            StatBar(title: "HP", value: model.health / 100, color: Color(red: 0.92, green: 0.34, blue: 0.32), width: 104)
-            StatBar(title: "STA", value: model.stamina / 100, color: Color(red: 0.93, green: 0.74, blue: 0.26), width: 104)
-            StatBar(title: "FOOD", value: model.hunger / 100, color: Color(red: 0.52, green: 0.76, blue: 0.34), width: 104)
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 2) {
+                ForEach(0..<10, id: \.self) { i in
+                    let full = model.health >= Float(i + 1) * 10
+                    let half = model.health >= Float(i) * 10 + 5
+                    Image(systemName: full ? "heart.fill" : (half ? "heart.lefthalf.filled" : "heart"))
+                        .font(.system(size: 13, weight: .bold))
+                        .foregroundStyle(full || half ? Color(red: 0.85, green: 0.12, blue: 0.18) : Color.black.opacity(0.55))
+                        .shadow(color: .black.opacity(0.6), radius: 0, x: 1, y: 1)
+                }
+            }
+            HStack(spacing: 2) {
+                ForEach(0..<10, id: \.self) { i in
+                    let full = model.hunger >= Float(i + 1) * 10
+                    let half = model.hunger >= Float(i) * 10 + 5
+                    Image(systemName: full ? "fork.knife" : (half ? "fork.knife" : "fork.knife"))
+                        .font(.system(size: 13, weight: .bold))
+                        .foregroundStyle(full ? Color(red: 0.72, green: 0.45, blue: 0.18) : (half ? Color(red: 0.45, green: 0.3, blue: 0.12) : Color.black.opacity(0.45)))
+                        .shadow(color: .black.opacity(0.6), radius: 0, x: 1, y: 1)
+                }
+            }
             if model.breath < 99.5 {
                 StatBar(title: "AIR", value: model.breath / 100, color: Color(red: 0.38, green: 0.72, blue: 0.95), width: 104)
             }
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 6)
-        .background(Color.black.opacity(0.42), in: RoundedRectangle(cornerRadius: 9))
+        .background(Color.black.opacity(0.42), in: RoundedRectangle(cornerRadius: 4))
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("statusBars")
     }
@@ -202,6 +224,7 @@ struct TopButtonsView: View {
             HudIconButton(title: "Craft", system: "hammer.fill", id: "craftButton") { model.openPanel(.craft) }
             HudIconButton(title: "Map", system: "map.fill", id: "journalButton") { model.openPanel(.journal) }
             HudIconButton(title: "Pause", system: "pause.fill", id: "pauseButton") { model.pauseGame() }
+            HudIconButton(title: model.thirdPersonCamera ? "1st" : "3rd", system: "person.fill", id: "cameraButton") { model.toggleCameraMode() }
         }
     }
 }
@@ -318,9 +341,11 @@ struct QuickbarView: View {
                         }
                     }
                     .foregroundStyle(.white)
-                    .frame(width: 43, height: 40)
-                    .background(model.selectedQuick == i ? Color(red: 0.85, green: 0.52, blue: 0.2).opacity(0.75) : Color.black.opacity(0.5), in: RoundedRectangle(cornerRadius: 8))
-                    .overlay(RoundedRectangle(cornerRadius: 8).stroke(model.selectedQuick == i ? Color(red: 1.0, green: 0.88, blue: 0.55) : Color.white.opacity(0.18), lineWidth: model.selectedQuick == i ? 2 : 1))
+                    .font(mcFont(9))
+                    .frame(width: 42, height: 42)
+                    .background(model.selectedQuick == i ? Color(red: 0.82, green: 0.50, blue: 0.18).opacity(0.85) : Color.black.opacity(0.62), in: Rectangle())
+                    .overlay(Rectangle().stroke(model.selectedQuick == i ? Color(red: 1.0, green: 0.92, blue: 0.62) : Color.white.opacity(0.22), lineWidth: model.selectedQuick == i ? 3 : 1))
+                    .overlay(Rectangle().stroke(Color.black.opacity(0.75), lineWidth: 2).padding(2), alignment: .center)
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("quickSlot-\(i)")
