@@ -1,0 +1,21 @@
+{
+  "groups": [
+    {
+      "name": "Lantern",
+      "layers": [
+        { "name": "Background", "image-name": "background.png" },
+        { "name": "Mid", "image-name": "mid.png" },
+        { "name": "Foreground", "image-name": "foreground.png" }
+      ],
+      "shadow": { "kind": "neutral", "opacity": 0.35 },
+      "translucency": { "enabled": true, "value": 0.12 },
+      "specular": true
+    }
+  ],
+  "fill": { "solid": "srgb:0.05,0.08,0.16,1.0" },
+  "fill-specializations": [
+    { "appearance": "dark", "value": { "solid": "srgb:0.02,0.03,0.08,1.0" } },
+    { "appearance": "tinted", "value": { "solid": "srgb:0.05,0.08,0.16,1.0" } }
+  ],
+  "supported-platforms": { "squares": [ "iOS", "macOS" ] }
+}
