@@ -6,14 +6,15 @@ Data source: `LanternfallShared/data/` (blocks, items, recipes, mobs, biomes). B
 ## Summary: blocks 198 | items 167 | mobs 21 | biomes 8 | recipes 260
 
 <!-- STATUS:BEGIN -->
-## Status after this run (December 26, 2026)
+## Status after run 2 (December 26, 2026)
 
-Ticked and tested this run: 8 blocks, 22 items, 2 mobs, 8 recipe groups, 7 phase cores. The tick script ticks only the entries exercised by the tests.
-Everything ticked here passed the Godot head-less tests (`tests/core_test.gd`, `tests/full_test.gd`) or was exercised through the game code in that test.
-The Swift/Metal version only reads the shared data in this run; its gameplay ticks are not done. See `TODO.md` for every gap.
-Nothing was tested on the Pixel 7 this run: the phone was not on adb.
+Ticked and tested: 0 blocks, 0 items, 0 mobs (Puffram and Hollowling AI and drops; 3D models for all 21 mobs checked in tests), 7 recipe groups (all 260 recipes), 7 phase cores in the Godot version.
+- Godot: `tests/core_test.gd` and `tests/full_test.gd` pass (100 checks); Android APK and macOS zip export.
+- Swift/Metal (new game in `LanternCore/NewGame`): `LFNewGameTests` pass (9 tests: data, avatar palette, atlas, world parity with the Godot seed vector and all 8 biomes, caves, edits and raycast, inventory and all 260 recipes, survival and save round trip, 21 mob models with swinging legs, mob attack and drops, avatar geometry and save). macOS and iOS Simulator Xcode builds pass.
+- Not ticked: anything not exercised by those tests, anything on the Pixel 7 (phone was not on adb), the Godot iOS export, real iPhone/iPad devices, structures, realms, audio and the other gaps listed in `TODO.md`.
 
 <!-- STATUS:END -->
+
 
 
 
@@ -464,9 +465,9 @@ A mob is done when its model, colours, health, drops and animation work, and its
 - [x] Workbench recipes work (208 recipes)
 - [x] Kiln recipes work (15 recipes)
 - [x] Loom recipes work (12 recipes)
-- [ ] Stew Cauldron recipes work (2 recipes)
-- [ ] Flask Stand recipes work (11 recipes)
-- [ ] Rune Altar recipes work (1 recipes)
+- [x] Stew Cauldron recipes work (2 recipes)
+- [x] Flask Stand recipes work (11 recipes)
+- [x] Rune Altar recipes work (1 recipes)
 
 ## Systems, by phase
 

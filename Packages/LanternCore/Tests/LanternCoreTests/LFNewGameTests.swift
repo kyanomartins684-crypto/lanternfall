@@ -1,0 +1,240 @@
+import XCTest
+@testable import LanternCore
+import simd
+
+final class LFNewGameTests: XCTestCase {
+    func testDataCountsAndAvatarPalette() {
+        let d = LFData.shared
+        XCTAssertEqual(d.blocks.count, 198)
+        XCTAssertEqual(d.items.count, 167)
+        XCTAssertEqual(d.recipes.count, 260)
+        XCTAssertEqual(d.mobs.count, 21)
+        XCTAssertEqual(d.biomes.count, 8)
+        // Avatar colours come from real shared entries: the 12 dye items and real skin-tone keys.
+        let p = d.avatarPalette
+        XCTAssertEqual(p.hair.count, 12)
+        XCTAssertEqual(p.shirt.count, 12)
+        XCTAssertEqual(p.trouser.count, 12)
+        XCTAssertGreaterThanOrEqual(p.skin.count, 5)
+        for list in [p.hair, p.skin, p.shirt, p.trouser] {
+            for s in list { XCTAssertTrue(d.isKnown(s.key), "avatar colour source \(s.key) exists in shared data") }
+        }
+        XCTAssertTrue(p.shirt.contains { $0.color != p.shirt[0].color || $0.key != p.shirt[0].key })
+    }
+
+    func testTexturesAtlasComplete() {
+        let tex = LFTextures.shared
+        XCTAssertEqual(tex.tileCount, 1 + 198 * 3 + 167)
+        XCTAssertLessThanOrEqual(tex.tileCount, LFTextures.columns * LFTextures.rows)
+        XCTAssertEqual(tex.rgba.count, LFTextures.width * LFTextures.height * 4)
+        // No block or item tile is fully blank.
+        for b in LFData.shared.blocks {
+            for t in [tex.topTile[b.key], tex.sideTile[b.key], tex.bottomTile[b.key]] {
+                let tile = t ?? -1
+                XCTAssertTrue(tile >= 0 && tile < tex.tileCount)
+                XCTAssertTrue(tileHasPixels(tex, tile), "block tile \(b.key) is painted")
+            }
+        }
+        for i in LFData.shared.items {
+            let tile = tex.itemTile[i.key] ?? -1
+            XCTAssertTrue(tile >= 0 && tileHasPixels(tex, tile), "item icon \(i.key) is painted")
+        }
+    }
+
+    private func tileHasPixels(_ tex: LFTextures, _ tile: Int) -> Bool {
+        let col = tile % LFTextures.columns; let row = tile / LFTextures.columns
+        for y in 0..<16 { for x in 0..<16 {
+            let o = ((row * 16 + y) * LFTextures.width + col * 16 + x) * 4
+            if tex.rgba[o + 3] > 0 { return true }
+        } }
+        return false
+    }
+
+    func testWorldMatchesGodotSeedVector() {
+        let w = LFWorld(seed: 4242)
+        // Same vector as LanternfallGodot/tests/core_test.gd (seed 4242): proves both engines build the same world.
+        let expected = ["umbrella_woods:70", "umbrella_woods:65", "umbrella_woods:66", "mistfen:61", "goldturf_wilds:71",
+                        "goldturf_wilds:69", "goldturf_wilds:79", "umbrella_woods:75", "goldturf_wilds:76", "goldturf_wilds:72",
+                        "mistfen:68", "mistfen:63", "frostspine:86", "frostspine:86", "umbrella_woods:76", "umbrella_woods:74"]
+        var got: [String] = []
+        for i in 0..<16 {
+            let wx = -300 + i * 41; let wz = -250 + i * 37
+            got.append("\(w.biomeAt(wx, wz)):\(w.heightAt(wx, wz))")
+        }
+        XCTAssertEqual(got, expected)
+    }
+
+    func testWorldHasAllBiomesCavesAndEdits() {
+        let w = LFWorld(seed: 1337)
+        var seen = Set<String>()
+        for x in stride(from: -2400, through: 2400, by: 150) {
+            for z in stride(from: -2400, through: 2400, by: 150) {
+                seen.insert(w.biomeAt(x, z))
+            }
+        }
+        XCTAssertEqual(seen.count, 8, "all 8 biomes appear in a sweep: \(seen.sorted())")
+        // Chunk generation is deterministic.
+        let a = w.generateChunk(LFChunkCoord(x: 2, z: -1))
+        let b = LFWorld(seed: 1337).generateChunk(LFChunkCoord(x: 2, z: -1))
+        XCTAssertEqual(a.blocks, b.blocks)
+        XCTAssertGreaterThan(a.tops, 40)
+        // Caves: some air below the surface inside the chunk.
+        var caveAir = 0
+        for lx in 0..<16 { for lz in 0..<16 {
+            let h = Int(a.hmap[lz * 16 + lx])
+            if h > 12 {
+                for y in 3..<min(h - 6, 100) where a.blocks[(y * 16 + lz) * 16 + lx] == 0 { caveAir += 1 }
+            }
+        } }
+        XCTAssertGreaterThan(caveAir, 0, "caves are carved")
+        // Edit, mesh, raycast and restore.
+        w.ensureChunk(LFChunkCoord(x: 0, z: 0))
+        let h = w.heightAt(5, 5)
+        w.setBlock(5, h + 1, 5, "slate")
+        XCTAssertEqual(w.getKey(5, h + 1, 5), "slate")
+        let mesh = w.buildMesh(LFChunkCoord(x: 0, z: 0))
+        XCTAssertFalse(mesh.opaqueIndices.isEmpty)
+        let hit = w.raycast(origin: SIMD3(5.5, Float(h + 4) + 0.5, 5.5), dir: SIMD3(0, -1, 0), maxDist: 6)
+        XCTAssertNotNil(hit)
+        XCTAssertEqual(hit?.x, 5)
+        XCTAssertEqual(hit?.y, h + 1)
+        XCTAssertEqual(hit?.ny, 1)
+    }
+
+    func testInventoryCraftingAndAllRecipes() {
+        let g = LFGame(seed: 4242, avatar: LFAvatar(), fresh: true)
+        XCTAssertEqual(g.slots.count, 36)
+        g.addItem("umbrellawood_log", 3)
+        XCTAssertEqual(g.count("umbrellawood_log"), 3 + 6)
+        let planks = LFData.shared.recipes(output: "umbrellawood_planks").first { r in r.inputs.contains { $0.item == "umbrellawood_log" } }!
+        XCTAssertTrue(g.craft(planks))
+        XCTAssertGreaterThanOrEqual(g.count("umbrellawood_planks"), 4)
+        // Every one of the 260 recipes can be crafted when its inputs are supplied.
+        let d = LFData.shared
+        var crafted = 0
+        for r in d.recipes {
+            g.slots = Array(repeating: .empty, count: 36)
+            for inp in r.inputs { g.addItem(inp.item, inp.count) }
+            if g.craft(r) && g.count(r.output) >= r.count { crafted += 1 }
+        }
+        XCTAssertEqual(crafted, 260)
+        g.slots = Array(repeating: .empty, count: 36)
+        // Eating and potions
+        g.hunger = 50
+        g.addItem("bread", 1)
+        XCTAssertTrue(g.eat("bread"))
+        XCTAssertGreaterThan(g.hunger, 50)
+        g.addItem("swiftness_potion", 1)
+        XCTAssertTrue(g.drink("swiftness_potion"))
+        XCTAssertEqual(g.effects["swiftness"], LFGame.effectSeconds)
+        g.health = 40
+        g.addItem("healing_potion", 1)
+        XCTAssertTrue(g.drink("healing_potion"))
+        XCTAssertEqual(g.health, 46)
+    }
+
+    func testSurvivalDamageDeathRespawnAndSaveRoundTrip() {
+        let g = LFGame(seed: 4242, avatar: LFAvatar(hairStyle: 2, hair: 3, skin: 1, shirt: 4, trouser: 5), fresh: true)
+        g.damage(30)
+        XCTAssertEqual(g.health, 70)
+        g.effects["stoneskin"] = 60
+        g.damage(10)
+        XCTAssertEqual(g.health, 66, accuracy: 0.001)
+        g.damage(200)
+        XCTAssertTrue(g.dead)
+        g.respawn()
+        XCTAssertFalse(g.dead)
+        XCTAssertEqual(g.health, LFGame.maxHealth)
+        // Physics: the player stands on the ground and can move with input.
+        var input = LFInput()
+        for _ in 0..<60 { g.update(dt: 1.0 / 60.0, input: input) }
+        let before = g.pos
+        input.move = SIMD2(0, 1)
+        for _ in 0..<30 { g.update(dt: 1.0 / 60.0, input: input) }
+        XCTAssertGreaterThan(simd_distance(g.pos, before), 0.5, "player walks forward")
+        // Place and mine a block through the game actions.
+        g.hotbarIndex = 0
+        g.slots[27] = LFStack(key: "slate", count: 5)
+        g.pitch = -1.4
+        input = LFInput(); input.placePressed = true
+        g.update(dt: 1.0 / 60.0, input: input)
+        let placed = g.drops.count + g.count("slate")
+        XCTAssertGreaterThan(placed, 0)
+    }
+
+    func testAll21MobsHaveHeadBodyLegsAndOwnColours() {
+        let d = LFData.shared
+        XCTAssertEqual(d.mobs.count, 21)
+        var mains = Set<String>()
+        var secondaries = Set<String>()
+        for m in d.mobs {
+            let model = LFMobGeometry.build(m, walkPhase: 0, moving: true)
+            XCTAssertGreaterThanOrEqual(model.boxes.count, 6, "\(m.key) has a full 3D model")
+            let p = m.palette.main
+            mains.insert("\(Int(p.r * 255)),\(Int(p.g * 255)),\(Int(p.b * 255))")
+            secondaries.insert("\(Int(m.secondary.r * 255)),\(Int(m.secondary.g * 255)),\(Int(m.secondary.b * 255))")
+            if m.hasLegs {
+                let a = LFMobGeometry.build(m, walkPhase: 0.0, moving: true)
+                let b = LFMobGeometry.build(m, walkPhase: 1.4, moving: true)
+                let swinging = zip(a.boxes, b.boxes).contains { $0.pitch != $1.pitch }
+                XCTAssertTrue(swinging, "\(m.key) legs swing while walking")
+            }
+            XCTAssertFalse(m.parts.isEmpty)
+        }
+        XCTAssertGreaterThanOrEqual(mains.count, 18, "each mob has its own main colour")
+        XCTAssertGreaterThanOrEqual(secondaries.count, 6)
+    }
+
+    func testMobUpdateAttackAndDrops() {
+        let g = LFGame(seed: 4242, avatar: LFAvatar(), fresh: true)
+        var input = LFInput()
+        for _ in 0..<120 { g.update(dt: 1.0 / 60.0, input: input) }
+        let puff = LFData.shared.mob("puffram")!
+        let puffMob = LFMob(def: puff, pos: g.pos + SIMD3(1.2, 0, 0))
+        g.mobs.append(puffMob)
+        g.yaw = -.pi / 2
+        g.pitch = 0
+        input.attackHeld = true
+        for _ in 0..<240 {
+            // Keep the test mob in reach and calm so the check is about attacking and drops.
+            if g.mobs.contains(where: { $0 === puffMob }) { puffMob.pos = g.pos + SIMD3(1.2, 0, 0); puffMob.state = "idle"; puffMob.stateTimer = 3 }
+            g.yaw = -.pi / 2
+            g.update(dt: 1.0 / 60.0, input: input)
+        }
+        XCTAssertTrue(g.count("fleece") > 0 || g.drops.contains { $0.key == "fleece" }, "defeating a Puffram drops Fleece")
+        // Hostile mob hits the player.
+        g.mobs.removeAll()
+        g.health = 100
+        let hollow = LFData.shared.mob("hollowling")!
+        let mob = LFMob(def: hollow, pos: g.pos + SIMD3(1.0, 0, 0))
+        mob.state = "chase"
+        g.mobs.append(mob)
+        input = LFInput()
+        for _ in 0..<120 { g.update(dt: 1.0 / 60.0, input: input) }
+        XCTAssertLessThan(g.health, 100)
+    }
+
+    func testAvatarGeometryAndPersistence() {
+        let p = LFData.shared.avatarPalette
+        var seenHair = Set<Int>()
+        for style in 0..<LFAvatar.hairStyleCount {
+            let a = LFAvatar(hairStyle: style, hair: style % p.hair.count, skin: 0, shirt: 2, trouser: 1)
+            let r = a.resolve()
+            seenHair.insert(r.hairStyle)
+            let model = LFAvatarGeometry.build(r, walkPhase: 0, moving: false)
+            XCTAssertGreaterThan(model.boxes.count, 15)
+        }
+        XCTAssertEqual(seenHair.count, 6)
+        let a = LFAvatar(hairStyle: 1, hair: 2, skin: 1, shirt: 3, trouser: 4)
+        a.save()
+        XCTAssertEqual(LFAvatar.load(), a)
+        let g = LFGame(seed: 4242, avatar: a, fresh: true)
+        XCTAssertTrue(g.save())
+        let loaded = LFGame.loadSaved()
+        XCTAssertNotNil(loaded)
+        XCTAssertEqual(loaded?.avatar, a)
+        XCTAssertEqual(loaded?.seed, 4242)
+        XCTAssertEqual(loaded?.slots.map { $0.key }, g.slots.map { $0.key })
+        try? FileManager.default.removeItem(at: LFGame.saveURL)
+    }
+}

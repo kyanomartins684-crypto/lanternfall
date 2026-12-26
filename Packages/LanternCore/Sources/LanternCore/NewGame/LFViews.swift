@@ -1,0 +1,770 @@
+import SwiftUI
+import MetalKit
+import CoreGraphics
+import simd
+#if os(macOS)
+import AppKit
+#else
+import UIKit
+#endif
+
+// MARK: - Helpers
+
+public extension Color {
+    init(lf c: LFColor) {
+        self.init(.sRGB, red: Double(max(0, min(1, c.r))), green: Double(max(0, min(1, c.g))), blue: Double(max(0, min(1, c.b))), opacity: Double(max(0, min(1, c.a))))
+    }
+}
+
+/// Cached 16x16 icons cut from the shared atlas (LFTexTextures) for SwiftUI.
+public final class LFIconCache {
+    public static let shared = LFIconCache()
+    private var cache: [String: CGImage] = [:]
+    public func icon(_ key: String) -> CGImage? {
+        if let c = cache[key] { return c }
+        let tex = LFTextures.shared
+        let tile = tex.itemTile[key] ?? tex.sideTile[key] ?? tex.topTile[key] ?? 0
+        let col = tile % LFTextures.columns
+        let row = tile / LFTextures.columns
+        var bytes = [UInt8](repeating: 0, count: 16 * 16 * 4)
+        tex.rgba.withUnsafeBufferPointer { src in
+            for y in 0..<16 {
+                for x in 0..<16 {
+                    let s = ((row * 16 + y) * LFTextures.width + col * 16 + x) * 4
+                    let d = (y * 16 + x) * 4
+                    bytes[d] = src[s]; bytes[d + 1] = src[s + 1]; bytes[d + 2] = src[s + 2]; bytes[d + 3] = src[s + 3]
+                }
+            }
+        }
+        guard let provider = CGDataProvider(data: Data(bytes) as CFData) else { return nil }
+        guard let img = CGImage(width: 16, height: 16, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: 64, space: CGColorSpaceCreateDeviceRGB(),
+                                bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.last.rawValue), provider: provider, decode: nil, shouldInterpolate: false, intent: .defaultIntent) else { return nil }
+        cache[key] = img
+        return img
+    }
+}
+
+public struct LFIcon: View {
+    let key: String
+    public init(key: String) { self.key = key }
+    public var body: some View {
+        if let cg = LFIconCache.shared.icon(key) {
+            Image(decorative: cg, scale: 1).interpolation(.none).resizable()
+        } else {
+            Rectangle().fill(Color.gray.opacity(0.4))
+        }
+    }
+}
+
+/// Pixel face of the player avatar, used on the title, in the avatar editor and on the hotbar.
+public struct LFAvatarPortrait: View {
+    let resolved: LFResolvedAvatar
+    public init(_ resolved: LFResolvedAvatar) { self.resolved = resolved }
+    public var body: some View {
+        Canvas { ctx, size in
+            let w = size.width; let h = size.height
+            func r(_ x: CGFloat, _ y: CGFloat, _ rw: CGFloat, _ rh: CGFloat, _ c: Color) {
+                ctx.fill(Path(CGRect(x: x * w, y: y * h, width: rw * w, height: rh * h)), with: .color(c))
+            }
+            let skin = Color(lf: resolved.skin)
+            let dark = Color(red: 0.1, green: 0.08, blue: 0.08)
+            let hair = Color(lf: resolved.hair)
+            let shirt = Color(lf: resolved.shirt)
+            // Shoulders and neck
+            r(0, 0.82, 1, 0.18, shirt)
+            r(0.38, 0.72, 0.24, 0.14, Color(lf: resolved.skin.scaled(0.88)))
+            // Head
+            r(0.2, 0.2, 0.6, 0.6, skin)
+            r(0.16, 0.24, 0.04, 0.14, Color(lf: resolved.skin.scaled(0.9)))
+            r(0.8, 0.24, 0.04, 0.14, Color(lf: resolved.skin.scaled(0.9)))
+            // Hair
+            switch resolved.hairStyle {
+            case 0:
+                r(0.16, 0.12, 0.68, 0.17, hair); r(0.16, 0.24, 0.08, 0.3, hair); r(0.76, 0.24, 0.08, 0.3, hair)
+            case 1:
+                r(0.16, 0.12, 0.68, 0.17, hair); r(0.12, 0.22, 0.1, 0.68, hair); r(0.78, 0.22, 0.1, 0.68, hair)
+            case 2:
+                r(0.16, 0.14, 0.68, 0.15, hair); r(0.36, 0.0, 0.28, 0.18, hair); r(0.16, 0.24, 0.07, 0.2, hair); r(0.77, 0.24, 0.07, 0.2, hair)
+            case 3:
+                r(0.16, 0.18, 0.68, 0.12, hair)
+                ctx.fill(Path { p in
+                    p.move(to: CGPoint(x: 0.2 * w, y: 0.2 * h)); p.addLine(to: CGPoint(x: 0.3 * w, y: 0.02 * h)); p.addLine(to: CGPoint(x: 0.4 * w, y: 0.2 * h))
+                    p.move(to: CGPoint(x: 0.4 * w, y: 0.18 * h)); p.addLine(to: CGPoint(x: 0.52 * w, y: 0.0)); p.addLine(to: CGPoint(x: 0.62 * w, y: 0.18 * h))
+                    p.move(to: CGPoint(x: 0.6 * w, y: 0.2 * h)); p.addLine(to: CGPoint(x: 0.72 * w, y: 0.03 * h)); p.addLine(to: CGPoint(x: 0.82 * w, y: 0.2 * h))
+                }, with: .color(hair))
+            case 4:
+                r(0.14, 0.1, 0.72, 0.18, hair); r(0.1, 0.26, 0.8, 0.06, Color(lf: resolved.hair.scaled(0.8)))
+            default:
+                r(0.2, 0.3, 0.04, 0.12, hair); r(0.76, 0.3, 0.04, 0.12, hair)
+            }
+            // Eyes and mouth
+            r(0.32, 0.46, 0.09, 0.08, dark); r(0.59, 0.46, 0.09, 0.08, dark)
+            r(0.42, 0.66, 0.16, 0.035, Color(red: 0.45, green: 0.25, blue: 0.25))
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 6))
+        .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.white.opacity(0.35), lineWidth: 1))
+    }
+}
+
+// MARK: - Metal view with look / click input
+
+#if os(iOS)
+final class LFLookMTKView: MTKView {
+    weak var model: LFAppModel?
+    private var lastTouch: [ObjectIdentifier: CGPoint] = [:]
+
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        for t in touches { lastTouch[ObjectIdentifier(t)] = t.location(in: self) }
+    }
+    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
+        for t in touches {
+            let p = t.location(in: self)
+            let id = ObjectIdentifier(t)
+            if let prev = lastTouch[id] {
+                let d = CGPoint(x: p.x - prev.x, y: p.y - prev.y)
+                Task { @MainActor in self.model?.look(dx: Float(d.x), dy: Float(d.y)) }
+            }
+            lastTouch[id] = p
+        }
+    }
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
+        for t in touches { lastTouch.removeValue(forKey: ObjectIdentifier(t)) }
+    }
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
+        for t in touches { lastTouch.removeValue(forKey: ObjectIdentifier(t)) }
+    }
+}
+
+struct LFWorldView: UIViewRepresentable {
+    let model: LFAppModel
+    let renderer: LFRenderer?
+
+    func makeUIView(context: Context) -> LFLookMTKView {
+        let v = LFLookMTKView(frame: .zero, device: renderer?.device)
+        v.model = model
+        v.delegate = renderer
+        v.colorPixelFormat = .bgra8Unorm_srgb
+        v.depthStencilPixelFormat = .depth32Float
+        v.clearColor = MTLClearColor(red: 0.35, green: 0.6, blue: 0.85, alpha: 1)
+        v.preferredFramesPerSecond = 60
+        v.isMultipleTouchEnabled = true
+        v.framebufferOnly = true
+        v.autoResizeDrawable = true
+        v.isPaused = false
+        return v
+    }
+    func updateUIView(_ view: LFLookMTKView, context: Context) {}
+}
+#else
+final class LFMacMTKView: MTKView {
+    weak var model: LFAppModel?
+
+    override var acceptsFirstResponder: Bool { true }
+    override func mouseDown(with event: NSEvent) {
+        window?.makeFirstResponder(self)
+        Task { @MainActor in self.model?.mouseAttack = true }
+    }
+    override func mouseUp(with event: NSEvent) {
+        Task { @MainActor in self.model?.mouseAttack = false }
+    }
+    override func mouseDragged(with event: NSEvent) {
+        Task { @MainActor in self.model?.look(dx: Float(event.deltaX), dy: Float(event.deltaY)) }
+    }
+    override func rightMouseDown(with event: NSEvent) {
+        Task { @MainActor in self.model?.placeTapped() }
+    }
+    override func scrollWheel(with event: NSEvent) {
+        guard abs(event.scrollingDeltaY) > 1 else { return }
+        Task { @MainActor in
+            guard let g = self.model?.game else { return }
+            let step = event.scrollingDeltaY > 0 ? -1 : 1
+            self.model?.selectHotbar((g.hotbarIndex + step + 9) % 9)
+        }
+    }
+}
+
+struct LFWorldView: NSViewRepresentable {
+    let model: LFAppModel
+    let renderer: LFRenderer?
+
+    func makeNSView(context: Context) -> LFMacMTKView {
+        let v = LFMacMTKView(frame: .zero, device: renderer?.device)
+        v.model = model
+        v.delegate = renderer
+        v.colorPixelFormat = .bgra8Unorm_srgb
+        v.depthStencilPixelFormat = .depth32Float
+        v.clearColor = MTLClearColor(red: 0.35, green: 0.6, blue: 0.85, alpha: 1)
+        v.preferredFramesPerSecond = 60
+        v.framebufferOnly = true
+        v.autoResizeDrawable = true
+        v.isPaused = false
+        return v
+    }
+    func updateNSView(_ view: LFMacMTKView, context: Context) {}
+}
+#endif
+
+// MARK: - Root, title, game screen
+
+public struct LFGameRootView: View {
+    @ObservedObject var model: LFAppModel
+    public init(model: LFAppModel) { self.model = model }
+
+    public var body: some View {
+        ZStack {
+            if model.screen == .title {
+                LFTitleView(model: model)
+            } else {
+                LFGameView(model: model)
+            }
+        }
+        .background(Color.black)
+        .onAppear { model.start() }
+    }
+}
+
+public struct LFTitleView: View {
+    @ObservedObject var model: LFAppModel
+    private let data = LFData.shared
+
+    public init(model: LFAppModel) { self.model = model }
+
+    public var body: some View {
+        ZStack {
+            LinearGradient(colors: [Color(lf: data.biomes[0].fogDay), Color(lf: data.biomes[6].colour).opacity(0.8), Color(red: 0.05, green: 0.08, blue: 0.1)],
+                           startPoint: .top, endPoint: .bottom).ignoresSafeArea()
+            ScrollView {
+                VStack(spacing: 18) {
+                    Text("LANTERNFALL").font(.system(size: 44, weight: .heavy, design: .rounded)).foregroundStyle(.white)
+                        .shadow(radius: 6)
+                    Text("Swift + Metal version · same world as the Godot version · data from LanternfallShared JSON")
+                        .font(.footnote).foregroundStyle(.white.opacity(0.85)).multilineTextAlignment(.center)
+                    HStack(spacing: 14) {
+                        LFAvatarPortrait(model.avatar.resolve()).frame(width: 76, height: 76)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Your explorer").font(.headline).foregroundStyle(.white)
+                            Text(LFAvatar.hairStyleNames[model.avatar.resolve().hairStyle] + " hair · " + data.avatarPalette.hair[min(model.avatar.hair, data.avatarPalette.hair.count - 1)].name + " tone")
+                                .font(.caption).foregroundStyle(.white.opacity(0.85))
+                        }
+                    }
+                    .padding(12).background(.black.opacity(0.3)).clipShape(RoundedRectangle(cornerRadius: 12))
+                    VStack(spacing: 10) {
+                        LFBigButton(title: "New World", color: Color(lf: data.biomes[5].colour)) { model.newGame() }
+                        if model.hasSave {
+                            LFBigButton(title: "Continue", color: Color(lf: data.biomes[1].colour)) { model.continueGame() }
+                        }
+                        LFBigButton(title: "Avatar Editor", color: Color(lf: data.biomes[3].colour)) { model.panel = .avatar }
+                    }.frame(maxWidth: 340)
+                    if model.panel == .avatar {
+                        LFAvatarEditor(model: model, onDone: { model.panel = .none })
+                            .frame(maxWidth: 520)
+                    }
+                    Text("\(data.blocks.count) blocks · \(data.items.count) items · \(data.recipes.count) recipes · \(data.mobs.count) mobs · \(data.biomes.count) biomes")
+                        .font(.caption2).foregroundStyle(.white.opacity(0.75))
+                    Text(model.keysHelp).font(.caption2).foregroundStyle(.white.opacity(0.55)).multilineTextAlignment(.center)
+                }.padding(24).frame(maxWidth: .infinity)
+            }
+        }
+    }
+}
+
+struct LFBigButton: View {
+    let title: String
+    let color: Color
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            Text(title).font(.headline).foregroundStyle(.white).frame(maxWidth: .infinity).padding(.vertical, 12)
+                .background(color).clipShape(RoundedRectangle(cornerRadius: 10)).overlay(RoundedRectangle(cornerRadius: 10).stroke(.white.opacity(0.25), lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+public struct LFGameView: View {
+    @ObservedObject var model: LFAppModel
+    public init(model: LFAppModel) { self.model = model }
+
+    public var body: some View {
+        ZStack {
+            if let r = model.renderer {
+                LFWorldView(model: model, renderer: r).ignoresSafeArea()
+            } else {
+                Color.black
+                Text(model.rendererError ?? "Loading Metal…").foregroundStyle(.white)
+            }
+            if model.panel == .none && model.game?.dead != true {
+                LFHudLayer(model: model)
+            }
+            if let g = model.game, g.dead {
+                LFDeathOverlay(model: model)
+            } else if model.panel != .none {
+                LFOverlayPanel(model: model)
+            }
+        }
+        .onChange(of: model.screen) { _, _ in }
+    }
+}
+
+// MARK: - HUD
+
+struct LFHudLayer: View {
+    @ObservedObject var model: LFAppModel
+
+    var body: some View {
+        let _ = model.refresh
+        GeometryReader { geo in
+            if let g = model.game {
+                ZStack {
+                    // Bars and info (top left)
+                    VStack(alignment: .leading, spacing: 4) {
+                        LFStatBar(label: "Health", value: g.health, max: LFGame.maxHealth, color: .red)
+                        LFStatBar(label: "Hunger", value: g.hunger, max: LFGame.maxHunger, color: .orange)
+                        LFStatBar(label: "Stamina", value: g.stamina, max: LFGame.maxStamina, color: .green)
+                        if g.air < LFGame.drownSeconds - 0.05 {
+                            LFStatBar(label: "Air", value: g.air, max: LFGame.drownSeconds, color: .blue)
+                        }
+                        HStack(spacing: 6) {
+                            Text("Day \(g.day)  \(g.clockText)").font(.caption.bold()).foregroundStyle(.white)
+                            Text(g.currentBiome.name).font(.caption).foregroundStyle(.white.opacity(0.9))
+                        }
+                        .padding(.horizontal, 8).padding(.vertical, 3).background(.black.opacity(0.35)).clipShape(Capsule())
+                        if !g.effects.isEmpty {
+                            Text(g.effects.map { "\($0.key) \(Int($0.value))s" }.sorted().joined(separator: " · "))
+                                .font(.caption2).foregroundStyle(.yellow).padding(.horizontal, 6).padding(.vertical, 2).background(.black.opacity(0.35)).clipShape(Capsule())
+                        }
+                        Text("Swift/Metal · \(Int(model.renderer?.fps ?? 0)) fps · chunks \(model.renderer?.visibleChunks ?? 0) · \(g.selectedStack.isEmpty ? "" : LFData.shared.name(g.selectedKey))")
+                            .font(.caption2).foregroundStyle(.white.opacity(0.7))
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).padding(10)
+
+                    // Top-right buttons
+                    HStack(spacing: 8) {
+                        LFMiniButton(title: "Bag") { model.togglePanel(.inventory) }
+                        LFMiniButton(title: "Craft") { model.togglePanel(.craft) }
+                        LFMiniButton(title: "Avatar") { model.togglePanel(.avatar) }
+                        LFMiniButton(title: "Pause") { model.togglePanel(.pause) }
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing).padding(10)
+
+                    // Crosshair
+                    Text("+").font(.system(size: 22, weight: .light)).foregroundStyle(.white.opacity(0.8))
+                        .shadow(radius: 1)
+
+                    // Target label
+                    if let hit = g.target {
+                        VStack {
+                            let key = LFData.shared.blockKey(hit.id)
+                            Text(LFData.shared.name(key) + (g.mineProgress > 0 ? String(format: "  %d%%", Int(g.mineProgress * 100)) : ""))
+                                .font(.caption.bold()).foregroundStyle(.white).padding(.horizontal, 10).padding(.vertical, 4)
+                                .background(.black.opacity(0.45)).clipShape(Capsule()).padding(.top, 46)
+                            Spacer()
+                        }
+                    }
+
+                    // Toast messages and hotbar (bottom)
+                    VStack(spacing: 6) {
+                        ForEach(Array(g.toasts.enumerated()), id: \.offset) { _, t in
+                            Text(t.text).font(.caption).foregroundStyle(.white).padding(.horizontal, 10).padding(.vertical, 4)
+                                .background(.black.opacity(0.5)).clipShape(Capsule())
+                        }
+                        HStack(spacing: 4) {
+                            LFAvatarPortrait(g.avatar.resolve()).frame(width: 46, height: 46)
+                            ForEach(0..<9, id: \.self) { i in
+                                LFHotbarSlot(stack: g.hotbarSlots[i], selected: g.hotbarIndex == i) { model.selectHotbar(i) }
+                            }
+                        }.padding(6).background(.black.opacity(0.4)).clipShape(RoundedRectangle(cornerRadius: 10))
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom).padding(.bottom, 12)
+
+                    // Touch controls (iOS only)
+                    #if os(iOS)
+                    LFJoystick { v in model.moveVector = v }
+                        .frame(width: 130, height: 130)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading).padding(.leading, 18).padding(.bottom, 92)
+                    LFTouchButtons(model: model)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing).padding(.trailing, 14).padding(.bottom, 92)
+                    #endif
+                }
+            }
+        }
+    }
+}
+
+struct LFStatBar: View {
+    let label: String
+    let value: Float
+    let max: Float
+    let color: Color
+    var body: some View {
+        HStack(spacing: 6) {
+            Text(label).font(.caption2.bold()).foregroundStyle(.white).frame(width: 52, alignment: .leading)
+            ZStack(alignment: .leading) {
+                Capsule().fill(.black.opacity(0.4))
+                Capsule().fill(color).frame(width: 110 * CGFloat(min(1, Swift.max(0, value / max))))
+            }.frame(width: 110, height: 9)
+            Text("\(Int(value))").font(.caption2).foregroundStyle(.white)
+        }.padding(.horizontal, 6).padding(.vertical, 2).background(.black.opacity(0.3)).clipShape(Capsule())
+    }
+}
+
+struct LFHotbarSlot: View {
+    let stack: LFStack
+    let selected: Bool
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            ZStack(alignment: .bottomTrailing) {
+                RoundedRectangle(cornerRadius: 6).fill(.black.opacity(0.45))
+                if !stack.isEmpty {
+                    LFIcon(key: stack.key).padding(5)
+                    if stack.count > 1 {
+                        Text("\(stack.count)").font(.system(size: 10, weight: .bold)).foregroundStyle(.white).padding(1)
+                            .background(.black.opacity(0.6)).clipShape(RoundedRectangle(cornerRadius: 3)).padding(2)
+                    }
+                }
+            }
+            .frame(width: 42, height: 42)
+            .overlay(RoundedRectangle(cornerRadius: 6).stroke(selected ? Color.yellow : Color.white.opacity(0.25), lineWidth: selected ? 2.5 : 1))
+        }.buttonStyle(.plain)
+    }
+}
+
+struct LFJoystick: View {
+    let onChange: (SIMD2<Float>) -> Void
+    @State private var offset = CGSize.zero
+    var body: some View {
+        ZStack {
+            Circle().fill(.black.opacity(0.3)).overlay(Circle().stroke(.white.opacity(0.35), lineWidth: 2))
+            Circle().fill(.white.opacity(0.55)).frame(width: 52, height: 52).offset(offset)
+        }
+        .contentShape(Circle())
+        .gesture(DragGesture(minimumDistance: 0).onChanged { v in
+            let limit: CGFloat = 40
+            var dx = v.translation.width; var dy = v.translation.height
+            let len = sqrt(dx * dx + dy * dy)
+            if len > limit { dx = dx / len * limit; dy = dy / len * limit }
+            offset = CGSize(width: dx, height: dy)
+            onChange(SIMD2(Float(dx / limit), Float(-dy / limit)))
+        }.onEnded { _ in
+            offset = .zero
+            onChange(.zero)
+        })
+    }
+}
+
+#if os(iOS)
+struct LFTouchButtons: View {
+    @ObservedObject var model: LFAppModel
+    var body: some View {
+        VStack(alignment: .trailing, spacing: 10) {
+            HStack(spacing: 10) {
+                LFHoldButton(title: "Mine", active: model.attackTouch) { down in model.attackTouch = down }
+                LFHoldButton(title: "Jump", active: model.jumpTouch) { down in model.jumpTouch = down }
+            }
+            HStack(spacing: 10) {
+                LFToggleButton(title: "Sneak", active: model.sneakTouch) { model.sneakTouch.toggle() }
+                LFToggleButton(title: "Sprint", active: model.sprintTouch) { model.sprintTouch.toggle() }
+                Button(action: { model.placeTapped() }) {
+                    Text("Place").font(.caption.bold()).foregroundStyle(.white).frame(width: 60, height: 60)
+                        .background(.black.opacity(0.45)).clipShape(Circle()).overlay(Circle().stroke(.white.opacity(0.4), lineWidth: 1.5))
+                }.buttonStyle(.plain)
+            }
+        }
+    }
+}
+
+struct LFHoldButton: View {
+    let title: String
+    let active: Bool
+    let onChange: (Bool) -> Void
+    var body: some View {
+        Text(title).font(.caption.bold()).foregroundStyle(.white).frame(width: 68, height: 68)
+            .background(active ? Color.white.opacity(0.35) : Color.black.opacity(0.45)).clipShape(Circle())
+            .overlay(Circle().stroke(.white.opacity(0.4), lineWidth: 1.5))
+            .gesture(DragGesture(minimumDistance: 0).onChanged { _ in onChange(true) }.onEnded { _ in onChange(false) })
+    }
+}
+
+struct LFToggleButton: View {
+    let title: String
+    let active: Bool
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            Text(title).font(.caption.bold()).foregroundStyle(.white).frame(width: 60, height: 60)
+                .background(active ? Color.yellow.opacity(0.45) : Color.black.opacity(0.45)).clipShape(Circle())
+                .overlay(Circle().stroke(active ? Color.yellow : Color.white.opacity(0.4), lineWidth: 1.5))
+        }.buttonStyle(.plain)
+    }
+}
+#endif
+
+struct LFDeathOverlay: View {
+    @ObservedObject var model: LFAppModel
+    var body: some View {
+        ZStack {
+            Color.red.opacity(0.25).ignoresSafeArea()
+            VStack(spacing: 14) {
+                Text("You fell").font(.largeTitle.bold()).foregroundStyle(.white)
+                Text("The world keeps your bag. Respawn at the start point.").font(.caption).foregroundStyle(.white.opacity(0.85))
+                LFBigButton(title: "Respawn", color: .red) { model.respawn() }.frame(maxWidth: 240)
+            }.padding(24).background(.black.opacity(0.6)).clipShape(RoundedRectangle(cornerRadius: 16))
+        }
+    }
+}
+
+// MARK: - Panels
+
+struct LFOverlayPanel: View {
+    @ObservedObject var model: LFAppModel
+    var body: some View {
+        ZStack {
+            Color.black.opacity(0.55).ignoresSafeArea().onTapGesture { model.panel = .none }
+            Group {
+                switch model.panel {
+                case .inventory: LFInventoryPanel(model: model)
+                case .craft: LFCraftPanel(model: model)
+                case .avatar: LFAvatarEditor(model: model, onDone: { model.panel = .none })
+                case .pause: LFPausePanel(model: model)
+                case .none: EmptyView()
+                }
+            }
+            .padding(14)
+            .background(Color(red: 0.1, green: 0.12, blue: 0.15).opacity(0.96))
+            .clipShape(RoundedRectangle(cornerRadius: 16))
+            .overlay(RoundedRectangle(cornerRadius: 16).stroke(.white.opacity(0.2), lineWidth: 1))
+            .frame(maxWidth: 720, maxHeight: 620)
+            .padding(18)
+        }
+    }
+}
+
+struct LFPanelHeader: View {
+    let title: String
+    let onClose: () -> Void
+    var body: some View {
+        HStack {
+            Text(title).font(.title3.bold()).foregroundStyle(.white)
+            Spacer()
+            Button(action: onClose) { Text("Close").font(.caption.bold()).foregroundStyle(.white).padding(.horizontal, 12).padding(.vertical, 6).background(.white.opacity(0.18)).clipShape(Capsule()) }.buttonStyle(.plain)
+        }
+    }
+}
+
+struct LFInventoryPanel: View {
+    @ObservedObject var model: LFAppModel
+    var body: some View {
+        let _ = model.refresh
+        if let g = model.game {
+            VStack(spacing: 10) {
+                LFPanelHeader(title: "Bag · \(g.slots.filter { !$0.isEmpty }.count)/36 slots") { model.panel = .none }
+                ScrollView {
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 5), count: 9), spacing: 5) {
+                        ForEach(0..<36, id: \.self) { i in
+                            LFPanelSlot(stack: g.slots[i], selected: g.hotbarIndex == i - 27 || model.invSelection == i, marked: model.invSelection == i) { model.tapSlot(i) }
+                        }
+                    }
+                }
+                let infoKey: String = {
+                    if let s = model.invSelection, !g.slots[s].isEmpty { return g.slots[s].key }
+                    return g.selectedKey
+                }()
+                if !infoKey.isEmpty, let e = LFData.shared.item(infoKey) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(e.name + " · " + e.category + (e.tier.map { " · tier \($0)" } ?? "")).font(.subheadline.bold()).foregroundStyle(.white)
+                        Text(e.use).font(.caption).foregroundStyle(.white.opacity(0.85))
+                        Text(e.obtain).font(.caption2).foregroundStyle(.white.opacity(0.6))
+                    }.frame(maxWidth: .infinity, alignment: .leading)
+                } else if !infoKey.isEmpty, let b = LFData.shared.block(infoKey) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(b.name + " · " + b.category + " block · hardness \(String(format: "%.1f", b.hardness)) · tool: \(b.tool)").font(.subheadline.bold()).foregroundStyle(.white)
+                        Text(b.use).font(.caption).foregroundStyle(.white.opacity(0.85))
+                    }.frame(maxWidth: .infinity, alignment: .leading)
+                }
+                HStack(spacing: 10) {
+                    Button(action: { _ = model.game?.useSelected(); model.refresh &+= 1 }) {
+                        Text("Use / Eat / Drink held item").font(.caption.bold()).foregroundStyle(.white).padding(.horizontal, 12).padding(.vertical, 8)
+                            .background(Color(lf: LFData.shared.biomes[5].colour)).clipShape(Capsule())
+                    }.buttonStyle(.plain)
+                    if let s = model.invSelection {
+                        Button(action: { model.invSelection = nil; model.refresh &+= 1 }) {
+                            Text("Clear pick").font(.caption).foregroundStyle(.white.opacity(0.8)).padding(.horizontal, 10).padding(.vertical, 8).background(.white.opacity(0.15)).clipShape(Capsule())
+                        }.buttonStyle(.plain)
+                    }
+                    Spacer()
+                    Text("Tap two slots to swap or stack").font(.caption2).foregroundStyle(.white.opacity(0.6))
+                }
+            }
+        }
+    }
+}
+
+struct LFPanelSlot: View {
+    let stack: LFStack
+    let selected: Bool
+    let marked: Bool
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            ZStack(alignment: .bottomTrailing) {
+                RoundedRectangle(cornerRadius: 6).fill(marked ? Color.yellow.opacity(0.3) : Color.white.opacity(0.08))
+                if !stack.isEmpty {
+                    LFIcon(key: stack.key).padding(5)
+                    if stack.count > 1 {
+                        Text("\(stack.count)").font(.system(size: 10, weight: .bold)).foregroundStyle(.white).padding(1).background(.black.opacity(0.6)).clipShape(RoundedRectangle(cornerRadius: 3)).padding(2)
+                    }
+                }
+            }
+            .aspectRatio(1, contentMode: .fit)
+            .overlay(RoundedRectangle(cornerRadius: 6).stroke(marked ? Color.yellow : (selected ? Color.white.opacity(0.7) : Color.white.opacity(0.18)), lineWidth: marked ? 2 : 1))
+        }.buttonStyle(.plain)
+    }
+}
+
+struct LFCraftPanel: View {
+    @ObservedObject var model: LFAppModel
+    var body: some View {
+        let _ = model.refresh
+        let g = model.game
+        let all = LFData.shared.recipes
+        let list: [LFRecipe] = {
+            guard let g = g else { return [] }
+            if model.craftShowAll { return all }
+            let keys = Set(g.craftableRecipes().map { $0.id })
+            return all.filter { keys.contains($0.id) }
+        }()
+        VStack(spacing: 8) {
+            LFPanelHeader(title: "Craft · \(list.count) of \(all.count) recipes") { model.panel = .none }
+            HStack {
+                Button(action: { model.craftShowAll.toggle() }) {
+                    Text(model.craftShowAll ? "Showing all recipes" : "Showing only recipes you can make now").font(.caption.bold()).foregroundStyle(.white)
+                        .padding(.horizontal, 10).padding(.vertical, 6).background(.white.opacity(0.15)).clipShape(Capsule())
+                }.buttonStyle(.plain)
+                Spacer()
+                Text("Stations are not required to craft (same as the Godot version)").font(.caption2).foregroundStyle(.white.opacity(0.6))
+            }
+            ScrollView {
+                LazyVStack(spacing: 4) {
+                    ForEach(list, id: \.id) { r in
+                        let can = g?.craftableRecipes().contains(where: { $0.id == r.id }) ?? false
+                        HStack(spacing: 8) {
+                            ZStack {
+                                RoundedRectangle(cornerRadius: 5).fill(.white.opacity(0.08))
+                                LFIcon(key: r.output).padding(4)
+                            }.frame(width: 34, height: 34)
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text("\(r.count)x \(LFData.shared.name(r.output))").font(.caption.bold()).foregroundStyle(can ? .white : .white.opacity(0.55))
+                                Text(r.stationTitle + ": " + r.inputs.map { "\($0.count)x \(LFData.shared.name($0.item))" }.joined(separator: ", "))
+                                    .font(.caption2).foregroundStyle(.white.opacity(0.7))
+                            }
+                            Spacer()
+                            Button(action: { if let gg = model.game, gg.craft(r) { model.refresh &+= 1 } }) {
+                                Text("Craft").font(.caption.bold()).foregroundStyle(.white).padding(.horizontal, 12).padding(.vertical, 6)
+                                    .background(can ? Color(lf: LFData.shared.biomes[5].colour) : Color.gray.opacity(0.35)).clipShape(Capsule())
+                            }.buttonStyle(.plain).disabled(!can)
+                        }.padding(.vertical, 2)
+                    }
+                }
+            }
+        }
+    }
+}
+
+public struct LFAvatarEditor: View {
+    @ObservedObject var model: LFAppModel
+    let onDone: (() -> Void)?
+    private let palette = LFData.shared.avatarPalette
+
+    public init(model: LFAppModel, onDone: (() -> Void)? = nil) { self.model = model; self.onDone = onDone }
+
+    public var body: some View {
+        ScrollView {
+            VStack(spacing: 12) {
+                HStack(spacing: 14) {
+                    LFAvatarPortrait(model.avatar.resolve()).frame(width: 96, height: 96)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("Avatar Editor").font(.headline).foregroundStyle(.white)
+                        Text("Hair: \(LFAvatar.hairStyleNames[min(model.avatar.hairStyle, LFAvatar.hairStyleNames.count - 1)])")
+                            .font(.caption).foregroundStyle(.white.opacity(0.9))
+                        Text("Colours come from the shared JSON (dye items and skin-tone entries).").font(.caption2).foregroundStyle(.white.opacity(0.6))
+                    }
+                    Spacer()
+                }
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Hair style").font(.caption.bold()).foregroundStyle(.white)
+                    HStack(spacing: 6) {
+                        ForEach(0..<LFAvatar.hairStyleCount, id: \.self) { i in
+                            Button(action: { var a = model.avatar; a.hairStyle = i; model.setAvatar(a) }) {
+                                Text(LFAvatar.hairStyleNames[i]).font(.caption.bold()).foregroundStyle(model.avatar.hairStyle == i ? .black : .white)
+                                    .padding(.horizontal, 10).padding(.vertical, 6)
+                                    .background(model.avatar.hairStyle == i ? Color.yellow : Color.white.opacity(0.15)).clipShape(Capsule())
+                            }.buttonStyle(.plain)
+                        }
+                    }
+                }
+                LFColorRow(title: "Hair colour", swatches: palette.hair, selected: model.avatar.hair) { i in var a = model.avatar; a.hair = i; model.setAvatar(a) }
+                LFColorRow(title: "Skin colour", swatches: palette.skin, selected: model.avatar.skin) { i in var a = model.avatar; a.skin = i; model.setAvatar(a) }
+                LFColorRow(title: "Shirt colour", swatches: palette.shirt, selected: model.avatar.shirt) { i in var a = model.avatar; a.shirt = i; model.setAvatar(a) }
+                LFColorRow(title: "Trouser colour", swatches: palette.trouser, selected: model.avatar.trouser) { i in var a = model.avatar; a.trouser = i; model.setAvatar(a) }
+                if let done = onDone {
+                    LFBigButton(title: "Done", color: Color(lf: palette.shirt[0].color).opacity(0.9)) { done() }
+                }
+            }
+        }
+    }
+}
+
+struct LFColorRow: View {
+    let title: String
+    let swatches: [LFAvatarPalette.Swatch]
+    let selected: Int
+    let onPick: (Int) -> Void
+    var body: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Text(title + (swatches.indices.contains(selected) ? " · " + swatches[selected].name : "")).font(.caption.bold()).foregroundStyle(.white)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(Array(swatches.enumerated()), id: \.offset) { i, s in
+                        Button(action: { onPick(i) }) {
+                            Circle().fill(Color(lf: s.color)).frame(width: 30, height: 30)
+                                .overlay(Circle().stroke(selected == i ? Color.yellow : Color.white.opacity(0.3), lineWidth: selected == i ? 3 : 1))
+                        }.buttonStyle(.plain)
+                    }
+                }
+            }
+        }
+    }
+}
+
+struct LFPausePanel: View {
+    @ObservedObject var model: LFAppModel
+    var body: some View {
+        VStack(spacing: 12) {
+            LFPanelHeader(title: "Paused") { model.panel = .none }
+            if let g = model.game {
+                Text("Seed \(g.seed) · Day \(g.day) \(g.clockText) · \(g.currentBiome.name)").font(.caption).foregroundStyle(.white.opacity(0.85))
+                Text("\(g.currentBiome.description)").font(.caption2).foregroundStyle(.white.opacity(0.65)).multilineTextAlignment(.center)
+            }
+            LFBigButton(title: "Resume", color: Color(lf: LFData.shared.biomes[5].colour)) { model.panel = .none }
+            LFBigButton(title: "Save and Quit to Title", color: Color(lf: LFData.shared.biomes[6].colour)) { model.quitToTitle() }
+            Text(model.keysHelp).font(.caption2).foregroundStyle(.white.opacity(0.6)).multilineTextAlignment(.center)
+            #if os(iOS)
+            Text("Touch: left stick moves. Drag the world to look. Buttons: Mine, Place, Jump, Sprint, Sneak. Top right: Bag, Craft, Avatar, Pause.").font(.caption2).foregroundStyle(.white.opacity(0.6)).multilineTextAlignment(.center)
+            #else
+            Text("Mac: drag with the left mouse button to look around, hold it to mine, right click to place.").font(.caption2).foregroundStyle(.white.opacity(0.6)).multilineTextAlignment(.center)
+            #endif
+        }
+    }
+}
+
+struct LFMiniButton: View {
+    let title: String
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            Text(title).font(.caption.bold()).foregroundStyle(.white).padding(.horizontal, 10).padding(.vertical, 7)
+                .background(.black.opacity(0.45)).clipShape(Capsule()).overlay(Capsule().stroke(.white.opacity(0.3), lineWidth: 1))
+        }.buttonStyle(.plain)
+    }
+}

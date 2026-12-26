@@ -73,7 +73,7 @@ vertex VertexOut lanternVertex(VertexIn in [[stage_in]], constant Uniforms &u [[
 fragment float4 lanternFragment(VertexOut in [[stage_in]],
                                 texture2d<float> atlas [[texture(0)]],
                                 constant Uniforms &u [[buffer(1)]]) {
-    constexpr sampler atlasSampler(coord::normalized, address::clamp_to_edge, filter::nearest, mip_filter::linear);
+    constexpr sampler atlasSampler(coord::normalized, address::clamp_to_edge, filter::nearest, mip_filter::none);
     float2 cellUV = fract(in.tileCoord);
     float2 pixel = in.atlasBase + float2(cellUV.x, 1.0 - cellUV.y) * 16.0;
     float2 uv = pixel / float2(u.atlasInfo.x, u.atlasInfo.y);
@@ -106,4 +106,55 @@ vertex ColorVertexOut lanternColorVertex(ColorVertexIn in [[stage_in]], constant
 
 fragment float4 lanternColorFragment(ColorVertexOut in [[stage_in]]) {
     return in.color;
+}
+
+// ---- New Swift/Metal Lanternfall game (shared JSON data) ----
+
+struct LFUniforms {
+    float4x4 viewProjection;
+    float4 camTime;     // xyz = camera position, w = time
+    float4 fog;         // rgb = fog color, w = density
+    float4 lighting;    // x = sky factor, y = block light factor, z = ambient, w = unused
+    float4 tint;        // rgb = daylight tint, w = alpha cutoff
+};
+
+struct LFVertexIn {
+    float3 position [[attribute(0)]];
+    float2 uv [[attribute(1)]];
+    float4 color [[attribute(2)]];
+    float2 light [[attribute(3)]];
+};
+
+struct LFVertexOut {
+    float4 position [[position]];
+    float2 uv;
+    float4 color;
+    float2 light;
+    float3 world;
+};
+
+vertex LFVertexOut lfVertex(LFVertexIn in [[stage_in]], constant LFUniforms &u [[buffer(1)]]) {
+    LFVertexOut o;
+    o.position = u.viewProjection * float4(in.position, 1.0);
+    o.uv = in.uv;
+    o.color = in.color;
+    o.light = in.light;
+    o.world = in.position;
+    return o;
+}
+
+fragment float4 lfFragment(LFVertexOut in [[stage_in]],
+                           texture2d<float> atlas [[texture(0)]],
+                           constant LFUniforms &u [[buffer(1)]]) {
+    constexpr sampler s(coord::normalized, address::clamp_to_edge, filter::nearest, mip_filter::none);
+    float4 tex = atlas.sample(s, in.uv);
+    if (tex.a < u.tint.w) discard_fragment();
+    float sky = in.light.x * u.lighting.x;
+    float blk = in.light.y * u.lighting.y;
+    float b = max(max(sky, blk), u.lighting.z);
+    float3 col = tex.rgb * in.color.rgb * b * u.tint.rgb;
+    float dist = distance(in.world, u.camTime.xyz);
+    float fogF = 1.0 - exp(-dist * u.fog.w);
+    col = mix(col, u.fog.rgb, clamp(fogF, 0.0, 1.0));
+    return float4(col, tex.a * in.color.a);
 }
