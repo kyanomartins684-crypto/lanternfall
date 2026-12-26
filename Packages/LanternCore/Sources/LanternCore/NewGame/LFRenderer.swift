@@ -3,6 +3,8 @@ import Metal
 import MetalKit
 import QuartzCore
 import simd
+import ImageIO
+import UniformTypeIdentifiers
 
 public struct LFUniforms {
     public var viewProjection: simd_float4x4
@@ -53,6 +55,11 @@ public final class LFRenderer: NSObject, MTKViewDelegate {
     private var frames = 0
     private var fpsWindow = CACurrentMediaTime()
     public private(set) var fps: Float = 0
+    /// When set, the next drawn frame is copied into a PNG at this path (used for screenshots).
+    public var capturePath: String?
+    public private(set) var captured = false
+    public var onCaptured: (() -> Void)?
+    private var pendingCapture: (String, MTLTexture)?
     private var lastCenterChunk = LFChunkCoord(x: 99999, z: 99999)
     private var missingCursor = 0
 
@@ -80,7 +87,7 @@ public final class LFRenderer: NSObject, MTKViewDelegate {
     }
 
     private func setup() throws {
-        let desc = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm, width: LFTextures.width, height: LFTextures.height, mipmapped: false)
+        let desc = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm_srgb, width: LFTextures.width, height: LFTextures.height, mipmapped: false)
         desc.usage = [.shaderRead]
         desc.storageMode = .shared
         guard let tex = device.makeTexture(descriptor: desc) else { throw NSError(domain: "lf", code: 1) }
@@ -135,24 +142,16 @@ public final class LFRenderer: NSObject, MTKViewDelegate {
         if size.height > 0 { aspect = Float(size.width / size.height) }
     }
 
-    public func draw(in view: MTKView) {
-        let now = CACurrentMediaTime()
-        let dt = Float(min(0.1, now - lastFrameTime))
-        lastFrameTime = now
-        elapsed += dt
-        frames += 1
-        if now - fpsWindow >= 1.0 {
-            fps = Float(frames) / Float(now - fpsWindow)
-            frames = 0
-            fpsWindow = now
-        }
-        aspect = view.drawableSize.height > 0 ? Float(view.drawableSize.width / view.drawableSize.height) : aspect
-        guard let g = game else { return }
-        streamChunks(g)
-        buildEntities(g)
-        guard let drawable = view.currentDrawable, let pass = view.currentRenderPassDescriptor,
-              let cmd = queue.makeCommandBuffer(), let enc = cmd.makeRenderCommandEncoder(descriptor: pass) else { return }
+    private struct LFSceneLook {
+        var camPos: SIMD3<Float>
+        var viewProjection: simd_float4x4
+        var fogLin: SIMD4<Float>
+        var tintLin: SIMD4<Float>
+        var day: Float
+        var fogDensity: Float
+    }
 
+    private func sceneLook(_ g: LFGame, aspect: Float) -> LFSceneLook {
         let day = g.daylight
         let biome = g.currentBiome
         let fogCol = biome.fogNight.mixed(biome.fogDay, day)
@@ -176,19 +175,24 @@ public final class LFRenderer: NSObject, MTKViewDelegate {
         cameraPosition = camPos
         let proj = LFRenderer.perspective(fovY: fov, aspect: max(0.2, aspect), near: 0.08, far: 260)
         let viewM = LFRenderer.lookAt(eye: camPos, target: camPos + fwd, up: SIMD3(0, 1, 0))
-        var u = LFUniforms(viewProjection: simd_mul(proj, viewM),
-                           camTime: SIMD4(camPos.x, camPos.y, camPos.z, elapsed),
-                           fog: SIMD4(fogCol.r, fogCol.g, fogCol.b, 0.010),
-                           lighting: SIMD4(day, 1.0, 0.1, 0),
-                           tint: SIMD4(tint.r, tint.g, tint.b, 0.08))
+        return LFSceneLook(camPos: camPos, viewProjection: simd_mul(proj, viewM), fogLin: LFRenderer.lin(fogCol.simd),
+                           tintLin: LFRenderer.lin(tint.simd), day: day, fogDensity: 0.010)
+    }
+
+    private func encodeScene(_ enc: MTLRenderCommandEncoder, _ g: LFGame, _ look: LFSceneLook) -> (Int, Int) {
+        elapsed += 0.0001
+        _ = elapsed
+        var u = LFUniforms(viewProjection: look.viewProjection,
+                           camTime: SIMD4(look.camPos.x, look.camPos.y, look.camPos.z, elapsed),
+                           fog: SIMD4(look.fogLin.x, look.fogLin.y, look.fogLin.z, look.fogDensity),
+                           lighting: SIMD4(look.day, 1.0, 0.1, 0),
+                           tint: SIMD4(look.tintLin.x, look.tintLin.y, look.tintLin.z, 0.08))
         enc.setCullMode(.none)
         enc.setVertexBytes(&u, length: MemoryLayout<LFUniforms>.stride, index: 1)
         enc.setFragmentBytes(&u, length: MemoryLayout<LFUniforms>.stride, index: 1)
         enc.setFragmentTexture(atlasTexture, index: 0)
         var tris = 0
         var visible = 0
-
-        // Opaque pass
         enc.setRenderPipelineState(opaquePipeline!)
         enc.setDepthStencilState(depthState)
         for (_, m) in meshes {
@@ -203,7 +207,6 @@ public final class LFRenderer: NSObject, MTKViewDelegate {
             enc.drawIndexedPrimitives(type: .triangle, indexCount: entityIndexCount, indexType: .uint32, indexBuffer: ib, indexBufferOffset: 0)
             tris += entityIndexCount / 3
         }
-        // Blended pass (water, leaves, glass, plants, torch)
         enc.setRenderPipelineState(blendPipeline!)
         enc.setDepthStencilState(depthStateNoWrite)
         for (_, m) in meshes {
@@ -212,11 +215,146 @@ public final class LFRenderer: NSObject, MTKViewDelegate {
             enc.drawIndexedPrimitives(type: .triangle, indexCount: m.blendCount, indexType: .uint32, indexBuffer: ib, indexBufferOffset: 0)
             tris += m.blendCount / 3
         }
+        return (tris, visible)
+    }
+
+    public func draw(in view: MTKView) {
+        let now = CACurrentMediaTime()
+        let dt = Float(min(0.1, now - lastFrameTime))
+        lastFrameTime = now
+        elapsed += dt
+        frames += 1
+        if now - fpsWindow >= 1.0 {
+            fps = Float(frames) / Float(now - fpsWindow)
+            frames = 0
+            fpsWindow = now
+        }
+        aspect = view.drawableSize.height > 0 ? Float(view.drawableSize.width / view.drawableSize.height) : aspect
+        if frames <= 2 { lfLog("draw frame=\(frames) size=\(view.drawableSize) game=\(game != nil)") }
+        guard let g = game else { return }
+        streamChunks(g)
+        // Grow the generated area while the game runs so the first seconds fill the view.
+        if frames % 6 == 0 { growChunks(g) }
+        buildEntities(g)
+        let look = sceneLook(g, aspect: aspect)
+        view.clearColor = MTLClearColor(red: Double(look.fogLin.x), green: Double(look.fogLin.y), blue: Double(look.fogLin.z), alpha: 1)
+        guard let drawable = view.currentDrawable, let pass = view.currentRenderPassDescriptor,
+              let cmd = queue.makeCommandBuffer(), let enc = cmd.makeRenderCommandEncoder(descriptor: pass) else {
+            if frames <= 3 { lfLog("draw: no drawable/pass (frames=\(frames))") }
+            return
+        }
+        let (tris, visible) = encodeScene(enc, g, look)
         enc.endEncoding()
+        if let path = capturePath {
+            lfLog("capture -> \(path)")
+            capturePath = nil
+            let src = drawable.texture
+            let td = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: src.pixelFormat, width: src.width, height: src.height, mipmapped: false)
+            td.usage = [.shaderRead]
+            td.storageMode = .shared
+            if let tex = device.makeTexture(descriptor: td), let blit = cmd.makeBlitCommandEncoder() {
+                blit.copy(from: src, sourceSlice: 0, sourceLevel: 0, sourceOrigin: MTLOrigin(x: 0, y: 0, z: 0),
+                          sourceSize: MTLSize(width: src.width, height: src.height, depth: 1),
+                          to: tex, destinationSlice: 0, destinationLevel: 0, destinationOrigin: MTLOrigin(x: 0, y: 0, z: 0))
+                blit.endEncoding()
+                pendingCapture = (path, tex)
+            }
+        }
         cmd.present(drawable)
         cmd.commit()
         drawnTriangles = tris
         visibleChunks = visible
+        if let (path, tex) = pendingCapture {
+            pendingCapture = nil
+            cmd.waitUntilCompleted()
+            let ok = LFRenderer.saveTexturePNG(tex, to: path)
+            lfLog("capture saved=\(ok)")
+            if ok {
+                captured = true
+                onCaptured?()
+            }
+        }
+    }
+
+    /// Draws the world into an off-screen texture and writes it to a PNG. This does not need a
+    /// window, so proof screenshots work even while the Mac display is asleep or locked.
+    #if os(macOS)
+    public func renderOffscreen(_ g: LFGame, width: Int, height: Int, to path: String) -> Bool {
+        let px = g.renderRadius
+        let pcx = Int(floor(g.pos.x)) >> 4; let pcz = Int(floor(g.pos.z)) >> 4
+        for dx in -px...px { for dz in -px...px { g.world.ensureChunk(LFChunkCoord(x: pcx + dx, z: pcz + dz)) } }
+        for c in g.world.dirtyList() {
+            g.world.clearDirty(c)
+            if abs(c.x - pcx) > px + 1 || abs(c.z - pcz) > px + 1 { continue }
+            if g.world.chunk(c) != nil { storeMesh(c, g.world.buildMesh(c)) }
+        }
+        for dx in -px...px { for dz in -px...px {
+            let c = LFChunkCoord(x: pcx + dx, z: pcz + dz)
+            if meshes[c] == nil, g.world.chunk(c) != nil { storeMesh(c, g.world.buildMesh(c)) }
+        } }
+        buildEntities(g)
+        let look = sceneLook(g, aspect: Float(width) / Float(height))
+        let colorDesc = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm_srgb, width: width, height: height, mipmapped: false)
+        colorDesc.usage = [.renderTarget, .shaderRead]
+        colorDesc.storageMode = .shared
+        let depthDesc = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .depth32Float, width: width, height: height, mipmapped: false)
+        depthDesc.usage = [.renderTarget]
+        depthDesc.storageMode = .private
+        guard let colorTex = device.makeTexture(descriptor: colorDesc), let depthTex = device.makeTexture(descriptor: depthDesc),
+              let cmd = queue.makeCommandBuffer() else { return false }
+        let pass = MTLRenderPassDescriptor()
+        pass.colorAttachments[0].texture = colorTex
+        pass.colorAttachments[0].loadAction = .clear
+        pass.colorAttachments[0].storeAction = .store
+        pass.colorAttachments[0].clearColor = MTLClearColor(red: Double(look.fogLin.x), green: Double(look.fogLin.y), blue: Double(look.fogLin.z), alpha: 1)
+        pass.depthAttachment.texture = depthTex
+        pass.depthAttachment.loadAction = .clear
+        pass.depthAttachment.storeAction = .dontCare
+        pass.depthAttachment.clearDepth = 1.0
+        guard let enc = cmd.makeRenderCommandEncoder(descriptor: pass) else { return false }
+        let (tris, visible) = encodeScene(enc, g, look)
+        enc.endEncoding()
+        cmd.commit()
+        cmd.waitUntilCompleted()
+        drawnTriangles = tris
+        visibleChunks = visible
+        let ok = LFRenderer.saveTexturePNG(colorTex, to: path)
+        lfLog("offscreen render saved=\(ok) tris=\(tris) chunks=\(visible) -> \(path)")
+        return ok
+    }
+    #endif
+
+    /// Generates the remaining chunks around the player over several frames.
+    private func growChunks(_ g: LFGame) {
+        let r = g.renderRadius
+        let pcx = Int(floor(g.pos.x)) >> 4; let pcz = Int(floor(g.pos.z)) >> 4
+        var made = 0
+        for dx in -r...r {
+            for dz in -r...r {
+                let c = LFChunkCoord(x: pcx + dx, z: pcz + dz)
+                if g.world.chunk(c) == nil {
+                    g.world.ensureChunk(c)
+                    made += 1
+                    if made >= 1 { return }
+                }
+            }
+        }
+    }
+
+    /// Writes a BGRA8 Metal texture to a PNG file.
+    static func saveTexturePNG(_ tex: MTLTexture, to path: String) -> Bool {
+        let w = tex.width; let h = tex.height
+        let bpr = w * 4
+        var bytes = [UInt8](repeating: 0, count: bpr * h)
+        tex.getBytes(&bytes, bytesPerRow: bpr, from: MTLRegionMake2D(0, 0, w, h), mipmapLevel: 0)
+        guard let provider = CGDataProvider(data: Data(bytes) as CFData) else { return false }
+        let info = CGBitmapInfo(rawValue: CGImageAlphaInfo.noneSkipFirst.rawValue).union(.byteOrder32Little)
+        guard let img = CGImage(width: w, height: h, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: bpr, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                bitmapInfo: info, provider: provider, decode: nil, shouldInterpolate: false, intent: .defaultIntent) else { return false }
+        let url = URL(fileURLWithPath: path)
+        guard let dest = CGImageDestinationCreateWithURL(url as CFURL, UTType.png.identifier as CFString, 1, nil) else { return false }
+        CGImageDestinationAddImage(dest, img, nil)
+        return CGImageDestinationFinalize(dest)
     }
 
     // MARK: Chunk streaming
@@ -285,10 +423,14 @@ public final class LFRenderer: NSObject, MTKViewDelegate {
 
     // MARK: Entity boxes
 
+    static func lin(_ c: SIMD4<Float>) -> SIMD4<Float> {
+        return SIMD4(pow(max(0, c.x), 2.2), pow(max(0, c.y), 2.2), pow(max(0, c.z), 2.2), c.w)
+    }
+
     private func appendModel(_ model: LFBoxModel, origin: SIMD3<Float>, yaw: Float, light: SIMD2<Float>) {
         for b in model.boxes {
             let half = b.size * 0.5
-            let col = b.color
+            let col = LFRenderer.lin(b.color)
             for f in 0..<6 {
                 let shade = LFRenderer.faceShade[f]
                 let base = UInt32(entityVerts.count)
@@ -312,6 +454,7 @@ public final class LFRenderer: NSObject, MTKViewDelegate {
     }
 
     private func appendCube(center: SIMD3<Float>, size: Float, color: LFColor, uv: (SIMD2<Float>, SIMD2<Float>), spin: Float, light: SIMD2<Float>) {
+        let linC = LFRenderer.lin(color.simd)
         let half = SIMD3<Float>(size, size, size) * 0.5
         let pivot = center
         for f in 0..<6 {
@@ -326,7 +469,7 @@ public final class LFRenderer: NSObject, MTKViewDelegate {
                 p = SIMD3(r.x * c + r.z * s, r.y, -r.x * s + r.z * c) + pivot
                 let u = uv.0.x + (uv.1.x - uv.0.x) * t.x
                 let v = uv.0.y + (uv.1.y - uv.0.y) * t.y
-                entityVerts.append(LFVertex(p.x, p.y, p.z, u, v, color.r * shade, color.g * shade, color.b * shade, color.a, light.x, light.y))
+                entityVerts.append(LFVertex(p.x, p.y, p.z, u, v, linC.x * shade, linC.y * shade, linC.z * shade, linC.w, light.x, light.y))
             }
             entityIndices.append(contentsOf: [base, base + 1, base + 2, base, base + 2, base + 3])
         }
@@ -361,7 +504,7 @@ public final class LFRenderer: NSObject, MTKViewDelegate {
                         for ci in 0..<4 {
                             let cc = LFRenderer.faceC[f][ci]
                             let p = (cc * 2 - SIMD3(1, 1, 1)) * sz * 0.5 + c
-                            entityVerts.append(LFVertex(p.x, p.y, p.z, 0.5, 0.5, 0.06 * shade, 0.06 * shade, 0.06 * shade, 1, light.x, light.y))
+                            entityVerts.append(LFVertex(p.x, p.y, p.z, 0.5, 0.5, pow(0.06, 2.2) * shade, pow(0.06, 2.2) * shade, pow(0.06, 2.2) * shade, 1, light.x, light.y))
                         }
                         entityIndices.append(contentsOf: [base, base + 1, base + 2, base, base + 2, base + 3])
                     }

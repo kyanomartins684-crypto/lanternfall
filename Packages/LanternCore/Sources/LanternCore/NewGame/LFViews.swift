@@ -1,6 +1,8 @@
 import SwiftUI
 import MetalKit
 import CoreGraphics
+import ImageIO
+import UniformTypeIdentifiers
 import simd
 #if os(macOS)
 import AppKit
@@ -148,7 +150,7 @@ struct LFWorldView: UIViewRepresentable {
         v.clearColor = MTLClearColor(red: 0.35, green: 0.6, blue: 0.85, alpha: 1)
         v.preferredFramesPerSecond = 60
         v.isMultipleTouchEnabled = true
-        v.framebufferOnly = true
+        v.framebufferOnly = false
         v.autoResizeDrawable = true
         v.isPaused = false
         return v
@@ -195,7 +197,7 @@ struct LFWorldView: NSViewRepresentable {
         v.depthStencilPixelFormat = .depth32Float
         v.clearColor = MTLClearColor(red: 0.35, green: 0.6, blue: 0.85, alpha: 1)
         v.preferredFramesPerSecond = 60
-        v.framebufferOnly = true
+        v.framebufferOnly = false
         v.autoResizeDrawable = true
         v.isPaused = false
         return v
@@ -674,42 +676,56 @@ struct LFCraftPanel: View {
 public struct LFAvatarEditor: View {
     @ObservedObject var model: LFAppModel
     let onDone: (() -> Void)?
+
+    public init(model: LFAppModel, onDone: (() -> Void)? = nil) { self.model = model; self.onDone = onDone }
+
+    public var body: some View {
+        ScrollView { LFAvatarEditorContent(model: model, onDone: onDone) }
+    }
+}
+
+/// The avatar editor controls without a scroll view (also used for off-screen screenshots).
+public struct LFAvatarEditorContent: View {
+    @ObservedObject var model: LFAppModel
+    let onDone: (() -> Void)?
     private let palette = LFData.shared.avatarPalette
 
     public init(model: LFAppModel, onDone: (() -> Void)? = nil) { self.model = model; self.onDone = onDone }
 
     public var body: some View {
-        ScrollView {
-            VStack(spacing: 12) {
-                HStack(spacing: 14) {
-                    LFAvatarPortrait(model.avatar.resolve()).frame(width: 96, height: 96)
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text("Avatar Editor").font(.headline).foregroundStyle(.white)
-                        Text("Hair: \(LFAvatar.hairStyleNames[min(model.avatar.hairStyle, LFAvatar.hairStyleNames.count - 1)])")
-                            .font(.caption).foregroundStyle(.white.opacity(0.9))
-                        Text("Colours come from the shared JSON (dye items and skin-tone entries).").font(.caption2).foregroundStyle(.white.opacity(0.6))
+        VStack(spacing: 12) {
+            HStack(spacing: 14) {
+                LFAvatarPortrait(model.avatar.resolve()).frame(width: 96, height: 96)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Avatar Editor").font(.title3.bold()).foregroundStyle(.white)
+                    Text("Hair style: \(LFAvatar.hairStyleNames[min(model.avatar.hairStyle, LFAvatar.hairStyleNames.count - 1)])")
+                        .font(.caption).foregroundStyle(.white.opacity(0.9))
+                    Text("Hair colour: \(palette.hair[min(model.avatar.hair, palette.hair.count - 1)].name) · Skin: \(palette.skin[min(model.avatar.skin, palette.skin.count - 1)].name)")
+                        .font(.caption).foregroundStyle(.white.opacity(0.9))
+                    Text("Shirt: \(palette.shirt[min(model.avatar.shirt, palette.shirt.count - 1)].name) · Trousers: \(palette.trouser[min(model.avatar.trouser, palette.trouser.count - 1)].name)")
+                        .font(.caption).foregroundStyle(.white.opacity(0.9))
+                    Text("All colours come from the shared JSON (dye items and skin-tone entries).").font(.caption2).foregroundStyle(.white.opacity(0.6))
+                }
+                Spacer()
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Hair style").font(.caption.bold()).foregroundStyle(.white)
+                HStack(spacing: 6) {
+                    ForEach(0..<LFAvatar.hairStyleCount, id: \.self) { i in
+                        Button(action: { var a = model.avatar; a.hairStyle = i; model.setAvatar(a) }) {
+                            Text(LFAvatar.hairStyleNames[i]).font(.caption.bold()).foregroundStyle(model.avatar.hairStyle == i ? .black : .white)
+                                .padding(.horizontal, 10).padding(.vertical, 6)
+                                .background(model.avatar.hairStyle == i ? Color.yellow : Color.white.opacity(0.15)).clipShape(Capsule())
+                        }.buttonStyle(.plain)
                     }
-                    Spacer()
                 }
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Hair style").font(.caption.bold()).foregroundStyle(.white)
-                    HStack(spacing: 6) {
-                        ForEach(0..<LFAvatar.hairStyleCount, id: \.self) { i in
-                            Button(action: { var a = model.avatar; a.hairStyle = i; model.setAvatar(a) }) {
-                                Text(LFAvatar.hairStyleNames[i]).font(.caption.bold()).foregroundStyle(model.avatar.hairStyle == i ? .black : .white)
-                                    .padding(.horizontal, 10).padding(.vertical, 6)
-                                    .background(model.avatar.hairStyle == i ? Color.yellow : Color.white.opacity(0.15)).clipShape(Capsule())
-                            }.buttonStyle(.plain)
-                        }
-                    }
-                }
-                LFColorRow(title: "Hair colour", swatches: palette.hair, selected: model.avatar.hair) { i in var a = model.avatar; a.hair = i; model.setAvatar(a) }
-                LFColorRow(title: "Skin colour", swatches: palette.skin, selected: model.avatar.skin) { i in var a = model.avatar; a.skin = i; model.setAvatar(a) }
-                LFColorRow(title: "Shirt colour", swatches: palette.shirt, selected: model.avatar.shirt) { i in var a = model.avatar; a.shirt = i; model.setAvatar(a) }
-                LFColorRow(title: "Trouser colour", swatches: palette.trouser, selected: model.avatar.trouser) { i in var a = model.avatar; a.trouser = i; model.setAvatar(a) }
-                if let done = onDone {
-                    LFBigButton(title: "Done", color: Color(lf: palette.shirt[0].color).opacity(0.9)) { done() }
-                }
+            }.frame(maxWidth: .infinity, alignment: .leading)
+            LFColorRow(title: "Hair colour", swatches: palette.hair, selected: model.avatar.hair) { i in var a = model.avatar; a.hair = i; model.setAvatar(a) }
+            LFColorRow(title: "Skin colour", swatches: palette.skin, selected: model.avatar.skin) { i in var a = model.avatar; a.skin = i; model.setAvatar(a) }
+            LFColorRow(title: "Shirt colour", swatches: palette.shirt, selected: model.avatar.shirt) { i in var a = model.avatar; a.shirt = i; model.setAvatar(a) }
+            LFColorRow(title: "Trouser colour", swatches: palette.trouser, selected: model.avatar.trouser) { i in var a = model.avatar; a.trouser = i; model.setAvatar(a) }
+            if let done = onDone {
+                LFBigButton(title: "Done", color: Color(lf: palette.shirt[0].color).opacity(0.9)) { done() }
             }
         }
     }
@@ -723,14 +739,12 @@ struct LFColorRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
             Text(title + (swatches.indices.contains(selected) ? " · " + swatches[selected].name : "")).font(.caption.bold()).foregroundStyle(.white)
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    ForEach(Array(swatches.enumerated()), id: \.offset) { i, s in
-                        Button(action: { onPick(i) }) {
-                            Circle().fill(Color(lf: s.color)).frame(width: 30, height: 30)
-                                .overlay(Circle().stroke(selected == i ? Color.yellow : Color.white.opacity(0.3), lineWidth: selected == i ? 3 : 1))
-                        }.buttonStyle(.plain)
-                    }
+            LazyVGrid(columns: Array(repeating: GridItem(.fixed(32), spacing: 8), count: 12), alignment: .leading, spacing: 8) {
+                ForEach(Array(swatches.enumerated()), id: \.offset) { i, s in
+                    Button(action: { onPick(i) }) {
+                        Circle().fill(Color(lf: s.color)).frame(width: 30, height: 30)
+                            .overlay(Circle().stroke(selected == i ? Color.yellow : Color.white.opacity(0.3), lineWidth: selected == i ? 3 : 1))
+                    }.buttonStyle(.plain)
                 }
             }
         }
@@ -766,5 +780,38 @@ struct LFMiniButton: View {
             Text(title).font(.caption.bold()).foregroundStyle(.white).padding(.horizontal, 10).padding(.vertical, 7)
                 .background(.black.opacity(0.45)).clipShape(Capsule()).overlay(Capsule().stroke(.white.opacity(0.3), lineWidth: 1))
         }.buttonStyle(.plain)
+    }
+}
+
+// MARK: - Off-screen shot compositing (HUD and panels over a Metal frame)
+
+/// Draws the SwiftUI HUD or a panel over a Metal frame with ImageRenderer, so a screenshot
+/// can show the full screen even when no window is visible (for example while the Mac is locked).
+@MainActor
+public enum LFShotComposer {
+    public static func loadCG(_ path: String) -> CGImage? {
+        guard let src = CGImageSourceCreateWithURL(URL(fileURLWithPath: path) as CFURL, nil) else { return nil }
+        return CGImageSourceCreateImageAtIndex(src, 0, nil)
+    }
+
+    public static func compose(world: CGImage, overlay: AnyView, size: CGSize) -> CGImage? {
+        let r = ImageRenderer(content: overlay.frame(width: size.width, height: size.height))
+        r.scale = 1
+        r.isOpaque = false
+        guard let layer = r.cgImage else { return nil }
+        let cs = CGColorSpace(name: CGColorSpace.sRGB)!
+        guard let ctx = CGContext(data: nil, width: Int(size.width), height: Int(size.height), bitsPerComponent: 8, bytesPerRow: 0, space: cs,
+                                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        let rect = CGRect(origin: .zero, size: size)
+        ctx.draw(world, in: rect)
+        ctx.draw(layer, in: rect)
+        return ctx.makeImage()
+    }
+
+    public static func write(_ image: CGImage, to path: String) -> Bool {
+        let url = URL(fileURLWithPath: path)
+        guard let dest = CGImageDestinationCreateWithURL(url as CFURL, UTType.png.identifier as CFString, 1, nil) else { return false }
+        CGImageDestinationAddImage(dest, image, nil)
+        return CGImageDestinationFinalize(dest)
     }
 }

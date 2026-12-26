@@ -17,11 +17,11 @@
 		5E3B9736A7A72097962ECA2B /* HUDUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 483D4ECB9B64856E0898A00D /* HUDUI.swift */; };
 		86B3D975D42E2A307D5DF09F /* LanternCore in Frameworks */ = {isa = PBXBuildFile; productRef = 6C5F3C0E400770102DCD2C27 /* LanternCore */; };
 		8D7E4ADBEC8EDC7677C5F30E /* Phase2Tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ECC5BD6B7A4AAE9A21CA0F51 /* Phase2Tests.swift */; };
-		8DF418AD0EA4172EC8E8F445 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = D38E73A5CFF776AD6F4EB434 /* AppIcon.icon */; };
 		A490490AA9A940A95DEB0E31 /* LanternCore in Frameworks */ = {isa = PBXBuildFile; productRef = 488E221DB828F7CF6E3C225C /* LanternCore */; };
 		B458DB1D454BA729FDCE3CCE /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = EF65F57D8330A58C42DF6837 /* Assets.xcassets */; };
 		CDA4391BA97507F4873241C8 /* TitleUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2E574842F084B294B967CB6 /* TitleUI.swift */; };
 		DCC27D894F631F52B5F1EFF1 /* LanternfallApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAC6DD42C97C0B9C5C8E40DA /* LanternfallApp.swift */; };
+		E200B8E0651CB24AA911A04F /* Lanternfall.icon in Resources */ = {isa = PBXBuildFile; fileRef = CA457D84D246AF46056CD7F6 /* Lanternfall.icon */; };
 		EBECF63A42B299D2E0A1C524 /* ProceduralAudio.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DEF4ABD125D71078CF44195 /* ProceduralAudio.swift */; };
 /* End PBXBuildFile section */
 
@@ -47,10 +47,10 @@
 		95037431D7A492E63D1B52C1 /* Phase1Tests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Phase1Tests.swift; sourceTree = "<group>"; };
 		A2E574842F084B294B967CB6 /* TitleUI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TitleUI.swift; sourceTree = "<group>"; };
 		AD50C3DD756890B4CE6451ED /* LanternfallUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = LanternfallUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		CA457D84D246AF46056CD7F6 /* Lanternfall.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; name = Lanternfall.icon; path = IconDesign/Lanternfall.icon; sourceTree = SOURCE_ROOT; };
 		CB2CB9AE300E3FBDFA806D70 /* LanternfallUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanternfallUITests.swift; sourceTree = "<group>"; };
 		CB7E860681C4F33A8B668BD4 /* Renderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Renderer.swift; sourceTree = "<group>"; };
 		CE3397181DBD2D9B0AE87B72 /* GameModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameModel.swift; sourceTree = "<group>"; };
-		D38E73A5CFF776AD6F4EB434 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		DAC6DD42C97C0B9C5C8E40DA /* LanternfallApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanternfallApp.swift; sourceTree = "<group>"; };
 		ECC5BD6B7A4AAE9A21CA0F51 /* Phase2Tests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Phase2Tests.swift; sourceTree = "<group>"; };
 		EF65F57D8330A58C42DF6837 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -87,7 +87,6 @@
 		1DF8186EE15F60A3E6B4EEA7 /* Lanternfall */ = {
 			isa = PBXGroup;
 			children = (
-				D38E73A5CFF776AD6F4EB434 /* AppIcon.icon */,
 				EF65F57D8330A58C42DF6837 /* Assets.xcassets */,
 				CE3397181DBD2D9B0AE87B72 /* GameModel.swift */,
 				483D4ECB9B64856E0898A00D /* HUDUI.swift */,
@@ -138,9 +137,18 @@
 			path = LanternCoreTests;
 			sourceTree = "<group>";
 		};
+		95E6B5CC3A2D834C1D560592 /* IconDesign */ = {
+			isa = PBXGroup;
+			children = (
+				CA457D84D246AF46056CD7F6 /* Lanternfall.icon */,
+			);
+			path = IconDesign;
+			sourceTree = "<group>";
+		};
 		DAE0293BA7DEE7F6252DA3E6 = {
 			isa = PBXGroup;
 			children = (
+				95E6B5CC3A2D834C1D560592 /* IconDesign */,
 				1D7A14039F61684C788F960A /* Packages */,
 				2E5F3BA67FE682A588F5A6A2 /* Sources */,
 				3A6D5171E718DAB9078D0E73 /* Tests */,
@@ -269,8 +277,8 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				8DF418AD0EA4172EC8E8F445 /* AppIcon.icon in Resources */,
 				B458DB1D454BA729FDCE3CCE /* Assets.xcassets in Resources */,
+				E200B8E0651CB24AA911A04F /* Lanternfall.icon in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -345,6 +353,7 @@
 		67AE9C0688704932296ADA83 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				AD_HOC_CODE_SIGNING_ALLOWED = YES;
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
@@ -375,6 +384,9 @@
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_IDENTITY = "";
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
 				CURRENT_PROJECT_VERSION = 1;
@@ -434,12 +446,12 @@
 		A907D3222902226E6E03A71E /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = Lanternfall;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Sources/Lanternfall/Info.plist;
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../Frameworks";
 				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = com.lanternfall.game;
 				PRODUCT_NAME = Lanternfall;
@@ -456,6 +468,7 @@
 		AAD97920E07D840EE515807C /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				AD_HOC_CODE_SIGNING_ALLOWED = YES;
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
@@ -486,6 +499,9 @@
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_IDENTITY = "";
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
 				CURRENT_PROJECT_VERSION = 1;
@@ -559,12 +575,12 @@
 		F68FB43DFC47667A20A21A88 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = Lanternfall;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Sources/Lanternfall/Info.plist;
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../Frameworks";
 				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = com.lanternfall.game;
 				PRODUCT_NAME = Lanternfall;

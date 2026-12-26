@@ -216,13 +216,15 @@ public final class LFGame {
         guard data.isKnown(key), amount > 0 else { return amount }
         var left = amount
         let cap = data.stack(key)
-        for i in 0..<36 where slots[i].key == key && slots[i].count < cap {
+        // Same order as the Godot version: hotbar slots (27..35) first, then the 27 bag slots.
+        let order = Array(27..<36) + Array(0..<27)
+        for i in order where slots[i].key == key && slots[i].count < cap {
             let take = min(cap - slots[i].count, left)
             slots[i].count += take
             left -= take
             if left == 0 { return 0 }
         }
-        for i in 0..<36 where slots[i].isEmpty {
+        for i in order where slots[i].isEmpty {
             let take = min(cap, left)
             slots[i] = LFStack(key: key, count: take)
             left -= take

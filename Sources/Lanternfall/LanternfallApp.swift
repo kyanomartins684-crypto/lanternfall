@@ -7,6 +7,11 @@ struct LanternfallApp: App {
     // The new Swift + Metal game, built from the same shared JSON data as the Godot version.
     @StateObject private var model = LFAppModel.shared
 
+    init() {
+        lfTraceOn = ProcessInfo.processInfo.environment["LF_TRACE"] != nil || CommandLine.arguments.contains("-lftrace")
+        lfLog("App init args=\(CommandLine.arguments)")
+    }
+
     var body: some Scene {
         WindowGroup {
             LFGameRootView(model: model)

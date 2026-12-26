@@ -10,6 +10,14 @@ import AppKit
 import UIKit
 #endif
 
+public var lfTraceOn = false
+public func lfLog(_ s: String) {
+    guard lfTraceOn else { return }
+    if let h = FileHandle(forWritingAtPath: "/tmp/lf_trace.log") {
+        h.seekToEndOfFile(); h.write((s + "\n").data(using: .utf8)!); h.closeFile()
+    }
+}
+
 public enum LFScreen: Equatable { case title, playing }
 public enum LFPanel: Equatable { case none, inventory, craft, avatar, pause }
 
@@ -46,18 +54,71 @@ public final class LFAppModel: ObservableObject {
     private var saveTimer: Float = 0
     private var started = false
     private var keyMonitor: Any?
+    private var shotRequested = false
+    private var shotDone = false
+    private var shotTimer: Float = 0
+    /// Launch argument `-lfshot <png path>` captures a frame once the world runs; `-lfexit` quits after it.
+    public var shotPath: String?
+    public var exitAfterShot = false
 
-    private init() {}
+    private init() {
+        // Start the game loop at launch, not in a view callback, so it runs even while no window is shown.
+        startTimer()
+        installKeyboard()
+        let args = CommandLine.arguments
+        if let idx = args.firstIndex(of: "-lfshot"), idx + 1 < args.count { shotPath = args[idx + 1] }
+        exitAfterShot = args.contains("-lfexit")
+        if let idx = args.firstIndex(of: "-lfavatar"), idx + 1 < args.count {
+            let c = args[idx + 1].split(separator: ",").compactMap { Int($0) }
+            if c.count == 5 { avatar = LFAvatar.clamped(LFAvatar(hairStyle: c[0], hair: c[1], skin: c[2], shirt: c[3], trouser: c[4]), LFData.shared.avatarPalette) }
+        }
+        if args.contains("-lfnew") {
+            newGame()
+            if shotPath != nil, let g = game {
+                g.avatar = avatar
+                let demo: [(String, Float, Float)] = [("puffram", 1.9, -4.2), ("sunfowl", -1.9, -3.4), ("amberhart", 3.8, -7.5)]
+                for (key, dx, dz) in demo {
+                    if let def = LFData.shared.mob(key) {
+                        let m = LFMob(def: def, pos: g.pos + SIMD3(dx, 0, dz))
+                        m.state = "idle"; m.stateTimer = 30; m.walkPhase = 1.1
+                        g.mobs.append(m)
+                    }
+                }
+            }
+        }
+    }
 
     // MARK: Lifecycle
 
     public func start() {
         guard !started else { return }
         started = true
-        startTimer()
-        installKeyboard()
-        // Used for automated screenshots: `-lfnew` starts a new world at once.
-        if CommandLine.arguments.contains("-lfnew") { newGame() }
+    }
+
+    /// Builds the proof screenshots: Metal world frame + SwiftUI HUD, and the avatar editor panel.
+    private func finishShot() {
+        guard let path = shotPath else { return }
+        let worldPath = path + ".world.png"
+        defer { try? FileManager.default.removeItem(atPath: worldPath) }
+        guard let world = LFShotComposer.loadCG(worldPath) else { lfLog("finishShot: no world frame at \(worldPath)"); return }
+        let size = CGSize(width: world.width, height: world.height)
+        let hud = LFShotComposer.compose(world: world, overlay: AnyView(LFHudLayer(model: self)), size: size)
+        lfLog("finishShot hud=\(hud != nil) write=\(hud.map { LFShotComposer.write($0, to: path) } ?? false)")
+        let editorView = AnyView(
+            ZStack {
+                Color.black.opacity(0.6)
+                LFAvatarEditorContent(model: self, onDone: nil)
+                    .padding(16)
+                    .background(Color(red: 0.1, green: 0.12, blue: 0.15).opacity(0.97))
+                    .clipShape(RoundedRectangle(cornerRadius: 16))
+                    .overlay(RoundedRectangle(cornerRadius: 16).stroke(.white.opacity(0.2), lineWidth: 1))
+                    .frame(maxWidth: 720, maxHeight: 560)
+                    .padding(18)
+            }
+        )
+        let editor = LFShotComposer.compose(world: world, overlay: editorView, size: size)
+        let editorPath = path.replacingOccurrences(of: ".png", with: "_avatar.png")
+        lfLog("finishShot editor=\(editor != nil) write=\(editor.map { LFShotComposer.write($0, to: editorPath) } ?? false) -> \(editorPath)")
     }
 
     private func startTimer() {
@@ -69,8 +130,10 @@ public final class LFAppModel: ObservableObject {
     }
 
     public func newGame() {
+        lfLog("newGame enter")
         let seed = Int64.random(in: 1000...999_999)
         game = LFGame(seed: seed, avatar: avatar)
+        lfLog("LFGame created pos=\(game?.pos ?? .zero) chunks=\(game?.world.chunks.count ?? 0)")
         beginPlaying()
     }
 
@@ -89,6 +152,7 @@ public final class LFAppModel: ObservableObject {
                 rendererError = "Metal is not available on this device."
             }
         }
+        lfLog("beginPlaying renderer=\(renderer != nil) err=\(rendererError ?? "none")")
         renderer?.game = game
         panel = .none
         invSelection = nil
@@ -122,6 +186,7 @@ public final class LFAppModel: ObservableObject {
     // MARK: Tick
 
     private func tick() {
+        if refresh < 3 { lfLog("tick refresh=\(refresh) screen=\(screen) game=\(game != nil)") }
         guard screen == .playing, let g = game else { return }
         let now = CACurrentMediaTime()
         let dt = Float(min(0.1, max(0, now - lastTick)))
@@ -151,6 +216,35 @@ public final class LFAppModel: ObservableObject {
             if saveTimer >= 20 { saveTimer = 0; g.save(); hasSave = true }
         } else {
             placePulse = false
+        }
+        // Screenshot helper for automated runs: LF_SHOT=<png path> captures a frame 2.2 s after the world starts.
+        if shotPath != nil, !shotRequested, g.playTime > 2.2 {
+            shotRequested = true
+            #if os(macOS)
+            if let r = renderer {
+                let worldPath = shotPath! + ".world.png"
+                let ok = r.renderOffscreen(g, width: 1280, height: 800, to: worldPath)
+                shotDone = true
+                if ok { finishShot() }
+                if exitAfterShot { NSApp.terminate(nil) }
+            } else {
+                shotTimer = 99
+            }
+            #else
+            renderer?.capturePath = shotPath! + ".world.png"
+            #endif
+        }
+        if shotRequested && !shotDone {
+            shotTimer += dt
+            if renderer?.captured == true || shotTimer > 8 {
+                shotDone = true
+                finishShot()
+                if exitAfterShot {
+                    #if os(macOS)
+                    NSApp.terminate(nil)
+                    #endif
+                }
+            }
         }
         refresh &+= 1
     }

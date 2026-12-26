@@ -6,14 +6,16 @@ Data source: `LanternfallShared/data/` (blocks, items, recipes, mobs, biomes). B
 ## Summary: blocks 198 | items 167 | mobs 21 | biomes 8 | recipes 260
 
 <!-- STATUS:BEGIN -->
-## Status after run 2 (December 26, 2026)
+## Status after run 3 (December 26, 2026)
 
 Ticked and tested: 0 blocks, 0 items, 0 mobs (Puffram and Hollowling AI and drops; 3D models for all 21 mobs checked in tests), 7 recipe groups (all 260 recipes), 7 phase cores in the Godot version.
-- Godot: `tests/core_test.gd` and `tests/full_test.gd` pass (100 checks); Android APK and macOS zip export.
-- Swift/Metal (new game in `LanternCore/NewGame`): `LFNewGameTests` pass (9 tests: data, avatar palette, atlas, world parity with the Godot seed vector and all 8 biomes, caves, edits and raycast, inventory and all 260 recipes, survival and save round trip, 21 mob models with swinging legs, mob attack and drops, avatar geometry and save). macOS and iOS Simulator Xcode builds pass.
-- Not ticked: anything not exercised by those tests, anything on the Pixel 7 (phone was not on adb), the Godot iOS export, real iPhone/iPad devices, structures, realms, audio and the other gaps listed in `TODO.md`.
+- Godot: `tests/core_test.gd` and `tests/full_test.gd` pass (100 checks); Android APK and macOS zip export. Run 3: APK installed and launched on the Pixel 7 (HUD and touch buttons drawn; world frame blank blue-grey; then Android paused the app).
+- Swift/Metal (new game in `LanternCore/NewGame`): `swift test` passes (39 tests, 0 failures, including 9 `LFNewGameTests`). macOS and iOS Simulator Xcode builds pass. Run 3: Mac proof screenshots made by rendering one frame off-screen plus the SwiftUI HUD and avatar editor (`screenshots/swift_mac_newgame.png`, `screenshots/swift_mac_newgame_avatar.png`); seen by eye: sky, terrain, blocks, HUD bars, day/biome, hotbar with portrait and starter items, player (Long hair / Rose dye / Hide skin / Amber shirt / Tide trousers) and three mobs with head, body, legs.
+- iOS Simulator run stalled at `Waiting on BackBoard` again (load spiked), so no Simulator screenshot; no new boxes were ticked in run 3.
+- Not ticked: anything not exercised by the tests above, structures, realms, audio, the Godot iOS export, real iPhone/iPad devices and the other gaps listed in `TODO.md`.
 
 <!-- STATUS:END -->
+
 
 
 
