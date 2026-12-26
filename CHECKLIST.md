@@ -6,15 +6,16 @@ Data source: `LanternfallShared/data/` (blocks, items, recipes, mobs, biomes). B
 ## Summary: blocks 198 | items 167 | mobs 21 | biomes 8 | recipes 260
 
 <!-- STATUS:BEGIN -->
-## Status after run 3 (December 26, 2026)
+## Status after run 4 (December 26, 2026)
 
-Ticked and tested: 0 blocks, 0 items, 0 mobs (Puffram and Hollowling AI and drops; 3D models for all 21 mobs checked in tests), 7 recipe groups (all 260 recipes), 7 phase cores in the Godot version.
-- Godot: `tests/core_test.gd` and `tests/full_test.gd` pass (100 checks); Android APK and macOS zip export. Run 3: APK installed and launched on the Pixel 7 (HUD and touch buttons drawn; world frame blank blue-grey; then Android paused the app).
-- Swift/Metal (new game in `LanternCore/NewGame`): `swift test` passes (39 tests, 0 failures, including 9 `LFNewGameTests`). macOS and iOS Simulator Xcode builds pass. Run 3: Mac proof screenshots made by rendering one frame off-screen plus the SwiftUI HUD and avatar editor (`screenshots/swift_mac_newgame.png`, `screenshots/swift_mac_newgame_avatar.png`); seen by eye: sky, terrain, blocks, HUD bars, day/biome, hotbar with portrait and starter items, player (Long hair / Rose dye / Hide skin / Amber shirt / Tide trousers) and three mobs with head, body, legs.
-- iOS Simulator run stalled at `Waiting on BackBoard` again (load spiked), so no Simulator screenshot; no new boxes were ticked in run 3.
+Ticked and tested: 0 blocks, 0 items, 0 mobs (Puffram and Hollowling AI and drops; 3D models for all 21 mobs checked in tests), 7 recipe groups (all 260 recipes), 7 phase cores in the Godot version. No new boxes were ticked in run 4.
+- Godot tests (run 4): `core_test.gd` OK, `full_test.gd` 100 checks OK, `ui_smoke.gd` OK, new `spawn_check.gd` OK (seeds 1337, 4242, 7, 99, 123456 spawn on dry grass land with a tree 7..14 blocks away).
+- Android (Godot) run 4: spawn fixed (dry grass biome with trees in front, saved positions over water rejected, foreign save ignored), hotbar starter kit, Minecraft-style HUD (pixel font, hearts, drumsticks, stamina bar, 9-slot hotbar with item textures, round translucent touch buttons, thumbstick, small top-right menu). APK exported, installed on the Pixel 7 and seen running: `screenshots/phone_world.png` shows grass, trees, plants, sky, hearts, drumsticks, hotbar items and the round buttons (Kyano's YouTube picture-in-picture window is over the left side). `screenshots/godot_newgame_mac.png` is the same build rendered on the Mac.
+- Android open: the look is Minecraft-style, not identical (shared data has wood-coloured leaf colours; textures are code-drawn); the phone's Digital Wellbeing app timer pauses Lanternfall again at times (needs Kyano to remove the timer); touch controls were not pressed by hand on the phone.
 - Not ticked: anything not exercised by the tests above, structures, realms, audio, the Godot iOS export, real iPhone/iPad devices and the other gaps listed in `TODO.md`.
 
 <!-- STATUS:END -->
+
 
 
 

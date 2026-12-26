@@ -117,8 +117,11 @@ static func _paint_block(tile: int, key: String, cols: Dictionary, mode: String,
 		"planks":
 			_planks(ox, oy, p, rng)
 		"leaves":
-			_noise(ox, oy, p, key, face, 0.16, 0.95)
-			_leaves_detail(ox, oy, p, rng)
+			# Minecraft-style green canopy: the shared data reuses the log colours for leaves,
+			# so paint leaves with their own green ramp (listed in TODO.md for the shared data).
+			var lp := [Color("#1F4A18"), Color("#2B6B20"), Color("#3E8F2E"), Color("#57B33C"), Color("#7AD150")]
+			_noise(ox, oy, lp, key, face, 0.16, 0.95)
+			_leaves_detail(ox, oy, lp, rng)
 		"bricks":
 			_bricks(ox, oy, p, rng)
 		"ore":

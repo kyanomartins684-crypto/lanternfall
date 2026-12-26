@@ -214,19 +214,130 @@ func top_biome_at(wx: int, wz: int) -> String:
 		return center
 	return biome_at(wx, wz)
 
+## True when the tree rule of generate_chunk plants a tree at this column.
+func tree_at(wx: int, wz: int) -> bool:
+	var bkey := biome_at(wx, wz)
+	var b: Dictionary = GData.biome(bkey)
+	var dens := float(TREE_DENSITY.get(bkey, 0.0))
+	if dens <= 0.0:
+		return false
+	var trees: Array = b.get("trees", [])
+	if trees.size() == 0:
+		return false
+	if _h2(seed_value + 201, wx, wz) >= dens:
+		return false
+	var species := str(trees[int(_h2(seed_value + 211, wx, wz) * 0.999 * trees.size()) % trees.size()])
+	if not GData.blocks_by_key.has(species + "_log"):
+		return false
+	var lx := wx & 15
+	var lz := wz & 15
+	if lx < 2 or lx > 13 or lz < 2 or lz > 13:
+		return false
+	return height_at(wx, wz) > SEA + 1
+
+## Nearest tree trunk column to (wx, wz) within max_r blocks, or Vector2i(9999, 9999).
+## Only looks at columns that generate_chunk can actually plant trees on.
+func tree_within(wx: int, wz: int, max_r: int) -> Vector2i:
+	var best := Vector2i(9999, 9999)
+	var best_d := 999999
+	var c0 := Vector2i(wx >> 4, wz >> 4)
+	var rc := int(ceil(float(max_r) / 16.0)) + 1
+	for cz in range(-rc, rc + 1):
+		for cx in range(-rc, rc + 1):
+			var ox := (c0.x + cx) * 16
+			var oz := (c0.y + cz) * 16
+			for lz in range(2, 14):
+				for lx in range(2, 14):
+					var tx := ox + lx
+					var tz := oz + lz
+					var ddx := tx - wx
+					var ddz := tz - wz
+					var d := ddx * ddx + ddz * ddz
+					if d > max_r * max_r or d >= best_d or d < 9:
+						continue
+					if tree_at(tx, tz):
+						best_d = d
+						best = Vector2i(tx, tz)
+	return best
+
+## Tree trunk position near (wx, wz), or Vector3.ZERO when there is none.
+func nearest_tree(wx: int, wz: int, max_r: int = 16) -> Vector3:
+	var t := tree_within(wx, wz, max_r)
+	if t.x == 9999:
+		return Vector3.ZERO
+	return Vector3(t.x + 0.5, float(height_at(t.x, t.y) + 1), t.y + 0.5)
+
+## Dry land: not sea biome, above sea level.
+func is_dry_land(wx: int, wz: int) -> bool:
+	if biome_at(wx, wz) == "tidewake_sea":
+		return false
+	if height_at(wx, wz) <= SEA + 2:
+		return false
+	return true
+
+func _flat_dry(wx: int, wz: int, h: int) -> bool:
+	for dx in range(-1, 2):
+		for dz in range(-1, 2):
+			if biome_at(wx + dx, wz + dz) == "tidewake_sea":
+				return false
+			var hh := height_at(wx + dx, wz + dz)
+			if hh <= SEA + 1 or absi(hh - h) > 1:
+				return false
+	return true
+
+func _spawn_candidates(r: int, step: int) -> Array:
+	if r == 0:
+		return [Vector2i(0, 0)]
+	var out: Array = []
+	for t in range(-r, r + 1, step):
+		out.append(Vector2i(t, -r))
+		out.append(Vector2i(t, r))
+		out.append(Vector2i(-r, t))
+		out.append(Vector2i(r, t))
+	return out
+
+## Walks the world outward from the origin in rings and returns the first dry land column
+## with grass, dirt and trees within 12 blocks. Never returns a water column.
 func find_spawn() -> Vector3:
-	for r in range(0, 60):
-		for dx in range(-r, r + 1):
-			for dz in range(-r, r + 1):
-				if absi(dx) != r and absi(dz) != r:
-					continue
-				var b := biome_at(dx, dz)
-				if b == "tidewake_sea" or b == "cinder_reach":
-					continue
-				var h := height_at(dx, dz)
-				if h > SEA + 2:
-					return Vector3(dx + 0.5, float(h + 1), dz + 0.5)
+	# 1) grass biomes with trees (amber meadows, umbrella woods, goldturf wilds)
+	var p := _find_spawn_in(["amber_meadows", "umbrella_woods", "goldturf_wilds"], 1200)
+	if p != Vector3.ZERO:
+		return p
+	# 2) any biome with trees (snow, fen, dunes)
+	p = _find_spawn_in(["frostspine", "mistfen", "glass_dunes"], 900)
+	if p != Vector3.ZERO:
+		return p
+	# 3) any flat dry land
+	var land_only := Vector3.ZERO
+	for r in range(0, 600, 8):
+		for q in _spawn_candidates(r, 8 if r > 0 else 1):
+			if biome_at(q.x, q.y) == "tidewake_sea":
+				continue
+			var h := height_at(q.x, q.y)
+			if h > SEA + 2 and h < HEIGHT - 40 and _flat_dry(q.x, q.y, h):
+				return Vector3(q.x + 0.5, float(h + 1), q.y + 0.5)
+	push_warning("find_spawn: no dry land in 600 blocks; using origin")
 	return Vector3(0.5, float(height_at(0, 0) + 1), 0.5)
+
+func _find_spawn_in(biomes_ok: Array, max_r: int) -> Vector3:
+	for r in range(0, max_r + 1, 8):
+		for q in _spawn_candidates(r, 8 if r > 0 else 1):
+			var bkey := biome_at(q.x, q.y)
+			if not (bkey in biomes_ok):
+				continue
+			var h := height_at(q.x, q.y)
+			if h <= SEA + 2 or h >= HEIGHT - 40:
+				continue
+			if not _flat_dry(q.x, q.y, h) or tree_at(q.x, q.y):
+				continue
+			# a tree 7..14 blocks away: close enough to see clearly, far enough to fit the whole tree in view
+			var t := tree_within(q.x, q.y, 14)
+			if t.x == 9999:
+				continue
+			if Vector2(t.x - q.x, t.y - q.y).length() < 7.0:
+				continue
+			return Vector3(q.x + 0.5, float(h + 1), q.y + 0.5)
+	return Vector3.ZERO
 
 # --- chunk data -----------------------------------------------------------
 

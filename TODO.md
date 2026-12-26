@@ -2,6 +2,16 @@
 
 State: December 26, 2026 (third run). Both versions run the new shared-data game: `LanternfallGodot/` (GDScript, Android) and the Swift/Metal app (`Packages/LanternCore/Sources/LanternCore/NewGame/`, iPhone, iPad, Mac). The old Swift files are still in the project but the app entry (`Sources/Lanternfall/LanternfallApp.swift`) opens `LFGameRootView`; old `GameModel`/`Renderer`/old UI are unused.
 
+## Done in run 4 (Android / Godot spawn and Minecraft-style look)
+
+- Spawn (`world.gd` `find_spawn`): walks outward in rings and picks dry grass land (Amber Meadows, Umbrella Woods, Goldturf Wilds first, then snow/fen/dunes, then any flat dry land) with a tree 7..14 blocks away, never water or Tidewake Sea; `tests/spawn_check.gd` checks seeds 1337, 4242, 7, 99, 123456. Seed 1337 spawns at (-47.5, 74, -207.5) in Umbrella Woods, facing the tree. The player looks slightly up (pitch 0.2) so the canopy is in view.
+- Save fix: `save_game` now writes `"game": "lanternfall-godot"` and `SAVE_VERSION 2`; `load_game` ignores saves from other builds (the old Kotlin-port save on the phone had no `pos`, so Godot loaded `(0.5, 80, 0.5)`, which was open sea — that was the "blank world"), and moves a saved position that stands in water or over open water to `find_spawn`.
+- Starter kit on a new world: planks 16, slate 16, log 8, stick 8, torch 8, slate pickaxe, workbench, bread 4 — they fill the hotbar first.
+- Minecraft-style HUD (`ui.gd`): Press Start 2P pixel font, hearts (full/half/empty), hunger drumsticks, air bubbles, stamina bar above the hotbar, 9 dark hotbar slots with item textures, counts and a white selection frame; pixel crosshair; small translucent top-right menu buttons (BAG, CRAFT, MENU, DBG); touch controls are a translucent left thumbstick and six small round translucent buttons (break pickaxe, place planks, use bread, sprint, sneak, jump).
+- Godot leaf textures use a green canopy ramp because the shared data gives `umbrellawood_leaves` the same wood-brown colours as the log (texture-only change in `textures.gd`).
+- New tests: `tests/spawn_check.gd` (headless spawn check) and `tests/ui_shot.gd` (renders the real scene to a PNG: `--path LanternfallGodot --resolution 1280x720 --script res://tests/ui_shot.gd`). `core_test.gd` OK, `full_test.gd` 100 checks OK, `ui_smoke.gd` OK.
+- APK exported (`LanternfallGodot/build/android/Lanternfall.apk`, 29 MB, 21:45) and installed on the Pixel 7; it ran with `LANTERNFALL spawn seed=1337 pos=(-47.5, 74.0, -207.5) biome=umbrella_woods tree=(-52.5, 73.0, -200.5)`. Real phone screenshot: `screenshots/phone_world.png` (grass, trees, tall grass, flowers, sky, hearts, drumsticks, hotbar items, round buttons, thumbstick; Kyano's YouTube picture-in-picture window is over the left side). Mac render of the same code: `screenshots/godot_newgame_mac.png`.
+
 ## Done in run 3 (visible-run proof and fixes)
 
 - Mac renderer colour fix: atlas texture is `rgba8Unorm_srgb`; entity, fog, tint and clear colours are linearized, so the frame is no longer washed out.
@@ -28,7 +38,10 @@ State: December 26, 2026 (third run). Both versions run the new shared-data game
 
 ## 2. Godot version (`LanternfallGodot/`) — unchanged gaps from the first run
 
-- [ ] Android world frame is blank blue-grey on the Pixel 7 (HUD and touch buttons draw; the 3D view shows only a pale gradient). Needs a look at the renderer/camera on that device (previous run's notes mention a rewrote Android render; the installed APK in `LanternfallGodot/build/android/Lanternfall.apk`, 29 MB, 17:27, shows no terrain).
+- [x] Android "blank blue-grey world" on the Pixel 7: cause found — the player was spawned at (0.5, 80, 0.5) over Tidewake Sea, so only water, fog and sky filled the screen. Fixed in run 4 (see above). The 3D world renders on the phone (`screenshots/phone_world.png`).
+- [ ] Android look is Minecraft-style but not identical: block textures are still code-drawn noise from the shared colours (no real pixel-art atlas), hotbar/panels use flat styleboxes, no block-break particles or crack overlay, no sky sun/clouds, trees are box trunks with a flat leaf blob. Port real 16x16 textures and MC-like shapes next.
+- [ ] Shared data: `umbrellawood_leaves`, `fenwillow_leaves`, `frostpine_leaves` reuse the log wood-brown colours; give leaves their own green palette in `LanternfallShared/data/blocks.json` so both the Swift and Godot versions show green canopy.
+- [ ] Android: block/item names appear only in the toast/target line; the hotbar has no selected-item name popup like the pocket edition; panels (Bag, Craft, Menu) are restyled with the pixel font but not re-laid out like Minecraft screens.
 - [ ] Chunk generation and meshing run on the main thread; no greedy meshing or ambient occlusion.
 - [ ] No structures, realms, portals, flowing liquids, seasons, snow cover, weather particles, sky sun/moons/stars, break crack overlay.
 - [ ] Doors/chests/gates are plain blocks. Creative flight not built.
@@ -39,7 +52,8 @@ State: December 26, 2026 (third run). Both versions run the new shared-data game
 
 ## 3. Testing and delivery gaps
 
-- [ ] Pixel 7 run (run 3): adb wireless connected (`adb-2B141FDH200GLW-s6AeXg._adb-tls-connect._tcp`), `Lanternfall.apk` installed (`Success`), `monkey` launched `com.lanternfall.game`, first frame showed the HUD and touch buttons but the world frame was blank blue-grey; then Android showed "App paused — Lanternfall is paused for the rest of the day" (device app limit) and closed the game. No phone screenshot of a working world; `screenshots/phone_app_paused.png` records the pause dialog. The phone is also in use by Kyano (Freebuff chat open) — retry with the app limit lifted/at a later time.
+- [ ] Pixel 7 run (run 4): adb wireless connected, final APK (21:45) installed, old save removed, launched on the home screen; screenshot `screenshots/phone_world.png` viewed (land, trees, HUD). Touch controls were not pressed by hand on the phone (no movement/mining test on the device); Kyano was using the phone (YouTube) during the run.
+- [ ] Phone app limit: Android suspends `com.lanternfall.game` with "App paused — Lanternfall is paused for the rest of the day" from **Digital Wellbeing** (`suspendingPackage=com.google.android.apps.wellbeing`). `adb shell cmd package unsuspend --user 0 com.lanternfall.game` and `dumpsys deviceidle` cannot lift it. Kyano must change it on the phone: Settings -> Digital Wellbeing & parental controls -> App timers (or Parental controls) -> Lanternfall -> No timer; or wait until the next day.
 - [ ] iOS Simulator (run 3): first boot stalled again at `Waiting on BackBoard` (load spiked to 370+), Simulator processes were killed; no Simulator screenshot. Retry when the Mac load is low.
 - [ ] Godot iOS export preset exists but was not exported; Godot macOS zip is in `LanternfallGodot/build/macos/Lanternfall.zip` and was not opened.
 - [ ] Real iPhone/iPad device builds were not tried (needs a signing team); real touch play on iPhone/iPad was not tried by hand. Only the iOS Simulator build was verified.

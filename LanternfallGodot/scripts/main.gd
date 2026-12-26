@@ -3,7 +3,8 @@ extends Node3D
 
 const DAY_LEN := 1200.0
 const SAVE_PATH := "user://lanternfall_save.json"
-const SAVE_VERSION := 1
+const SAVE_VERSION := 2
+const SAVE_GAME := "lanternfall-godot"
 const MOBILE := true
 
 var world: VWorld
@@ -106,19 +107,39 @@ func start_new_world(seed_in: int) -> void:
 		pass
 	weather = "clear"
 	weather_timer = 420.0
-	# Build the 3x3 chunks around spawn before the player lands.
+	# Starter kit: a few blocks, a tool, torches and food, hotbar first like the pocket edition.
+	if state.slots[27] == null:
+		for kit in [["umbrellawood_planks", 16], ["slate", 16], ["umbrellawood_log", 8], ["stick", 8], ["torch", 8],
+				["slate_pickaxe", 1], ["workbench", 1], ["bread", 4]]:
+			state.add_item(str(kit[0]), int(kit[1]))
+	# Spawn on dry land with trees: the search walks outward from the origin until it finds some.
+	var sp := world.find_spawn()
+	var sc := Vector2i(int(floor(sp.x)) >> 4, int(floor(sp.z)) >> 4)
+	# Build the 3x3 chunks around the spawn chunk before the player lands.
 	for dz in range(-1, 2):
 		for dx in range(-1, 2):
-			world.ensure_chunk(Vector2i(dx, dz))
-			world.build_mesh(Vector2i(dx, dz))
-	var sp := world.find_spawn()
+			world.ensure_chunk(Vector2i(sc.x + dx, sc.y + dz))
+	for dz in range(-1, 2):
+		for dx in range(-1, 2):
+			world.build_mesh(Vector2i(sc.x + dx, sc.y + dz))
 	player.global_position = sp
 	player.vel = Vector3.ZERO
-	player.yaw = 0.0
-	player.pitch = 0.0
+	player.pitch = 0.22   # look slightly up so the tree canopy is in view
 	player.rotation.y = 0.0
+	# Face the nearest tree so trees stand in front of the player.
+	var tree: Vector3 = world.nearest_tree(int(floor(sp.x)), int(floor(sp.z)), 16)
+	if tree != Vector3.ZERO:
+		var to := tree - sp
+		player.yaw = atan2(-to.x, -to.z)
+		# tilt up just enough to show the whole tree (trunk and canopy)
+		player.pitch = 0.2
+	else:
+		player.yaw = 0.0
+		player.pitch = 0.0
+	player.rotation.y = player.yaw
 	if player.collides(sp):
 		player.global_position.y = float(world.top_solid_y(int(floor(sp.x)), int(floor(sp.z))) + 1)
+	print("LANTERNFALL spawn seed=%d pos=(%.1f, %.1f, %.1f) biome=%s tree=%s" % [seed_value, sp.x, sp.y, sp.z, world.biome_at(int(floor(sp.x)), int(floor(sp.z))), str(tree)])
 	day_seconds = 150.0
 	ui.hide_death()
 	_death_shown = false
@@ -146,7 +167,7 @@ func respawn_player() -> void:
 
 func save_game(announce := false) -> void:
 	var data := {
-		"version": SAVE_VERSION, "seed": seed_value,
+		"game": SAVE_GAME, "version": SAVE_VERSION, "seed": seed_value,
 		"pos": [player.global_position.x, player.global_position.y, player.global_position.z],
 		"yaw": player.yaw, "pitch": player.pitch, "time": day_seconds, "weather": weather, "weather_timer": weather_timer,
 		"state": state.to_dict(), "changes": world.changes_list(),
@@ -171,15 +192,23 @@ func load_game() -> bool:
 	if not (parsed is Dictionary):
 		return false
 	d = parsed
+	# Only load our own save: a save from another build (or a missing position) is ignored.
+	if str(d.get("game", "")) != SAVE_GAME or not (d.get("pos", null) is Array) or (d.get("pos", []) as Array).size() < 3:
+		return false
 	seed_value = int(d.get("seed", 1337))
 	world.reset(seed_value)
 	var p: Array = d.get("pos", [0.5, 80.0, 0.5])
 	var pos := Vector3(float(p[0]), float(p[1]), float(p[2]))
+	# A saved position over the sea or inside water is not valid: respawn on dry land instead.
 	var c := Vector2i(int(floor(pos.x)) >> 4, int(floor(pos.z)) >> 4)
+	world.ensure_chunk(c)
+	world.apply_changes(d.get("changes", []))
+	if not _saved_pos_valid(pos):
+		pos = world.find_spawn()
+		c = Vector2i(int(floor(pos.x)) >> 4, int(floor(pos.z)) >> 4)
 	for dz in range(-1, 2):
 		for dx in range(-1, 2):
 			world.ensure_chunk(Vector2i(c.x + dx, c.y + dz))
-	world.apply_changes(d.get("changes", []))
 	for dz in range(-1, 2):
 		for dx in range(-1, 2):
 			world.build_mesh(Vector2i(c.x + dx, c.y + dz))
@@ -202,6 +231,23 @@ func load_game() -> bool:
 	return true
 
 var d := {}
+
+## A saved position is valid only when the player stands on solid ground, not in water or over open water.
+func _saved_pos_valid(pos: Vector3) -> bool:
+	var wx := int(floor(pos.x))
+	var wz := int(floor(pos.z))
+	var y := int(floor(pos.y))
+	for i in 8:
+		var id: int = world.get_id(wx, y - i, wz)
+		if id == 0:
+			continue
+		var def: Dictionary = GData.block_by_id[id]
+		if bool(def.get("liquid", false)):
+			return false
+		return true
+	if world.is_liquid_at(wx, y, wz) != "":
+		return false
+	return world.biome_at(wx, wz) != "tidewake_sea"
 
 # --- frame loop ----------------------------------------------------------
 

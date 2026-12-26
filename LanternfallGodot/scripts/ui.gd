@@ -12,12 +12,17 @@ var info_label: Label
 var target_label: Label
 var hotbar_box: HBoxContainer
 var slot_nodes: Array = []
-var bar_health: ProgressBar
-var bar_hunger: ProgressBar
-var bar_stamina: ProgressBar
-var bar_air: ProgressBar
+var heart_row: HBoxContainer
+var hunger_row: HBoxContainer
+var air_row: HBoxContainer
+var heart_nodes: Array = []
+var hunger_nodes: Array = []
+var air_nodes: Array = []
+var stamina_bar: ProgressBar
+var crosshair_box: Control
+var top_right: HBoxContainer
 var joy_pad: Control
-var joy_knob: Panel
+var joy_knob: Control
 var joy := Vector2.ZERO
 var touch_sneak := false
 var touch_break := false
@@ -32,6 +37,51 @@ var panel_body: VBoxContainer
 var text_scale := 1.0
 var dbg := false
 
+static var _pixel: Font
+static var _art_cache := {}
+
+# Minecraft-style pixel art icons (drawn from tiny character grids, no image files needed).
+const HEART_MASK := [
+	".XX...XX.",
+	"XXXXXXXXX",
+	"XXXXXXXXX",
+	"XXXXXXXXX",
+	"XXXXXXXXX",
+	".XXXXXXX.",
+	"..XXXXX..",
+	"...XXX...",
+	"....X....",
+]
+const DRUM_MASK := [
+	"......hXX",
+	"....hhXXX",
+	"...hhXXXX",
+	"..hhXXXXX",
+	"..XXXXXX.",
+	".bXXXXX..",
+	"b.bXXX...",
+	".b.b.....",
+	"..b.b....",
+]
+const UP_ARROW := [
+	"...W...",
+	"..WWW..",
+	".WWWWW.",
+	"WWWWWWW",
+	"..WWW..",
+	"..WWW..",
+	"..WWW..",
+]
+const SPRINT_ARROW := [
+	"W...W...",
+	"WW..WW..",
+	".WW..WW.",
+	"..WW..WW",
+	".WW..WW.",
+	"WW..WW..",
+	"W...W...",
+]
+
 func setup(m) -> void:
 	main = m
 	state = m.state
@@ -41,6 +91,17 @@ func setup(m) -> void:
 	_build_death_layer()
 
 # --- helpers -------------------------------------------------------------
+
+func _font() -> Font:
+	if _pixel == null:
+		_pixel = load("res://assets/fonts/PressStart2P.ttf")
+	return _pixel
+
+func _ui_theme() -> Theme:
+	var th := Theme.new()
+	th.default_font = _font()
+	th.default_font_size = 9
+	return th
 
 func icon_rect(key: String) -> Rect2:
 	var ti := GTextures.tile_of(key, 1)
@@ -63,81 +124,274 @@ func _icon(key: String, sz := 40.0) -> TextureRect:
 	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return tr
 
-func _style(bg: Color, border: Color, bw := 2) -> StyleBoxFlat:
+func _style(bg: Color, border: Color, bw := 2, radius := 2) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = bg
 	sb.border_color = border
 	sb.set_border_width_all(bw)
-	sb.set_corner_radius_all(6)
+	sb.set_corner_radius_all(radius)
 	sb.content_margin_left = 6
 	sb.content_margin_right = 6
 	sb.content_margin_top = 4
 	sb.content_margin_bottom = 4
 	return sb
 
+func _fs(n: int) -> int:
+	# Press Start 2P is a wide pixel font: keep sizes small so labels fit.
+	return maxi(7, int(round(float(n) * 0.62 * text_scale)))
+
 func _btn(text: String, cb: Callable, sz := Vector2(96, 52), fsize := 15) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.custom_minimum_size = sz
-	b.add_theme_font_size_override("font_size", int(fsize * text_scale))
+	b.add_theme_font_override("font", _font())
+	b.add_theme_font_size_override("font_size", _fs(fsize))
+	b.add_theme_color_override("font_color", Color(1, 1, 1))
+	b.add_theme_color_override("font_hover_color", Color(1, 1, 0.55))
+	b.add_theme_color_override("font_pressed_color", Color(1, 1, 0.55))
+	b.add_theme_color_override("font_disabled_color", Color(0.62, 0.62, 0.62))
+	b.add_theme_stylebox_override("normal", _mc_button(Color(0.42, 0.42, 0.42, 0.92), Color(0.08, 0.08, 0.08), Color(0.70, 0.70, 0.70)))
+	b.add_theme_stylebox_override("hover", _mc_button(Color(0.48, 0.48, 0.55, 0.95), Color(0.08, 0.08, 0.08), Color(0.82, 0.82, 0.9)))
+	b.add_theme_stylebox_override("pressed", _mc_button(Color(0.34, 0.34, 0.36, 0.95), Color(0.05, 0.05, 0.05), Color(0.55, 0.55, 0.55)))
+	b.add_theme_stylebox_override("disabled", _mc_button(Color(0.24, 0.24, 0.24, 0.85), Color(0.08, 0.08, 0.08), Color(0.36, 0.36, 0.36)))
 	b.focus_mode = Control.FOCUS_NONE
 	b.pressed.connect(cb)
 	return b
+
+## Minecraft-style raised stone button: flat fill with a light top/left edge.
+func _mc_button(fill: Color, dark: Color, light: Color) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = fill
+	sb.border_color = dark
+	sb.set_border_width_all(2)
+	sb.border_width_top = 2
+	sb.border_width_left = 2
+	sb.border_color = dark
+	sb.set_corner_radius_all(0)
+	sb.shadow_color = light
+	sb.shadow_size = 0
+	sb.content_margin_left = 8
+	sb.content_margin_right = 8
+	sb.content_margin_top = 4
+	sb.content_margin_bottom = 4
+	return sb
+
+func _label(text: String, size := 10, col := Color(1, 1, 1)) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_override("font", _font())
+	l.add_theme_font_size_override("font_size", _fs(size))
+	l.add_theme_color_override("font_color", col)
+	l.add_theme_color_override("font_shadow_color", Color(0.15, 0.15, 0.15, 0.9))
+	l.add_theme_constant_override("shadow_offset_x", 1)
+	l.add_theme_constant_override("shadow_offset_y", 1)
+	return l
+
+## Builds a pixel-art icon from rows of characters. palette maps char -> Color.
+func _art(rows: Array, pal: Dictionary, scale := 2, outline := true) -> ImageTexture:
+	var key := str(rows) + str(pal) + str(scale) + str(outline)
+	if _art_cache.has(key):
+		return _art_cache[key]
+	var h := rows.size()
+	var w := 0
+	for r in rows:
+		w = maxi(w, str(r).length())
+	var ox := 1 if outline else 0
+	var cw := w + ox * 2
+	var chh := h + ox * 2
+	var grid := []
+	grid.resize(cw * chh)
+	for i in cw * chh:
+		grid[i] = Color(0, 0, 0, 0)
+	for y in h:
+		var row: String = rows[y]
+		for x in row.length():
+			if pal.has(row[x]):
+				grid[(y + ox) * cw + (x + ox)] = pal[row[x]]
+	if outline:
+		for y in chh:
+			for x in cw:
+				if grid[y * cw + x].a <= 0.0:
+					var near := false
+					for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+						var nx: int = x + d.x
+						var ny: int = y + d.y
+						if nx >= 0 and nx < cw and ny >= 0 and ny < chh and grid[ny * cw + nx].a > 0.0:
+							near = true
+							break
+					if near:
+						grid[y * cw + x] = Color(0.05, 0.03, 0.03, 1.0)
+	var im := Image.create(cw, chh, false, Image.FORMAT_RGBA8)
+	for y in chh:
+		for x in cw:
+			im.set_pixel(x, y, grid[y * cw + x])
+	if scale > 1:
+		im.resize(cw * scale, chh * scale, Image.INTERPOLATE_NEAREST)
+	var t := ImageTexture.create_from_image(im)
+	_art_cache[key] = t
+	return t
+
+func _heart_tex(kind: int) -> ImageTexture:
+	# kind: 0 empty, 1 half, 2 full
+	var pal := {}
+	if kind == 2:
+		pal = {"X": Color(0.85, 0.12, 0.14, 1.0)}
+	elif kind == 1:
+		pal = {"X": Color(0.85, 0.12, 0.14, 1.0)}
+	if kind == 0:
+		var rows0: Array = []
+		for r in HEART_MASK:
+			rows0.append(str(r).replace("X", "X"))
+		# empty heart: dark container with a slightly lighter rim (drawn by outline)
+		var t0 := _art(rows0, {"X": Color(0.16, 0.10, 0.10, 0.92)}, 2, true)
+		return t0
+	if kind == 1:
+		var rows1: Array = []
+		for r in HEART_MASK:
+			var rr := ""
+			for x in str(r).length():
+				rr += ("X" if x < 4 else ".")
+			rows1.append(rr)
+		return _art(rows1, pal, 2, true)
+	# full heart: add a small highlight pixel
+	var rows2: Array = HEART_MASK.duplicate()
+	rows2[1] = "XhXXXXXXX"
+	return _art(rows2, {"X": Color(0.85, 0.12, 0.14, 1.0), "h": Color(1.0, 0.55, 0.50, 1.0)}, 2, true)
+
+func _drum_tex(kind: int) -> ImageTexture:
+	# kind: 0 empty (dark), 1 half, 2 full
+	var base: Dictionary = {"X": Color(0.70, 0.40, 0.16, 1.0), "h": Color(0.88, 0.62, 0.32, 1.0), "b": Color(0.94, 0.90, 0.80, 1.0)}
+	if kind == 0:
+		return _art(DRUM_MASK, {"X": Color(0.16, 0.12, 0.10, 0.92), "h": Color(0.16, 0.12, 0.10, 0.92), "b": Color(0.16, 0.12, 0.10, 0.92)}, 2, true)
+	if kind == 1:
+		var rows: Array = []
+		for r in DRUM_MASK:
+			var rr := ""
+			for x in str(r).length():
+				rr += (str(r)[x] if x < 4 else ".")
+			rows.append(rr)
+		return _art(rows, base, 2, true)
+	return _art(DRUM_MASK, base, 2, true)
+
+func _arrow_tex(rows: Array, col := Color(1, 1, 1, 0.92)) -> ImageTexture:
+	var key := "arrow_" + str(rows) + str(col)
+	if _art_cache.has(key):
+		return _art_cache[key]
+	var t := _art(rows, {"W": col}, 4, true)
+	_art_cache[key] = t
+	return t
+
+func _bubble_tex(full: bool) -> ImageTexture:
+	var rows := [
+		"..XXX..",
+		".X...X.",
+		"X.....X",
+		"X.....X",
+		"X.....X",
+		".X...X.",
+		"..XXX..",
+	]
+	if full:
+		return _art(rows, {"X": Color(0.72, 0.86, 1.0, 0.9)}, 2, true)
+	return _art(rows, {"X": Color(0.25, 0.35, 0.5, 0.55)}, 2, true)
 
 # --- HUD -----------------------------------------------------------------
 
 func _build_hud() -> void:
 	hud = Control.new()
 	hud.set_anchors_preset(Control.PRESET_FULL_RECT)
+	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.theme = _ui_theme()
 	add_child(hud)
-	crosshair = Label.new()
-	crosshair.text = "+"
-	crosshair.add_theme_font_size_override("font_size", 28)
-	crosshair.add_theme_color_override("font_color", Color(1, 1, 1, 0.9))
-	crosshair.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
-	crosshair.add_theme_constant_override("outline_size", 4)
-	crosshair.set_anchors_preset(Control.PRESET_CENTER)
-	crosshair.position = Vector2(-8, -20)
-	crosshair.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hud.add_child(crosshair)
-	info_label = Label.new()
-	info_label.position = Vector2(12, 10)
-	info_label.add_theme_font_size_override("font_size", 15)
-	info_label.add_theme_color_override("font_color", Color(1, 1, 1))
-	info_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
-	info_label.add_theme_constant_override("outline_size", 4)
+	# crosshair: a thin white plus like the one in the pocket edition
+	crosshair_box = Control.new()
+	crosshair_box.size = Vector2(18, 18)
+	crosshair_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var ch_h := ColorRect.new()
+	ch_h.color = Color(1, 1, 1, 0.85)
+	ch_h.position = Vector2(1, 8)
+	ch_h.size = Vector2(16, 2)
+	ch_h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	crosshair_box.add_child(ch_h)
+	var ch_v := ColorRect.new()
+	ch_v.color = Color(1, 1, 1, 0.85)
+	ch_v.position = Vector2(8, 1)
+	ch_v.size = Vector2(2, 16)
+	ch_v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	crosshair_box.add_child(ch_v)
+	hud.add_child(crosshair_box)
+	# top-left info line (white pixel text with a drop shadow)
+	info_label = _label("", 10)
+	info_label.position = Vector2(10, 8)
 	info_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(info_label)
-	target_label = Label.new()
-	target_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	target_label.position = Vector2(-200, -190)
-	target_label.size = Vector2(400, 26)
+	# item name / toast above the hotbar
+	target_label = _label("", 10)
 	target_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	target_label.add_theme_font_size_override("font_size", 15)
-	target_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
-	target_label.add_theme_constant_override("outline_size", 4)
+	target_label.size = Vector2(480, 20)
+	target_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(target_label)
-	# bars bottom-left
-	var bars := VBoxContainer.new()
-	bars.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	bars.position = Vector2(14, -170)
-	bars.custom_minimum_size = Vector2(180, 100)
-	bars.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hud.add_child(bars)
-	bar_health = _bar(Color(0.85, 0.2, 0.25), "Health")
-	bars.add_child(bar_health)
-	bar_hunger = _bar(Color(0.85, 0.55, 0.2), "Hunger")
-	bars.add_child(bar_hunger)
-	bar_stamina = _bar(Color(0.3, 0.8, 0.45), "Stamina")
-	bars.add_child(bar_stamina)
-	bar_air = _bar(Color(0.3, 0.65, 0.95), "Air")
-	bars.add_child(bar_air)
-	# hotbar bottom-center
+	# hearts (health), drumsticks (hunger), bubbles (air) and the stamina bar
+	heart_row = HBoxContainer.new()
+	heart_row.add_theme_constant_override("separation", 0)
+	heart_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(heart_row)
+	for i in 10:
+		var h := TextureRect.new()
+		h.texture = _heart_tex(2)
+		h.custom_minimum_size = Vector2(22, 22)
+		h.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		h.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		heart_row.add_child(h)
+		heart_nodes.append(h)
+	hunger_row = HBoxContainer.new()
+	hunger_row.add_theme_constant_override("separation", 0)
+	hunger_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(hunger_row)
+	for i in 10:
+		var d := TextureRect.new()
+		d.texture = _drum_tex(2)
+		d.custom_minimum_size = Vector2(22, 22)
+		d.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		d.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		d.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		hunger_row.add_child(d)
+		hunger_nodes.append(d)
+	air_row = HBoxContainer.new()
+	air_row.add_theme_constant_override("separation", 0)
+	air_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(air_row)
+	for i in 10:
+		var a := TextureRect.new()
+		a.texture = _bubble_tex(true)
+		a.custom_minimum_size = Vector2(18, 18)
+		a.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		a.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		a.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		air_row.add_child(a)
+		air_nodes.append(a)
+	stamina_bar = ProgressBar.new()
+	stamina_bar.max_value = 100.0
+	stamina_bar.value = 100.0
+	stamina_bar.show_percentage = false
+	stamina_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sb_bg := StyleBoxFlat.new()
+	sb_bg.bg_color = Color(0.06, 0.06, 0.06, 0.80)
+	sb_bg.set_border_width_all(1)
+	sb_bg.border_color = Color(0, 0, 0, 0.9)
+	sb_bg.set_corner_radius_all(0)
+	var sb_fill := StyleBoxFlat.new()
+	sb_fill.bg_color = Color(0.55, 0.86, 0.18, 1.0)
+	sb_fill.set_corner_radius_all(0)
+	stamina_bar.add_theme_stylebox_override("background", sb_bg)
+	stamina_bar.add_theme_stylebox_override("fill", sb_fill)
+	hud.add_child(stamina_bar)
+	# hotbar: nine Minecraft-style slots, bottom centre
 	hotbar_box = HBoxContainer.new()
-	hotbar_box.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	hotbar_box.position = Vector2(-248, -78)
-	hotbar_box.add_theme_constant_override("separation", 4)
+	hotbar_box.add_theme_constant_override("separation", 0)
+	hotbar_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(hotbar_box)
 	for i in 9:
 		var slot := _make_hotbar_slot(i)
@@ -145,35 +399,44 @@ func _build_hud() -> void:
 		slot_nodes.append(slot)
 	# touch controls
 	_build_touch_controls()
+	hud.resized.connect(_layout_hud)
+	_layout_hud()
 
-func _bar(col: Color, tip: String) -> ProgressBar:
-	var pb := ProgressBar.new()
-	pb.max_value = 20.0
-	pb.value = 20.0
-	pb.show_percentage = false
-	pb.custom_minimum_size = Vector2(180, 16)
-	pb.tooltip_text = tip
-	pb.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = col
-	var bg := StyleBoxFlat.new()
-	bg.bg_color = Color(0, 0, 0, 0.5)
-	pb.add_theme_stylebox_override("fill", fill)
-	pb.add_theme_stylebox_override("background", bg)
-	return pb
+func _layout_hud() -> void:
+	if hud == null:
+		return
+	var w: float = hud.size.x
+	var h: float = hud.size.y
+	if w <= 0.0 or h <= 0.0:
+		return
+	var slot := 44.0
+	var hb_w := slot * 9.0
+	var hb_x := (w - hb_w) * 0.5
+	var hb_y := h - slot - 10.0
+	hotbar_box.position = Vector2(hb_x, hb_y)
+	hotbar_box.size = Vector2(hb_w, slot)
+	stamina_bar.position = Vector2(hb_x, hb_y - 7.0)
+	stamina_bar.size = Vector2(hb_w, 4.0)
+	heart_row.position = Vector2(hb_x, hb_y - 32.0)
+	hunger_row.position = Vector2(hb_x + hb_w - 10.0 * 22.0, hb_y - 32.0)
+	air_row.position = Vector2(hb_x + hb_w - 10.0 * 18.0, hb_y - 52.0)
+	target_label.position = Vector2((w - 480.0) * 0.5, hb_y - 60.0)
+	crosshair_box.position = Vector2(w * 0.5 - 9.0, h * 0.5 - 9.0)
+	info_label.position = Vector2(10, 8)
 
 func _make_hotbar_slot(i: int) -> PanelContainer:
 	var pc := PanelContainer.new()
-	pc.custom_minimum_size = Vector2(52, 52)
+	pc.custom_minimum_size = Vector2(44, 44)
+	pc.add_theme_stylebox_override("panel", _slot_style(false))
 	pc.set_meta("slot", 27 + i)
-	pc.add_theme_stylebox_override("panel", _style(Color(0.08, 0.1, 0.14, 0.72), Color(0.75, 0.8, 0.85, 0.6)))
 	var v := Control.new()
-	v.custom_minimum_size = Vector2(40, 44)
+	v.custom_minimum_size = Vector2(40, 40)
 	v.mouse_filter = Control.MOUSE_FILTER_STOP
 	pc.add_child(v)
 	var ic := TextureRect.new()
 	ic.name = "icon"
-	ic.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ic.position = Vector2(4, 4)
+	ic.size = Vector2(36, 36)
 	ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	ic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -181,13 +444,15 @@ func _make_hotbar_slot(i: int) -> PanelContainer:
 	v.add_child(ic)
 	var cnt := Label.new()
 	cnt.name = "count"
-	cnt.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	cnt.position = Vector2(22, 22)
-	cnt.size = Vector2(26, 22)
+	cnt.position = Vector2(18, 22)
+	cnt.size = Vector2(26, 16)
 	cnt.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	cnt.add_theme_font_size_override("font_size", 13)
-	cnt.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-	cnt.add_theme_constant_override("outline_size", 3)
+	cnt.add_theme_font_override("font", _font())
+	cnt.add_theme_font_size_override("font_size", 8)
+	cnt.add_theme_color_override("font_color", Color(1, 1, 1))
+	cnt.add_theme_color_override("font_shadow_color", Color(0.1, 0.1, 0.1, 1.0))
+	cnt.add_theme_constant_override("shadow_offset_x", 1)
+	cnt.add_theme_constant_override("shadow_offset_y", 1)
 	cnt.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(cnt)
 	var idx: int = i
@@ -197,6 +462,23 @@ func _make_hotbar_slot(i: int) -> PanelContainer:
 		elif ev is InputEventScreenTouch and ev.pressed:
 			main.select_hotbar(idx))
 	return pc
+
+func _slot_style(selected: bool) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.set_corner_radius_all(0)
+	if selected:
+		sb.bg_color = Color(0.30, 0.30, 0.30, 0.72)
+		sb.border_color = Color(0.96, 0.96, 0.96, 1.0)
+		sb.set_border_width_all(3)
+	else:
+		sb.bg_color = Color(0.08, 0.08, 0.08, 0.62)
+		sb.border_color = Color(0.42, 0.42, 0.42, 0.75)
+		sb.set_border_width_all(2)
+	sb.content_margin_left = 0
+	sb.content_margin_right = 0
+	sb.content_margin_top = 0
+	sb.content_margin_bottom = 0
+	return sb
 
 func refresh_hotbar() -> void:
 	for i in slot_nodes.size():
@@ -213,7 +495,7 @@ func refresh_hotbar() -> void:
 			ic.texture = _atlas(str(s["key"]))
 			cnt.text = str(int(s["count"])) if int(s["count"]) > 1 else ""
 		var sel: bool = i == state.hotbar_index
-		pc.add_theme_stylebox_override("panel", _style(Color(0.10, 0.14, 0.2, 0.80), Color(1.0, 0.85, 0.35) if sel else Color(0.75, 0.8, 0.85, 0.5), 3 if sel else 2))
+		pc.add_theme_stylebox_override("panel", _slot_style(sel))
 
 func set_target_text(t: String) -> void:
 	target_label.text = t
@@ -222,92 +504,173 @@ func set_info_text(t: String) -> void:
 	info_label.text = t
 
 func refresh_bars() -> void:
-	bar_health.max_value = GState.MAX_HEALTH
-	bar_health.value = state.health
-	bar_hunger.max_value = GState.MAX_HUNGER
-	bar_hunger.value = state.hunger
-	bar_stamina.max_value = GState.MAX_STAMINA
-	bar_stamina.value = state.stamina
-	bar_air.max_value = GState.DROWN_SECONDS
-	bar_air.value = state.air
-	if state.air >= GState.DROWN_SECONDS - 0.01 and not state.is_creative():
-		bar_air.modulate = Color(1, 1, 1, 0.35)
-	else:
-		bar_air.modulate = Color(1, 1, 1, 1)
+	var hp := clampf(state.health / 2.0, 0.0, 10.0)
+	var hg := clampf(state.hunger / 2.0, 0.0, 10.0)
+	for i in 10:
+		var kh := 2 if hp - float(i) >= 0.75 else (1 if hp - float(i) >= 0.25 else 0)
+		heart_nodes[i].texture = _heart_tex(kh)
+		var kg := 2 if hg - float(i) >= 0.75 else (1 if hg - float(i) >= 0.25 else 0)
+		hunger_nodes[i].texture = _drum_tex(kg)
+	stamina_bar.value = state.stamina
+	var bubbles := int(ceil(clampf(state.air / GState.DROWN_SECONDS, 0.0, 1.0) * 10.0))
+	var show_air: bool = bubbles < 10 and not state.is_creative()
+	air_row.visible = show_air
+	if show_air:
+		for i in 10:
+			air_nodes[i].visible = i < bubbles
 
 # --- touch controls ------------------------------------------------------
 
+func _round_btn(icon: Variant, cb: Callable, d := 50.0, hold_down: Callable = Callable(), hold_up: Callable = Callable()) -> Button:
+	var b := Button.new()
+	b.text = ""
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = Vector2(d, d)
+	b.size = Vector2(d, d)
+	var rad := int(d * 0.5)
+	b.add_theme_stylebox_override("normal", _round_style(Color(0.55, 0.55, 0.55, 0.30), Color(1, 1, 1, 0.32), rad))
+	b.add_theme_stylebox_override("hover", _round_style(Color(0.62, 0.62, 0.62, 0.36), Color(1, 1, 1, 0.40), rad))
+	b.add_theme_stylebox_override("pressed", _round_style(Color(0.85, 0.85, 0.85, 0.46), Color(1, 1, 1, 0.70), rad))
+	b.add_theme_stylebox_override("focus", _round_style(Color(0, 0, 0, 0), Color(0, 0, 0, 0), rad))
+	if icon is String:
+		var ic := _icon(icon, d * 0.56)
+		ic.position = Vector2(d * 0.22, d * 0.22)
+		ic.size = Vector2(d * 0.56, d * 0.56)
+		b.add_child(ic)
+	elif icon is Texture2D:
+		var tr := TextureRect.new()
+		tr.texture = icon
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		tr.position = Vector2(d * 0.24, d * 0.24)
+		tr.size = Vector2(d * 0.52, d * 0.52)
+		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(tr)
+	b.pressed.connect(cb)
+	if hold_down.is_valid():
+		b.button_down.connect(hold_down)
+	if hold_up.is_valid():
+		b.button_up.connect(hold_up)
+	return b
+
+func _round_style(bg: Color, border: Color, rad: int) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.border_color = border
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(rad)
+	return sb
+
+func _place_br(c: Control, x_right: float, y_bottom: float, d: float) -> void:
+	c.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	c.position = Vector2(-x_right, -y_bottom)
+	c.size = Vector2(d, d)
+
 func _build_touch_controls() -> void:
-	var touch := OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()
-	# joystick pad bottom-left (always shown; works with touch and mouse drag)
+	# left thumbstick (translucent pixel circles, like the pocket edition)
 	joy_pad = Control.new()
-	joy_pad.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	joy_pad.position = Vector2(20, -220)
-	joy_pad.custom_minimum_size = Vector2(150, 150)
-	joy_pad.size = Vector2(150, 150)
+	joy_pad.anchor_left = 0.0
+	joy_pad.anchor_top = 1.0
+	joy_pad.anchor_right = 0.0
+	joy_pad.anchor_bottom = 1.0
+	joy_pad.position = Vector2(22, -168)
+	joy_pad.size = Vector2(140, 140)
 	joy_pad.mouse_filter = Control.MOUSE_FILTER_STOP
 	joy_pad.gui_input.connect(_on_joy_input)
-	var bgp := Panel.new()
-	bgp.add_theme_stylebox_override("panel", _style(Color(0.1, 0.12, 0.16, 0.35), Color(1, 1, 1, 0.35), 2))
-	bgp.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bgp.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	joy_pad.add_child(bgp)
-	joy_knob = Panel.new()
-	joy_knob.add_theme_stylebox_override("panel", _style(Color(1, 1, 1, 0.55), Color(1, 1, 1, 0.9), 2))
-	joy_knob.position = Vector2(45, 45)
-	joy_knob.size = Vector2(60, 60)
-	joy_knob.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	joy_pad.add_child(joy_knob)
+	var ring := TextureRect.new()
+	ring.texture = _circle(140, Color(1, 1, 1, 0.10), Color(1, 1, 1, 0.34))
+	ring.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ring.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	ring.stretch_mode = TextureRect.STRETCH_SCALE
+	ring.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	joy_pad.add_child(ring)
+	var knob := TextureRect.new()
+	knob.texture = _circle(56, Color(1, 1, 1, 0.42), Color(1, 1, 1, 0.72))
+	knob.size = Vector2(56, 56)
+	knob.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	knob.stretch_mode = TextureRect.STRETCH_SCALE
+	knob.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	knob.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	knob.position = Vector2(42, 42)
+	joy_pad.add_child(knob)
+	joy_knob = knob
 	hud.add_child(joy_pad)
-	joy_pad.set_anchor(SIDE_BOTTOM, 1.0)
-	joy_pad.position = Vector2(20, -220)
-	# right side buttons
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 8)
-	col.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	col.position = Vector2(-330, -230)
-	col.size = Vector2(330, 220)
-	hud.add_child(col)
-	var r1 := HBoxContainer.new()
-	r1.alignment = BoxContainer.ALIGNMENT_END
-	r1.add_theme_constant_override("separation", 8)
-	col.add_child(r1)
-	var b_sneak := _btn("SNEAK", _toggle_sneak, Vector2(104, 62), 15)
-	r1.add_child(b_sneak)
-	var b_use := _btn("USE", _press_use, Vector2(96, 62), 15)
-	b_use.button_down.connect(func(): touch_use = true)
-	b_use.button_up.connect(func(): touch_use = false)
-	r1.add_child(b_use)
-	var b_jump := _btn("JUMP", _press_jump, Vector2(104, 62), 16)
-	b_jump.button_down.connect(func(): main.player.jump_held = true; main.player.request_jump())
-	b_jump.button_up.connect(func(): main.player.jump_held = false)
-	r1.add_child(b_jump)
-	var r2 := HBoxContainer.new()
-	r2.alignment = BoxContainer.ALIGNMENT_END
-	r2.add_theme_constant_override("separation", 8)
-	col.add_child(r2)
-	var b_sprint := _btn("SPRINT", _toggle_sprint, Vector2(104, 62), 15)
-	r2.add_child(b_sprint)
-	var b_place := _btn("PLACE", _press_place, Vector2(96, 62), 15)
-	r2.add_child(b_place)
-	var b_break := _btn("BREAK", func(): pass, Vector2(104, 62), 16)
-	b_break.button_down.connect(func(): touch_break = true)
-	b_break.button_up.connect(func(): touch_break = false)
-	r2.add_child(b_break)
-	# top-right menu buttons
-	var top := HBoxContainer.new()
-	top.add_theme_constant_override("separation", 6)
-	top.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	top.position = Vector2(-360, 8)
-	top.size = Vector2(352, 46)
-	hud.add_child(top)
-	top.add_child(_btn("BAG", func(): open_panel("inventory"), Vector2(78, 44), 14))
-	top.add_child(_btn("CRAFT", func(): open_panel("craft"), Vector2(84, 44), 14))
-	top.add_child(_btn("MENU", func(): open_panel("pause"), Vector2(84, 44), 14))
-	top.add_child(_btn("DEBUG", func(): toggle_debug(), Vector2(88, 44), 14))
-	if not touch:
-		# keyboard and mouse is the main input: keep the touch buttons visible but smaller hint
-		pass
+	# right-hand round translucent buttons, small, bottom right
+	var down_rows: Array = []
+	for i in range(UP_ARROW.size() - 1, -1, -1):
+		down_rows.append(UP_ARROW[i])
+	var b_break := _round_btn("slate_pickaxe", func(): pass, 50.0,
+		func(): touch_break = true, func(): touch_break = false)
+	_place_br(b_break, 202, 134, 50)
+	hud.add_child(b_break)
+	var b_place := _round_btn("umbrellawood_planks", _press_place, 50.0)
+	_place_br(b_place, 146, 134, 50)
+	hud.add_child(b_place)
+	var b_use := _round_btn("bread", _press_use, 50.0,
+		func(): touch_use = true, func(): touch_use = false)
+	_place_br(b_use, 90, 134, 50)
+	hud.add_child(b_use)
+	var b_sprint := _round_btn(_arrow_tex(SPRINT_ARROW), _toggle_sprint, 50.0)
+	_place_br(b_sprint, 202, 78, 50)
+	hud.add_child(b_sprint)
+	var b_sneak := _round_btn(_arrow_tex(down_rows), _toggle_sneak, 50.0)
+	_place_br(b_sneak, 146, 78, 50)
+	hud.add_child(b_sneak)
+	var b_jump := _round_btn(_arrow_tex(UP_ARROW), _press_jump, 58.0,
+		func(): main.player.jump_held = true; main.player.request_jump(), func(): main.player.jump_held = false)
+	_place_br(b_jump, 86, 70, 58)
+	hud.add_child(b_jump)
+	# top-right small translucent menu buttons
+	top_right = HBoxContainer.new()
+	top_right.add_theme_constant_override("separation", 4)
+	top_right.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	top_right.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(top_right)
+	for item in [
+		["BAG", func(): open_panel("inventory")],
+		["CRAFT", func(): open_panel("craft")],
+		["MENU", func(): open_panel("pause")],
+		["DBG", func(): toggle_debug()],
+	]:
+		var mb := Button.new()
+		mb.text = item[0]
+		mb.focus_mode = Control.FOCUS_NONE
+		mb.add_theme_font_override("font", _font())
+		mb.add_theme_font_size_override("font_size", 7)
+		mb.add_theme_color_override("font_color", Color(1, 1, 1, 0.92))
+		mb.add_theme_color_override("font_hover_color", Color(1, 1, 0.55))
+		mb.add_theme_color_override("font_pressed_color", Color(1, 1, 0.55))
+		mb.add_theme_stylebox_override("normal", _style(Color(0.10, 0.10, 0.10, 0.42), Color(1, 1, 1, 0.22), 1, 1))
+		mb.add_theme_stylebox_override("hover", _style(Color(0.16, 0.16, 0.16, 0.55), Color(1, 1, 1, 0.40), 1, 1))
+		mb.add_theme_stylebox_override("pressed", _style(Color(0.28, 0.28, 0.28, 0.60), Color(1, 1, 1, 0.60), 1, 1))
+		mb.custom_minimum_size = Vector2(50, 26)
+		mb.pressed.connect(item[1])
+		top_right.add_child(mb)
+	top_right.position = Vector2(-216, 6)
+	top_right.size = Vector2(212, 26)
+
+## Soft round texture drawn at low resolution and scaled up with nearest filtering.
+func _circle(d: int, fill: Color, ring: Color) -> ImageTexture:
+	var key := "circle_%d_%s_%s" % [d, str(fill), str(ring)]
+	if _art_cache.has(key):
+		return _art_cache[key]
+	var base := 27
+	var im := Image.create(base, base, false, Image.FORMAT_RGBA8)
+	im.fill(Color(0, 0, 0, 0))
+	var c := (base - 1) * 0.5
+	for y in base:
+		for x in base:
+			var dist := Vector2(x - c, y - c).length() / (base * 0.5)
+			if dist <= 1.0:
+				var col: Color = ring if dist > 0.86 else fill
+				col.a = col.a * clampf((1.0 - dist) * base * 0.5, 0.0, 1.0)
+				im.set_pixel(x, y, col)
+	im.resize(d, d, Image.INTERPOLATE_NEAREST)
+	var t := ImageTexture.create_from_image(im)
+	_art_cache[key] = t
+	return t
 
 func _toggle_sneak() -> void:
 	touch_sneak = not touch_sneak
@@ -351,7 +714,6 @@ func _joy_update(local_pos: Vector2) -> void:
 	var c := joy_pad.size * 0.5
 	var v := (local_pos - c) / (c.x - 12.0)
 	v = v.limit_length(1.0)
-	# small dead zone
 	if v.length() < 0.15:
 		v = Vector2.ZERO
 	_set_joy(v)
@@ -359,12 +721,13 @@ func _joy_update(local_pos: Vector2) -> void:
 func _set_joy(v: Vector2) -> void:
 	joy = v
 	if joy_knob != null:
-		joy_knob.position = joy_pad.size * 0.5 - joy_knob.size * 0.5 + v * (joy_pad.size.x * 0.5 - 34.0)
+		joy_knob.position = joy_pad.size * 0.5 - joy_knob.size * 0.5 + v * (joy_pad.size.x * 0.5 - 36.0)
 
 # --- panels --------------------------------------------------------------
 
 func _build_panel_layer() -> void:
 	panel_layer = Control.new()
+	panel_layer.theme = _ui_theme()
 	panel_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
 	panel_layer.mouse_filter = Control.MOUSE_FILTER_STOP
 	panel_layer.visible = false
@@ -380,14 +743,13 @@ func _build_panel_layer() -> void:
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel_layer.add_child(center)
 	var frame := PanelContainer.new()
-	frame.add_theme_stylebox_override("panel", _style(Color(0.10, 0.12, 0.17, 0.97), Color(0.75, 0.8, 0.9, 0.8), 2))
+	frame.add_theme_stylebox_override("panel", _style(Color(0.16, 0.16, 0.16, 0.97), Color(0.02, 0.02, 0.02), 4, 0))
 	frame.custom_minimum_size = Vector2(760, 560)
 	center.add_child(frame)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 8)
 	frame.add_child(v)
-	panel_title = Label.new()
-	panel_title.add_theme_font_size_override("font_size", 24)
+	panel_title = _label("Inventory", 22)
 	panel_title.text = "Inventory"
 	v.add_child(panel_title)
 	var sc := ScrollContainer.new()
@@ -403,6 +765,7 @@ func _build_panel_layer() -> void:
 
 func _build_death_layer() -> void:
 	death_layer = Control.new()
+	death_layer.theme = _ui_theme()
 	death_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	death_layer.visible = false
 	death_layer.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -419,13 +782,13 @@ func _build_death_layer() -> void:
 	center.add_child(v)
 	var l := Label.new()
 	l.text = "You fainted!"
-	l.add_theme_font_size_override("font_size", 40)
+	l.add_theme_font_size_override("font_size", _fs(40))
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(l)
 	var l2 := Label.new()
 	l2.text = "Your items stay at the marked spot for 10 minutes."
 	l2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l2.add_theme_font_size_override("font_size", 18)
+	l2.add_theme_font_size_override("font_size", _fs(18))
 	v.add_child(l2)
 	v.add_child(_btn("Respawn", func(): main.respawn_player(), Vector2(240, 60), 22))
 
@@ -485,7 +848,7 @@ func _item_button(slot_idx: int, s, selected: bool, sz := 56.0) -> Button:
 		cnt.position = Vector2(sz - 26.0, sz - 24.0)
 		cnt.size = Vector2(24, 20)
 		cnt.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		cnt.add_theme_font_size_override("font_size", 13)
+		cnt.add_theme_font_size_override("font_size", _fs(13))
 		cnt.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 		cnt.add_theme_constant_override("outline_size", 3)
 		b.add_child(cnt)
@@ -524,7 +887,7 @@ func _build_inventory() -> void:
 	panel_body.add_child(eq)
 	var eq_lbl := Label.new()
 	eq_lbl.text = "Armor and off hand:"
-	eq_lbl.add_theme_font_size_override("font_size", 15)
+	eq_lbl.add_theme_font_size_override("font_size", _fs(15))
 	eq.add_child(eq_lbl)
 	for piece in GState.ARMOR_SLOTS:
 		var k: String = state.armor[piece]
@@ -543,7 +906,7 @@ func _build_inventory() -> void:
 			l.text = piece.substr(0, 4).to_upper()
 			l.modulate = Color(1, 1, 1, 0.35)
 			l.position = Vector2(8, 18)
-			l.add_theme_font_size_override("font_size", 12)
+			l.add_theme_font_size_override("font_size", _fs(12))
 			b.add_child(l)
 		eq.add_child(b)
 	var ob := Button.new()
@@ -560,12 +923,12 @@ func _build_inventory() -> void:
 		ol.text = "OFF"
 		ol.modulate = Color(1, 1, 1, 0.35)
 		ol.position = Vector2(14, 18)
-		ol.add_theme_font_size_override("font_size", 12)
+		ol.add_theme_font_size_override("font_size", _fs(12))
 		ob.add_child(ol)
 	eq.add_child(ob)
 	# selection info and actions
 	var sel_lbl := Label.new()
-	sel_lbl.add_theme_font_size_override("font_size", 15)
+	sel_lbl.add_theme_font_size_override("font_size", _fs(15))
 	if inv_selected >= 0 and state.slots[inv_selected] != null:
 		var sk := str(state.slots[inv_selected]["key"])
 		var info: Dictionary = GData.entry.get(sk, {})
@@ -674,7 +1037,7 @@ func _build_pause() -> void:
 	panel_title.text = "Menu"
 	var l := Label.new()
 	l.text = "Seed %d   |   Mode: %s   |   Difficulty: %s" % [main.world.seed_value, state.mode, state.difficulty]
-	l.add_theme_font_size_override("font_size", 17)
+	l.add_theme_font_size_override("font_size", _fs(17))
 	panel_body.add_child(l)
 	var row1 := HBoxContainer.new()
 	row1.add_theme_constant_override("separation", 8)
@@ -698,7 +1061,7 @@ func _build_pause() -> void:
 	row3.add_child(_btn("New world (random seed)", func(): main.new_world(-1), Vector2(280, 50), 15))
 	row3.add_child(_btn("Respawn here", func(): main.respawn_player(), Vector2(180, 50), 15))
 	var help := Label.new()
-	help.add_theme_font_size_override("font_size", 14)
+	help.add_theme_font_size_override("font_size", _fs(14))
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	help.custom_minimum_size = Vector2(700, 0)
 	help.text = "Keys: WASD move, Space jump, Shift sneak, Ctrl sprint, E bag, C craft, Esc menu, 1-9 hotbar, Q drop, F5 camera, F3 debug, Tab sprint. Mouse: left mine/attack, right place/use. Touch: left stick, drag right to look, buttons BREAK (hold), PLACE, USE, JUMP, SNEAK, SPRINT."
@@ -731,7 +1094,7 @@ func _slider(label: String, lo: float, hi: float, val: float, cb: Callable) -> H
 	var l := Label.new()
 	l.text = label
 	l.custom_minimum_size = Vector2(240, 0)
-	l.add_theme_font_size_override("font_size", 16)
+	l.add_theme_font_size_override("font_size", _fs(16))
 	row.add_child(l)
 	var sl := HSlider.new()
 	sl.min_value = lo
