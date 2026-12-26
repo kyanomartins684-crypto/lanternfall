@@ -1,0 +1,4040 @@
+{
+ "version": 1,
+ "game": "Lanternfall",
+ "count": 260,
+ "stations": [
+  "Hand",
+  "Workbench",
+  "Kiln",
+  "Anvil",
+  "Loom",
+  "Stew Cauldron",
+  "Flask Stand",
+  "Rune Altar"
+ ],
+ "recipes": [
+  {
+   "id": 1,
+   "output": "umbrellawood_planks",
+   "count": 4,
+   "station": "hand",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "umbrellawood_log",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "output": "umbrellawood_stairs",
+   "count": 4,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "umbrellawood_planks",
+     "count": 6
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "output": "umbrellawood_slab",
+   "count": 6,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "umbrellawood_planks",
+     "count": 3
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "output": "umbrellawood_door",
+   "count": 3,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "umbrellawood_planks",
+     "count": 6
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "output": "umbrellawood_fence",
+   "count": 3,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "umbrellawood_planks",
+     "count": 4
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "output": "chalkbirch_planks",
+   "count": 4,
+   "station": "hand",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "chalkbirch_log",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "output": "chalkbirch_stairs",
+   "count": 4,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "chalkbirch_planks",
+     "count": 6
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "output": "chalkbirch_slab",
+   "count": 6,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "chalkbirch_planks",
+     "count": 3
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "output": "chalkbirch_door",
+   "count": 3,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "chalkbirch_planks",
+     "count": 6
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "output": "chalkbirch_fence",
+   "count": 3,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "chalkbirch_planks",
+     "count": 4
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "output": "frostpine_planks",
+   "count": 4,
+   "station": "hand",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "frostpine_log",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "output": "frostpine_stairs",
+   "count": 4,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "frostpine_planks",
+     "count": 6
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "output": "frostpine_slab",
+   "count": 6,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "frostpine_planks",
+     "count": 3
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "output": "frostpine_door",
+   "count": 3,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "frostpine_planks",
+     "count": 6
+    }
+   ]
+  },
+  {
+   "id": 15,
+   "output": "frostpine_fence",
+   "count": 3,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "frostpine_planks",
+     "count": 4
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": 16,
+   "output": "goldgrove_planks",
+   "count": 4,
+   "station": "hand",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "goldgrove_log",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 17,
+   "output": "goldgrove_stairs",
+   "count": 4,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "goldgrove_planks",
+     "count": 6
+    }
+   ]
+  },
+  {
+   "id": 18,
+   "output": "goldgrove_slab",
+   "count": 6,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "goldgrove_planks",
+     "count": 3
+    }
+   ]
+  },
+  {
+   "id": 19,
+   "output": "goldgrove_door",
+   "count": 3,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "goldgrove_planks",
+     "count": 6
+    }
+   ]
+  },
+  {
+   "id": 20,
+   "output": "goldgrove_fence",
+   "count": 3,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "goldgrove_planks",
+     "count": 4
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": 21,
+   "output": "fenwillow_planks",
+   "count": 4,
+   "station": "hand",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "fenwillow_log",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 22,
+   "output": "fenwillow_stairs",
+   "count": 4,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "fenwillow_planks",
+     "count": 6
+    }
+   ]
+  },
+  {
+   "id": 23,
+   "output": "fenwillow_slab",
+   "count": 6,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "fenwillow_planks",
+     "count": 3
+    }
+   ]
+  },
+  {
+   "id": 24,
+   "output": "fenwillow_door",
+   "count": 3,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "fenwillow_planks",
+     "count": 6
+    }
+   ]
+  },
+  {
+   "id": 25,
+   "output": "fenwillow_fence",
+   "count": 3,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "fenwillow_planks",
+     "count": 4
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": 26,
+   "output": "glasspalm_planks",
+   "count": 4,
+   "station": "hand",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "glasspalm_log",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 27,
+   "output": "glasspalm_stairs",
+   "count": 4,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "glasspalm_planks",
+     "count": 6
+    }
+   ]
+  },
+  {
+   "id": 28,
+   "output": "glasspalm_slab",
+   "count": 6,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "glasspalm_planks",
+     "count": 3
+    }
+   ]
+  },
+  {
+   "id": 29,
+   "output": "glasspalm_door",
+   "count": 3,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "glasspalm_planks",
+     "count": 6
+    }
+   ]
+  },
+  {
+   "id": 30,
+   "output": "glasspalm_fence",
+   "count": 3,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "glasspalm_planks",
+     "count": 4
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": 31,
+   "output": "cinderbark_planks",
+   "count": 4,
+   "station": "hand",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "cinderbark_log",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 32,
+   "output": "cinderbark_stairs",
+   "count": 4,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "cinderbark_planks",
+     "count": 6
+    }
+   ]
+  },
+  {
+   "id": 33,
+   "output": "cinderbark_slab",
+   "count": 6,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "cinderbark_planks",
+     "count": 3
+    }
+   ]
+  },
+  {
+   "id": 34,
+   "output": "cinderbark_door",
+   "count": 3,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "cinderbark_planks",
+     "count": 6
+    }
+   ]
+  },
+  {
+   "id": 35,
+   "output": "cinderbark_fence",
+   "count": 3,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "cinderbark_planks",
+     "count": 4
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": 36,
+   "output": "skywillow_planks",
+   "count": 4,
+   "station": "hand",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "skywillow_log",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 37,
+   "output": "skywillow_stairs",
+   "count": 4,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "skywillow_planks",
+     "count": 6
+    }
+   ]
+  },
+  {
+   "id": 38,
+   "output": "skywillow_slab",
+   "count": 6,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "skywillow_planks",
+     "count": 3
+    }
+   ]
+  },
+  {
+   "id": 39,
+   "output": "skywillow_door",
+   "count": 3,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "skywillow_planks",
+     "count": 6
+    }
+   ]
+  },
+  {
+   "id": 40,
+   "output": "skywillow_fence",
+   "count": 3,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "skywillow_planks",
+     "count": 4
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": 41,
+   "output": "cut_slate",
+   "count": 4,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "slate",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "id": 42,
+   "output": "slate_bricks",
+   "count": 4,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "cut_slate",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "id": 43,
+   "output": "slate_stairs",
+   "count": 4,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "cut_slate",
+     "count": 6
+    }
+   ]
+  },
+  {
+   "id": 44,
+   "output": "slate_slab",
+   "count": 6,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "cut_slate",
+     "count": 3
+    }
+   ]
+  },
+  {
+   "id": 45,
+   "output": "slate_wall",
+   "count": 6,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "cut_slate",
+     "count": 6
+    }
+   ]
+  },
+  {
+   "id": 46,
+   "output": "cut_deeprock",
+   "count": 4,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "deeprock",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "id": 47,
+   "output": "deeprock_bricks",
+   "count": 4,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "cut_deeprock",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "id": 48,
+   "output": "deeprock_stairs",
+   "count": 4,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "cut_deeprock",
+     "count": 6
+    }
+   ]
+  },
+  {
+   "id": 49,
+   "output": "deeprock_slab",
+   "count": 6,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "cut_deeprock",
+     "count": 3
+    }
+   ]
+  },
+  {
+   "id": 50,
+   "output": "deeprock_wall",
+   "count": 6,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "cut_deeprock",
+     "count": 6
+    }
+   ]
+  },
+  {
+   "id": 51,
+   "output": "cut_pale_sandstone",
+   "count": 4,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "pale_sand",
+     "count": 4
+    }
+   ],
+   "note": "Pressed and cut from Pale Sand."
+  },
+  {
+   "id": 52,
+   "output": "pale_sandstone_bricks",
+   "count": 4,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "cut_pale_sandstone",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "id": 53,
+   "output": "pale_sandstone_stairs",
+   "count": 4,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "cut_pale_sandstone",
+     "count": 6
+    }
+   ]
+  },
+  {
+   "id": 54,
+   "output": "pale_sandstone_slab",
+   "count": 6,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "cut_pale_sandstone",
+     "count": 3
+    }
+   ]
+  },
+  {
+   "id": 55,
+   "output": "pale_sandstone_wall",
+   "count": 6,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "cut_pale_sandstone",
+     "count": 6
+    }
+   ]
+  },
+  {
+   "id": 56,
+   "output": "cut_chalkstone",
+   "count": 4,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "brick",
+     "count": 4
+    },
+    {
+     "item": "bone_meal",
+     "count": 1
+    }
+   ],
+   "note": "Cut from Brick and Bone Meal lime."
+  },
+  {
+   "id": 57,
+   "output": "chalkstone_bricks",
+   "count": 4,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "cut_chalkstone",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "id": 58,
+   "output": "chalkstone_stairs",
+   "count": 4,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "cut_chalkstone",
+     "count": 6
+    }
+   ]
+  },
+  {
+   "id": 59,
+   "output": "chalkstone_slab",
+   "count": 6,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "cut_chalkstone",
+     "count": 3
+    }
+   ]
+  },
+  {
+   "id": 60,
+   "output": "chalkstone_wall",
+   "count": 6,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "cut_chalkstone",
+     "count": 6
+    }
+   ]
+  },
+  {
+   "id": 61,
+   "output": "cut_basalt",
+   "count": 4,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "basalt",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "id": 62,
+   "output": "basalt_bricks",
+   "count": 4,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "cut_basalt",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "id": 63,
+   "output": "basalt_stairs",
+   "count": 4,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "cut_basalt",
+     "count": 6
+    }
+   ]
+  },
+  {
+   "id": 64,
+   "output": "basalt_slab",
+   "count": 6,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "cut_basalt",
+     "count": 3
+    }
+   ]
+  },
+  {
+   "id": 65,
+   "output": "basalt_wall",
+   "count": 6,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "cut_basalt",
+     "count": 6
+    }
+   ]
+  },
+  {
+   "id": 66,
+   "output": "cut_lumenrock",
+   "count": 4,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "deeprock",
+     "count": 4
+    },
+    {
+     "item": "lumen_prism",
+     "count": 1
+    }
+   ],
+   "note": "Cut from Deeprock with a Lumen Prism."
+  },
+  {
+   "id": 67,
+   "output": "lumenrock_bricks",
+   "count": 4,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "cut_lumenrock",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "id": 68,
+   "output": "lumenrock_stairs",
+   "count": 4,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "cut_lumenrock",
+     "count": 6
+    }
+   ]
+  },
+  {
+   "id": 69,
+   "output": "lumenrock_slab",
+   "count": 6,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "cut_lumenrock",
+     "count": 3
+    }
+   ]
+  },
+  {
+   "id": 70,
+   "output": "lumenrock_wall",
+   "count": 6,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "cut_lumenrock",
+     "count": 6
+    }
+   ]
+  },
+  {
+   "id": 71,
+   "output": "copper_block",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "copper_ingot",
+     "count": 9
+    }
+   ]
+  },
+  {
+   "id": 72,
+   "output": "copper_ingot",
+   "count": 9,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "copper_block",
+     "count": 1
+    }
+   ],
+   "note": "Break the storage block back into materials."
+  },
+  {
+   "id": 73,
+   "output": "iron_block",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "iron_ingot",
+     "count": 9
+    }
+   ]
+  },
+  {
+   "id": 74,
+   "output": "iron_ingot",
+   "count": 9,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "iron_block",
+     "count": 1
+    }
+   ],
+   "note": "Break the storage block back into materials."
+  },
+  {
+   "id": 75,
+   "output": "silver_block",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "silver_ingot",
+     "count": 9
+    }
+   ]
+  },
+  {
+   "id": 76,
+   "output": "silver_ingot",
+   "count": 9,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "silver_block",
+     "count": 1
+    }
+   ],
+   "note": "Break the storage block back into materials."
+  },
+  {
+   "id": 77,
+   "output": "gold_block",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "gold_ingot",
+     "count": 9
+    }
+   ]
+  },
+  {
+   "id": 78,
+   "output": "gold_ingot",
+   "count": 9,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "gold_block",
+     "count": 1
+    }
+   ],
+   "note": "Break the storage block back into materials."
+  },
+  {
+   "id": 79,
+   "output": "azurite_block",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "azurite",
+     "count": 9
+    }
+   ]
+  },
+  {
+   "id": 80,
+   "output": "azurite",
+   "count": 9,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "azurite_block",
+     "count": 1
+    }
+   ],
+   "note": "Break the storage block back into materials."
+  },
+  {
+   "id": 81,
+   "output": "garnet_block",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "garnet",
+     "count": 9
+    }
+   ]
+  },
+  {
+   "id": 82,
+   "output": "garnet",
+   "count": 9,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "garnet_block",
+     "count": 1
+    }
+   ],
+   "note": "Break the storage block back into materials."
+  },
+  {
+   "id": 83,
+   "output": "stick",
+   "count": 4,
+   "station": "hand",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "umbrellawood_planks",
+     "count": 2
+    }
+   ],
+   "note": "Any planks work."
+  },
+  {
+   "id": 84,
+   "output": "torch",
+   "count": 4,
+   "station": "hand",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "stick",
+     "count": 1
+    },
+    {
+     "item": "coal",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 85,
+   "output": "bone_meal",
+   "count": 3,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "bone",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 86,
+   "output": "paper",
+   "count": 3,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "reedstalk",
+     "count": 3
+    }
+   ]
+  },
+  {
+   "id": 87,
+   "output": "book",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "paper",
+     "count": 3
+    },
+    {
+     "item": "hide",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 88,
+   "output": "empty_flask",
+   "count": 2,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "glass",
+     "count": 3
+    }
+   ]
+  },
+  {
+   "id": 89,
+   "output": "snowball",
+   "count": 4,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "snowpack",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 90,
+   "output": "workbench",
+   "count": 1,
+   "station": "hand",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "umbrellawood_planks",
+     "count": 4
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "note": "Any planks work."
+  },
+  {
+   "id": 91,
+   "output": "kiln",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "slate",
+     "count": 8
+    },
+    {
+     "item": "coal",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 92,
+   "output": "anvil",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "iron_ingot",
+     "count": 7
+    }
+   ]
+  },
+  {
+   "id": 93,
+   "output": "storage_crate",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "umbrellawood_planks",
+     "count": 8
+    },
+    {
+     "item": "stick",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 94,
+   "output": "bedroll",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "white_cloth",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": 95,
+   "output": "stew_cauldron",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "copper_ingot",
+     "count": 5
+    },
+    {
+     "item": "stick",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 96,
+   "output": "flask_stand",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "copper_ingot",
+     "count": 3
+    },
+    {
+     "item": "glass",
+     "count": 1
+    },
+    {
+     "item": "stick",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 97,
+   "output": "rune_altar",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "cut_slate",
+     "count": 4
+    },
+    {
+     "item": "azurite",
+     "count": 2
+    },
+    {
+     "item": "book",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 98,
+   "output": "loom",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "umbrellawood_planks",
+     "count": 4
+    },
+    {
+     "item": "stick",
+     "count": 2
+    },
+    {
+     "item": "thread",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 99,
+   "output": "lantern",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "torch",
+     "count": 1
+    },
+    {
+     "item": "copper_ingot",
+     "count": 4
+    },
+    {
+     "item": "glass",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": 100,
+   "output": "ladder",
+   "count": 3,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "stick",
+     "count": 7
+    }
+   ]
+  },
+  {
+   "id": 101,
+   "output": "sign",
+   "count": 3,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "umbrellawood_planks",
+     "count": 6
+    },
+    {
+     "item": "stick",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 102,
+   "output": "bookcase",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "umbrellawood_planks",
+     "count": 6
+    },
+    {
+     "item": "book",
+     "count": 3
+    }
+   ]
+  },
+  {
+   "id": 103,
+   "output": "hay_bale",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "moonwheat",
+     "count": 9
+    }
+   ]
+  },
+  {
+   "id": 104,
+   "output": "blast_keg",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "flint",
+     "count": 4
+    },
+    {
+     "item": "coal",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "id": 105,
+   "output": "rail",
+   "count": 16,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "iron_ingot",
+     "count": 6
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": 106,
+   "output": "booster_rail",
+   "count": 6,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "rail",
+     "count": 6
+    },
+    {
+     "item": "copper_ingot",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": 107,
+   "output": "copper_wire",
+   "count": 8,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "copper_ingot",
+     "count": 3
+    }
+   ]
+  },
+  {
+   "id": 108,
+   "output": "lever",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "stick",
+     "count": 1
+    },
+    {
+     "item": "pebblebed",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 109,
+   "output": "push_button",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "umbrellawood_planks",
+     "count": 1
+    },
+    {
+     "item": "pebblebed",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 110,
+   "output": "pressure_plate",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "umbrellawood_planks",
+     "count": 2
+    },
+    {
+     "item": "copper_ingot",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 111,
+   "output": "piston",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "umbrellawood_planks",
+     "count": 3
+    },
+    {
+     "item": "pebblebed",
+     "count": 4
+    },
+    {
+     "item": "copper_ingot",
+     "count": 1
+    },
+    {
+     "item": "iron_ingot",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 112,
+   "output": "lumen_lamp",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "torch",
+     "count": 1
+    },
+    {
+     "item": "glass",
+     "count": 2
+    },
+    {
+     "item": "copper_ingot",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 113,
+   "output": "timer_box",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "umbrellawood_planks",
+     "count": 2
+    },
+    {
+     "item": "copper_ingot",
+     "count": 2
+    },
+    {
+     "item": "copper_wire",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 114,
+   "output": "lumen_portal_core",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "voidglass",
+     "count": 4
+    },
+    {
+     "item": "azurite",
+     "count": 2
+    },
+    {
+     "item": "root_sigil",
+     "count": 1
+    }
+   ],
+   "note": "Needs the Root Sigil from the Rootwarden."
+  },
+  {
+   "id": 115,
+   "output": "aether_portal_core",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "voidglass",
+     "count": 4
+    },
+    {
+     "item": "lumen_shard",
+     "count": 2
+    },
+    {
+     "item": "frost_sigil",
+     "count": 1
+    }
+   ],
+   "note": "Needs the Frost Sigil from the Rimewarden."
+  },
+  {
+   "id": 116,
+   "output": "starfall_blade",
+   "count": 1,
+   "station": "rune_altar",
+   "kind": "enchant",
+   "inputs": [
+    {
+     "item": "star_sigil",
+     "count": 1
+    },
+    {
+     "item": "lumen_shard",
+     "count": 2
+    },
+    {
+     "item": "stick",
+     "count": 1
+    },
+    {
+     "item": "garnet",
+     "count": 1
+    }
+   ],
+   "note": "Needs the Star Sigil from the Aether Serpent."
+  },
+  {
+   "id": 117,
+   "output": "white_dye",
+   "count": 2,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "bone_meal",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 118,
+   "output": "slate_dye",
+   "count": 2,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "coal",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 119,
+   "output": "rose_dye",
+   "count": 2,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "emberbell",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 120,
+   "output": "gold_dye",
+   "count": 2,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "sunbloom",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 121,
+   "output": "fern_dye",
+   "count": 2,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "hanging_vines",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 122,
+   "output": "tide_dye",
+   "count": 2,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "skybell",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 123,
+   "output": "amber_dye",
+   "count": 2,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "rose_dye",
+     "count": 1
+    },
+    {
+     "item": "gold_dye",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 124,
+   "output": "moss_dye",
+   "count": 2,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "gold_dye",
+     "count": 1
+    },
+    {
+     "item": "fern_dye",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 125,
+   "output": "teal_dye",
+   "count": 2,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "tide_dye",
+     "count": 1
+    },
+    {
+     "item": "fern_dye",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 126,
+   "output": "violet_dye",
+   "count": 2,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "rose_dye",
+     "count": 1
+    },
+    {
+     "item": "tide_dye",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 127,
+   "output": "blossom_dye",
+   "count": 2,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "rose_dye",
+     "count": 1
+    },
+    {
+     "item": "white_dye",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 128,
+   "output": "sand_dye",
+   "count": 2,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "amber_dye",
+     "count": 1
+    },
+    {
+     "item": "slate_dye",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 129,
+   "output": "white_cloth",
+   "count": 4,
+   "station": "loom",
+   "kind": "loom",
+   "inputs": [
+    {
+     "item": "white_dye",
+     "count": 1
+    },
+    {
+     "item": "fleece",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "id": 130,
+   "output": "white_glass",
+   "count": 4,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "white_dye",
+     "count": 1
+    },
+    {
+     "item": "glass",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "id": 131,
+   "output": "slate_cloth",
+   "count": 4,
+   "station": "loom",
+   "kind": "loom",
+   "inputs": [
+    {
+     "item": "slate_dye",
+     "count": 1
+    },
+    {
+     "item": "fleece",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "id": 132,
+   "output": "slate_glass",
+   "count": 4,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "slate_dye",
+     "count": 1
+    },
+    {
+     "item": "glass",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "id": 133,
+   "output": "rose_cloth",
+   "count": 4,
+   "station": "loom",
+   "kind": "loom",
+   "inputs": [
+    {
+     "item": "rose_dye",
+     "count": 1
+    },
+    {
+     "item": "fleece",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "id": 134,
+   "output": "rose_glass",
+   "count": 4,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "rose_dye",
+     "count": 1
+    },
+    {
+     "item": "glass",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "id": 135,
+   "output": "amber_cloth",
+   "count": 4,
+   "station": "loom",
+   "kind": "loom",
+   "inputs": [
+    {
+     "item": "amber_dye",
+     "count": 1
+    },
+    {
+     "item": "fleece",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "id": 136,
+   "output": "amber_glass",
+   "count": 4,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "amber_dye",
+     "count": 1
+    },
+    {
+     "item": "glass",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "id": 137,
+   "output": "gold_cloth",
+   "count": 4,
+   "station": "loom",
+   "kind": "loom",
+   "inputs": [
+    {
+     "item": "gold_dye",
+     "count": 1
+    },
+    {
+     "item": "fleece",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "id": 138,
+   "output": "gold_glass",
+   "count": 4,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "gold_dye",
+     "count": 1
+    },
+    {
+     "item": "glass",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "id": 139,
+   "output": "moss_cloth",
+   "count": 4,
+   "station": "loom",
+   "kind": "loom",
+   "inputs": [
+    {
+     "item": "moss_dye",
+     "count": 1
+    },
+    {
+     "item": "fleece",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "id": 140,
+   "output": "moss_glass",
+   "count": 4,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "moss_dye",
+     "count": 1
+    },
+    {
+     "item": "glass",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "id": 141,
+   "output": "fern_cloth",
+   "count": 4,
+   "station": "loom",
+   "kind": "loom",
+   "inputs": [
+    {
+     "item": "fern_dye",
+     "count": 1
+    },
+    {
+     "item": "fleece",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "id": 142,
+   "output": "fern_glass",
+   "count": 4,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "fern_dye",
+     "count": 1
+    },
+    {
+     "item": "glass",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "id": 143,
+   "output": "teal_cloth",
+   "count": 4,
+   "station": "loom",
+   "kind": "loom",
+   "inputs": [
+    {
+     "item": "teal_dye",
+     "count": 1
+    },
+    {
+     "item": "fleece",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "id": 144,
+   "output": "teal_glass",
+   "count": 4,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "teal_dye",
+     "count": 1
+    },
+    {
+     "item": "glass",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "id": 145,
+   "output": "tide_cloth",
+   "count": 4,
+   "station": "loom",
+   "kind": "loom",
+   "inputs": [
+    {
+     "item": "tide_dye",
+     "count": 1
+    },
+    {
+     "item": "fleece",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "id": 146,
+   "output": "tide_glass",
+   "count": 4,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "tide_dye",
+     "count": 1
+    },
+    {
+     "item": "glass",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "id": 147,
+   "output": "violet_cloth",
+   "count": 4,
+   "station": "loom",
+   "kind": "loom",
+   "inputs": [
+    {
+     "item": "violet_dye",
+     "count": 1
+    },
+    {
+     "item": "fleece",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "id": 148,
+   "output": "violet_glass",
+   "count": 4,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "violet_dye",
+     "count": 1
+    },
+    {
+     "item": "glass",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "id": 149,
+   "output": "blossom_cloth",
+   "count": 4,
+   "station": "loom",
+   "kind": "loom",
+   "inputs": [
+    {
+     "item": "blossom_dye",
+     "count": 1
+    },
+    {
+     "item": "fleece",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "id": 150,
+   "output": "blossom_glass",
+   "count": 4,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "blossom_dye",
+     "count": 1
+    },
+    {
+     "item": "glass",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "id": 151,
+   "output": "sand_cloth",
+   "count": 4,
+   "station": "loom",
+   "kind": "loom",
+   "inputs": [
+    {
+     "item": "sand_dye",
+     "count": 1
+    },
+    {
+     "item": "fleece",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "id": 152,
+   "output": "sand_glass",
+   "count": 4,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "sand_dye",
+     "count": 1
+    },
+    {
+     "item": "glass",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "id": 153,
+   "output": "wooden_pickaxe",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "umbrellawood_planks",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "note": "Any planks work."
+  },
+  {
+   "id": 154,
+   "output": "wooden_axe",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "umbrellawood_planks",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "note": "Any planks work."
+  },
+  {
+   "id": 155,
+   "output": "wooden_shovel",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "umbrellawood_planks",
+     "count": 1
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "note": "Any planks work."
+  },
+  {
+   "id": 156,
+   "output": "wooden_hoe",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "umbrellawood_planks",
+     "count": 2
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "note": "Any planks work."
+  },
+  {
+   "id": 157,
+   "output": "wooden_sword",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "umbrellawood_planks",
+     "count": 2
+    },
+    {
+     "item": "stick",
+     "count": 1
+    }
+   ],
+   "note": "Any planks work."
+  },
+  {
+   "id": 158,
+   "output": "wooden_spear",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "umbrellawood_planks",
+     "count": 1
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ],
+   "note": "Any planks work."
+  },
+  {
+   "id": 159,
+   "output": "slate_pickaxe",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "pebblebed",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": 160,
+   "output": "slate_axe",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "pebblebed",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": 161,
+   "output": "slate_shovel",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "pebblebed",
+     "count": 1
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": 162,
+   "output": "slate_hoe",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "pebblebed",
+     "count": 2
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": 163,
+   "output": "slate_sword",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "pebblebed",
+     "count": 2
+    },
+    {
+     "item": "stick",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 164,
+   "output": "slate_spear",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "pebblebed",
+     "count": 1
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": 165,
+   "output": "copper_pickaxe",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "copper_ingot",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": 166,
+   "output": "copper_axe",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "copper_ingot",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": 167,
+   "output": "copper_shovel",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "copper_ingot",
+     "count": 1
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": 168,
+   "output": "copper_hoe",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "copper_ingot",
+     "count": 2
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": 169,
+   "output": "copper_sword",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "copper_ingot",
+     "count": 2
+    },
+    {
+     "item": "stick",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 170,
+   "output": "copper_spear",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "copper_ingot",
+     "count": 1
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": 171,
+   "output": "iron_pickaxe",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "iron_ingot",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": 172,
+   "output": "iron_axe",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "iron_ingot",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": 173,
+   "output": "iron_shovel",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "iron_ingot",
+     "count": 1
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": 174,
+   "output": "iron_hoe",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "iron_ingot",
+     "count": 2
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": 175,
+   "output": "iron_sword",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "iron_ingot",
+     "count": 2
+    },
+    {
+     "item": "stick",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 176,
+   "output": "iron_spear",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "iron_ingot",
+     "count": 1
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": 177,
+   "output": "azurite_pickaxe",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "azurite",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": 178,
+   "output": "azurite_axe",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "azurite",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": 179,
+   "output": "azurite_shovel",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "azurite",
+     "count": 1
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": 180,
+   "output": "azurite_hoe",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "azurite",
+     "count": 2
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": 181,
+   "output": "azurite_sword",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "azurite",
+     "count": 2
+    },
+    {
+     "item": "stick",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 182,
+   "output": "azurite_spear",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "azurite",
+     "count": 1
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": 183,
+   "output": "lumen_pickaxe",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "lumen_shard",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": 184,
+   "output": "lumen_axe",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "lumen_shard",
+     "count": 3
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": 185,
+   "output": "lumen_shovel",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "lumen_shard",
+     "count": 1
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": 186,
+   "output": "lumen_hoe",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "lumen_shard",
+     "count": 2
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": 187,
+   "output": "lumen_sword",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "lumen_shard",
+     "count": 2
+    },
+    {
+     "item": "stick",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 188,
+   "output": "lumen_spear",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "lumen_shard",
+     "count": 1
+    },
+    {
+     "item": "stick",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": 189,
+   "output": "hide_hood",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "hide",
+     "count": 5
+    }
+   ]
+  },
+  {
+   "id": 190,
+   "output": "hide_coat",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "hide",
+     "count": 8
+    }
+   ]
+  },
+  {
+   "id": 191,
+   "output": "hide_leggings",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "hide",
+     "count": 7
+    }
+   ]
+  },
+  {
+   "id": 192,
+   "output": "hide_boots",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "hide",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "id": 193,
+   "output": "copper_hood",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "copper_ingot",
+     "count": 5
+    }
+   ]
+  },
+  {
+   "id": 194,
+   "output": "copper_coat",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "copper_ingot",
+     "count": 8
+    }
+   ]
+  },
+  {
+   "id": 195,
+   "output": "copper_leggings",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "copper_ingot",
+     "count": 7
+    }
+   ]
+  },
+  {
+   "id": 196,
+   "output": "copper_boots",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "copper_ingot",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "id": 197,
+   "output": "iron_hood",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "iron_ingot",
+     "count": 5
+    }
+   ]
+  },
+  {
+   "id": 198,
+   "output": "iron_coat",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "iron_ingot",
+     "count": 8
+    }
+   ]
+  },
+  {
+   "id": 199,
+   "output": "iron_leggings",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "iron_ingot",
+     "count": 7
+    }
+   ]
+  },
+  {
+   "id": 200,
+   "output": "iron_boots",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "iron_ingot",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "id": 201,
+   "output": "silver_hood",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "silver_ingot",
+     "count": 5
+    }
+   ]
+  },
+  {
+   "id": 202,
+   "output": "silver_coat",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "silver_ingot",
+     "count": 8
+    }
+   ]
+  },
+  {
+   "id": 203,
+   "output": "silver_leggings",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "silver_ingot",
+     "count": 7
+    }
+   ]
+  },
+  {
+   "id": 204,
+   "output": "silver_boots",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "silver_ingot",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "id": 205,
+   "output": "azurite_hood",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "azurite",
+     "count": 5
+    }
+   ]
+  },
+  {
+   "id": 206,
+   "output": "azurite_coat",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "azurite",
+     "count": 8
+    }
+   ]
+  },
+  {
+   "id": 207,
+   "output": "azurite_leggings",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "azurite",
+     "count": 7
+    }
+   ]
+  },
+  {
+   "id": 208,
+   "output": "azurite_boots",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "azurite",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "id": 209,
+   "output": "lumen_hood",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "lumen_shard",
+     "count": 5
+    }
+   ]
+  },
+  {
+   "id": 210,
+   "output": "lumen_coat",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "lumen_shard",
+     "count": 8
+    }
+   ]
+  },
+  {
+   "id": 211,
+   "output": "lumen_leggings",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "lumen_shard",
+     "count": 7
+    }
+   ]
+  },
+  {
+   "id": 212,
+   "output": "lumen_boots",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "lumen_shard",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "id": 213,
+   "output": "bow",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "stick",
+     "count": 3
+    },
+    {
+     "item": "thread",
+     "count": 3
+    }
+   ]
+  },
+  {
+   "id": 214,
+   "output": "arrow",
+   "count": 4,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "flint",
+     "count": 1
+    },
+    {
+     "item": "stick",
+     "count": 1
+    },
+    {
+     "item": "feather",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 215,
+   "output": "fire_arrow",
+   "count": 4,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "arrow",
+     "count": 4
+    },
+    {
+     "item": "coal",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 216,
+   "output": "shield",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "umbrellawood_planks",
+     "count": 6
+    },
+    {
+     "item": "iron_ingot",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": 217,
+   "output": "fishing_rod",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "stick",
+     "count": 3
+    },
+    {
+     "item": "thread",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": 218,
+   "output": "empty_pail",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "copper_ingot",
+     "count": 3
+    }
+   ]
+  },
+  {
+   "id": 219,
+   "output": "fire_striker",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "iron_ingot",
+     "count": 1
+    },
+    {
+     "item": "flint",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 220,
+   "output": "shears",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "iron_ingot",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": 221,
+   "output": "compass",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "iron_ingot",
+     "count": 4
+    },
+    {
+     "item": "copper_ingot",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 222,
+   "output": "clock",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "gold_ingot",
+     "count": 4
+    },
+    {
+     "item": "copper_wire",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 223,
+   "output": "map",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "paper",
+     "count": 4
+    },
+    {
+     "item": "compass",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 224,
+   "output": "spyglass",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "copper_ingot",
+     "count": 2
+    },
+    {
+     "item": "glass",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": 225,
+   "output": "saddle",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "hide",
+     "count": 3
+    },
+    {
+     "item": "iron_ingot",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": 226,
+   "output": "lead_rope",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "thread",
+     "count": 4
+    },
+    {
+     "item": "slime_gel",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 227,
+   "output": "name_tag",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "paper",
+     "count": 1
+    },
+    {
+     "item": "iron_ingot",
+     "count": 1
+    },
+    {
+     "item": "thread",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 228,
+   "output": "boat",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "umbrellawood_planks",
+     "count": 5
+    }
+   ]
+  },
+  {
+   "id": 229,
+   "output": "rail_cart",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "iron_ingot",
+     "count": 5
+    }
+   ]
+  },
+  {
+   "id": 230,
+   "output": "glider_wings",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "fleece",
+     "count": 4
+    },
+    {
+     "item": "stick",
+     "count": 6
+    },
+    {
+     "item": "thread",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "id": 231,
+   "output": "grapple_hook",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "iron_ingot",
+     "count": 3
+    },
+    {
+     "item": "copper_ingot",
+     "count": 2
+    },
+    {
+     "item": "thread",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": 232,
+   "output": "copper_ingot",
+   "count": 1,
+   "station": "kiln",
+   "kind": "smelt",
+   "inputs": [
+    {
+     "item": "raw_copper",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 233,
+   "output": "iron_ingot",
+   "count": 1,
+   "station": "kiln",
+   "kind": "smelt",
+   "inputs": [
+    {
+     "item": "raw_iron",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 234,
+   "output": "silver_ingot",
+   "count": 1,
+   "station": "kiln",
+   "kind": "smelt",
+   "inputs": [
+    {
+     "item": "raw_silver",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 235,
+   "output": "gold_ingot",
+   "count": 1,
+   "station": "kiln",
+   "kind": "smelt",
+   "inputs": [
+    {
+     "item": "raw_gold",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 236,
+   "output": "glass",
+   "count": 1,
+   "station": "kiln",
+   "kind": "smelt",
+   "inputs": [
+    {
+     "item": "pale_sand",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 237,
+   "output": "brick",
+   "count": 1,
+   "station": "kiln",
+   "kind": "smelt",
+   "inputs": [
+    {
+     "item": "clay_ball",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 238,
+   "output": "slate",
+   "count": 1,
+   "station": "kiln",
+   "kind": "smelt",
+   "inputs": [
+    {
+     "item": "pebblebed",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 239,
+   "output": "roast_meat",
+   "count": 1,
+   "station": "kiln",
+   "kind": "cook",
+   "inputs": [
+    {
+     "item": "raw_meat",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 240,
+   "output": "roast_fowl",
+   "count": 1,
+   "station": "kiln",
+   "kind": "cook",
+   "inputs": [
+    {
+     "item": "raw_fowl",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 241,
+   "output": "cooked_glimmerfish",
+   "count": 1,
+   "station": "kiln",
+   "kind": "cook",
+   "inputs": [
+    {
+     "item": "glimmerfish",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 242,
+   "output": "baked_potato",
+   "count": 1,
+   "station": "kiln",
+   "kind": "cook",
+   "inputs": [
+    {
+     "item": "potato",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 243,
+   "output": "bread",
+   "count": 1,
+   "station": "kiln",
+   "kind": "cook",
+   "inputs": [
+    {
+     "item": "moonwheat",
+     "count": 3
+    }
+   ]
+  },
+  {
+   "id": 244,
+   "output": "pumpkin_pie",
+   "count": 1,
+   "station": "kiln",
+   "kind": "cook",
+   "inputs": [
+    {
+     "item": "pumpkin",
+     "count": 1
+    },
+    {
+     "item": "sugar",
+     "count": 1
+    },
+    {
+     "item": "egg",
+     "count": 1
+    },
+    {
+     "item": "moonwheat",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 245,
+   "output": "cookie",
+   "count": 1,
+   "station": "kiln",
+   "kind": "cook",
+   "inputs": [
+    {
+     "item": "moonwheat",
+     "count": 2
+    },
+    {
+     "item": "sugar",
+     "count": 1
+    },
+    {
+     "item": "egg",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 246,
+   "output": "cheese",
+   "count": 1,
+   "station": "kiln",
+   "kind": "cook",
+   "inputs": [
+    {
+     "item": "milk_flask",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "id": 247,
+   "output": "sugar",
+   "count": 1,
+   "station": "workbench",
+   "kind": "craft",
+   "inputs": [
+    {
+     "item": "moonwheat",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 248,
+   "output": "glowcap_stew",
+   "count": 1,
+   "station": "stew_cauldron",
+   "kind": "cook",
+   "inputs": [
+    {
+     "item": "glowcap",
+     "count": 2
+    },
+    {
+     "item": "russcap",
+     "count": 1
+    },
+    {
+     "item": "empty_flask",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 249,
+   "output": "garden_stew",
+   "count": 1,
+   "station": "stew_cauldron",
+   "kind": "cook",
+   "inputs": [
+    {
+     "item": "sunroot",
+     "count": 1
+    },
+    {
+     "item": "potato",
+     "count": 1
+    },
+    {
+     "item": "moonwheat",
+     "count": 1
+    },
+    {
+     "item": "empty_flask",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": 250,
+   "output": "healing_potion",
+   "count": 1,
+   "station": "flask_stand",
+   "kind": "brew",
+   "inputs": [
+    {
+     "item": "empty_flask",
+     "count": 1
+    },
+    {
+     "item": "amberberry",
+     "count": 1
+    }
+   ],
+   "note": "Fill the Empty Flask with Water at the Flask Stand first."
+  },
+  {
+   "id": 251,
+   "output": "swiftness_potion",
+   "count": 1,
+   "station": "flask_stand",
+   "kind": "brew",
+   "inputs": [
+    {
+     "item": "empty_flask",
+     "count": 1
+    },
+    {
+     "item": "sugar",
+     "count": 1
+    }
+   ],
+   "note": "Fill the Empty Flask with Water at the Flask Stand first."
+  },
+  {
+   "id": 252,
+   "output": "leaping_potion",
+   "count": 1,
+   "station": "flask_stand",
+   "kind": "brew",
+   "inputs": [
+    {
+     "item": "empty_flask",
+     "count": 1
+    },
+    {
+     "item": "slime_gel",
+     "count": 1
+    }
+   ],
+   "note": "Fill the Empty Flask with Water at the Flask Stand first."
+  },
+  {
+   "id": 253,
+   "output": "strength_potion",
+   "count": 1,
+   "station": "flask_stand",
+   "kind": "brew",
+   "inputs": [
+    {
+     "item": "empty_flask",
+     "count": 1
+    },
+    {
+     "item": "honey",
+     "count": 1
+    }
+   ],
+   "note": "Fill the Empty Flask with Water at the Flask Stand first."
+  },
+  {
+   "id": 254,
+   "output": "night_sight_potion",
+   "count": 1,
+   "station": "flask_stand",
+   "kind": "brew",
+   "inputs": [
+    {
+     "item": "empty_flask",
+     "count": 1
+    },
+    {
+     "item": "glow_eel",
+     "count": 1
+    }
+   ],
+   "note": "Fill the Empty Flask with Water at the Flask Stand first."
+  },
+  {
+   "id": 255,
+   "output": "water_breath_potion",
+   "count": 1,
+   "station": "flask_stand",
+   "kind": "brew",
+   "inputs": [
+    {
+     "item": "empty_flask",
+     "count": 1
+    },
+    {
+     "item": "glimmerfish",
+     "count": 1
+    }
+   ],
+   "note": "Fill the Empty Flask with Water at the Flask Stand first."
+  },
+  {
+   "id": 256,
+   "output": "fireward_potion",
+   "count": 1,
+   "station": "flask_stand",
+   "kind": "brew",
+   "inputs": [
+    {
+     "item": "empty_flask",
+     "count": 1
+    },
+    {
+     "item": "snowball",
+     "count": 1
+    }
+   ],
+   "note": "Fill the Empty Flask with Water at the Flask Stand first."
+  },
+  {
+   "id": 257,
+   "output": "stoneskin_potion",
+   "count": 1,
+   "station": "flask_stand",
+   "kind": "brew",
+   "inputs": [
+    {
+     "item": "empty_flask",
+     "count": 1
+    },
+    {
+     "item": "pebblebed",
+     "count": 1
+    }
+   ],
+   "note": "Fill the Empty Flask with Water at the Flask Stand first."
+  },
+  {
+   "id": 258,
+   "output": "feather_potion",
+   "count": 1,
+   "station": "flask_stand",
+   "kind": "brew",
+   "inputs": [
+    {
+     "item": "empty_flask",
+     "count": 1
+    },
+    {
+     "item": "feather",
+     "count": 1
+    }
+   ],
+   "note": "Fill the Empty Flask with Water at the Flask Stand first."
+  },
+  {
+   "id": 259,
+   "output": "poison_flask",
+   "count": 1,
+   "station": "flask_stand",
+   "kind": "brew",
+   "inputs": [
+    {
+     "item": "empty_flask",
+     "count": 1
+    },
+    {
+     "item": "venom_sac",
+     "count": 1
+    }
+   ],
+   "note": "Fill the Empty Flask with Water at the Flask Stand first."
+  },
+  {
+   "id": 260,
+   "output": "stamina_tonic",
+   "count": 1,
+   "station": "flask_stand",
+   "kind": "brew",
+   "inputs": [
+    {
+     "item": "empty_flask",
+     "count": 1
+    },
+    {
+     "item": "emberbeet",
+     "count": 1
+    }
+   ],
+   "note": "Fill the Empty Flask with Water at the Flask Stand first."
+  }
+ ]
+}

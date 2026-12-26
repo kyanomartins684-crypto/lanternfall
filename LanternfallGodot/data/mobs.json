@@ -1,0 +1,1590 @@
+{
+ "version": 1,
+ "game": "Lanternfall",
+ "shared_by": [
+  "LanternfallGodot",
+  "Lanternfall (Swift/Metal)"
+ ],
+ "count": 21,
+ "mobs": [
+  {
+   "id": 1,
+   "key": "puffram",
+   "name": "Puffram",
+   "category": "passive",
+   "biomes": [
+    "amber_meadows",
+    "umbrella_woods",
+    "glass_dunes",
+    "frostspine",
+    "goldturf_wilds"
+   ],
+   "spawn_time": "any",
+   "spawn_light": "day or night (sky 7+)",
+   "model": {
+    "description": "round woolly body 12x10x14, short legs, curled horns",
+    "pixels_per_block": 16,
+    "height_px": 24,
+    "parts": [
+     {
+      "name": "body",
+      "size_px": [
+       12,
+       10,
+       14
+      ]
+     },
+     {
+      "name": "head",
+      "size_px": [
+       6,
+       6,
+       7
+      ]
+     },
+     {
+      "name": "leg",
+      "size_px": [
+       3,
+       5,
+       3
+      ]
+     },
+     {
+      "name": "horn",
+      "size_px": [
+       2,
+       3,
+       2
+      ]
+     }
+    ]
+   },
+   "colours": "cream #F5F0E6, face #5A4636",
+   "health": 10,
+   "speed": 2.0,
+   "damage": 0,
+   "sight_range": 8,
+   "states": [
+    "idle",
+    "wander",
+    "flee",
+    "return"
+   ],
+   "drops": [
+    {
+     "item": "fleece",
+     "count": 1,
+     "chance": 1.0
+    },
+    {
+     "item": "raw_meat",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "animation": "grazes; head dips, tail wiggles",
+   "special": "Grazes grass; flees for 4 s when hit. Shear for Fleece.",
+   "tameable": true,
+   "mountable": false,
+   "breed_item": "moonwheat"
+  },
+  {
+   "id": 2,
+   "key": "mosshog",
+   "name": "Mosshog",
+   "category": "mount",
+   "biomes": [
+    "amber_meadows",
+    "umbrella_woods",
+    "mistfen"
+   ],
+   "spawn_time": "any",
+   "spawn_light": "day (sky 9+)",
+   "model": {
+    "description": "wide body 14x12x20, moss on back",
+    "pixels_per_block": 16,
+    "height_px": 24,
+    "parts": [
+     {
+      "name": "body",
+      "size_px": [
+       14,
+       12,
+       20
+      ]
+     },
+     {
+      "name": "head",
+      "size_px": [
+       8,
+       8,
+       8
+      ]
+     },
+     {
+      "name": "leg",
+      "size_px": [
+       4,
+       6,
+       4
+      ]
+     },
+     {
+      "name": "moss_patch",
+      "size_px": [
+       14,
+       2,
+       16
+      ]
+     },
+     {
+      "name": "horn",
+      "size_px": [
+       2,
+       3,
+       2
+      ]
+     }
+    ]
+   },
+   "colours": "brown #6B4A32, moss #5E8C3A",
+   "health": 20,
+   "speed": 2.4,
+   "damage": 0,
+   "sight_range": 8,
+   "states": [
+    "idle",
+    "wander",
+    "flee",
+    "return"
+   ],
+   "drops": [
+    {
+     "item": "hide",
+     "count": 1,
+     "chance": 1.0
+    },
+    {
+     "item": "raw_meat",
+     "count": 1,
+     "chance": 1.0
+    },
+    {
+     "item": "milk_flask",
+     "count": 1,
+     "chance": 1.0,
+     "note": "Milk a Mosshog with an Empty Pail."
+    }
+   ],
+   "animation": "heavy slow sway",
+   "special": "Tame with Moonwheat and a Saddle to ride. Use an Empty Pail to milk a female.",
+   "tameable": true,
+   "mountable": true,
+   "breed_item": "moonwheat",
+   "ride_speed": 5.2
+  },
+  {
+   "id": 3,
+   "key": "sunfowl",
+   "name": "Sunfowl",
+   "category": "passive",
+   "biomes": [
+    "amber_meadows",
+    "umbrella_woods",
+    "glass_dunes",
+    "goldturf_wilds",
+    "tidewake_sea"
+   ],
+   "spawn_time": "day",
+   "spawn_light": "day (sky 9+)",
+   "model": {
+    "description": "small body 6x6x8, big tail",
+    "pixels_per_block": 16,
+    "height_px": 24,
+    "parts": [
+     {
+      "name": "body",
+      "size_px": [
+       6,
+       6,
+       8
+      ]
+     },
+     {
+      "name": "head",
+      "size_px": [
+       4,
+       4,
+       4
+      ]
+     },
+     {
+      "name": "tail",
+      "size_px": [
+       5,
+       6,
+       3
+      ]
+     },
+     {
+      "name": "wing",
+      "size_px": [
+       2,
+       4,
+       6
+      ]
+     },
+     {
+      "name": "beak",
+      "size_px": [
+       2,
+       2,
+       2
+      ]
+     }
+    ]
+   },
+   "colours": "orange #E8913A, beak #FFD23F",
+   "health": 5,
+   "speed": 2.2,
+   "damage": 0,
+   "sight_range": 8,
+   "states": [
+    "idle",
+    "wander",
+    "flee",
+    "return"
+   ],
+   "drops": [
+    {
+     "item": "feather",
+     "count": 1,
+     "chance": 1.0
+    },
+    {
+     "item": "raw_fowl",
+     "count": 1,
+     "chance": 1.0
+    },
+    {
+     "item": "egg",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "animation": "head bobs, wings flap when falling",
+   "special": "Head bobs and wings flap when falling. Lays Eggs in a nest.",
+   "tameable": false,
+   "mountable": false,
+   "breed_item": "meadow_seeds"
+  },
+  {
+   "id": 4,
+   "key": "amberhart",
+   "name": "Amberhart",
+   "category": "mount",
+   "biomes": [
+    "umbrella_woods",
+    "goldturf_wilds"
+   ],
+   "spawn_time": "any",
+   "spawn_light": "day (sky 7+)",
+   "model": {
+    "description": "slim body 10x10x18, leaf antlers",
+    "pixels_per_block": 16,
+    "height_px": 24,
+    "parts": [
+     {
+      "name": "body",
+      "size_px": [
+       10,
+       10,
+       18
+      ]
+     },
+     {
+      "name": "neck",
+      "size_px": [
+       4,
+       8,
+       4
+      ]
+     },
+     {
+      "name": "head",
+      "size_px": [
+       5,
+       5,
+       7
+      ]
+     },
+     {
+      "name": "leg",
+      "size_px": [
+       2,
+       9,
+       2
+      ]
+     },
+     {
+      "name": "antler",
+      "size_px": [
+       8,
+       8,
+       2
+      ]
+     }
+    ]
+   },
+   "colours": "tan #B98A5E",
+   "health": 25,
+   "speed": 2.6,
+   "damage": 0,
+   "sight_range": 10,
+   "states": [
+    "idle",
+    "wander",
+    "flee",
+    "return"
+   ],
+   "drops": [
+    {
+     "item": "hide",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "animation": "gallop with legs in pairs",
+   "special": "Gallops with legs in pairs. Tame with Amberberry and a Saddle to ride fast and jump higher.",
+   "tameable": true,
+   "mountable": true,
+   "breed_item": "amberberry",
+   "ride_speed": 5.6,
+   "jump_boost": 0.25
+  },
+  {
+   "id": 5,
+   "key": "fenfox",
+   "name": "Fenfox",
+   "category": "pet",
+   "biomes": [
+    "umbrella_woods",
+    "goldturf_wilds"
+   ],
+   "spawn_time": "any",
+   "spawn_light": "day (sky 7+)",
+   "model": {
+    "description": "small fox shape, huge ears",
+    "pixels_per_block": 16,
+    "height_px": 24,
+    "parts": [
+     {
+      "name": "body",
+      "size_px": [
+       7,
+       6,
+       11
+      ]
+     },
+     {
+      "name": "head",
+      "size_px": [
+       6,
+       5,
+       6
+      ]
+     },
+     {
+      "name": "ear",
+      "size_px": [
+       2,
+       4,
+       2
+      ]
+     },
+     {
+      "name": "tail",
+      "size_px": [
+       3,
+       3,
+       7
+      ]
+     },
+     {
+      "name": "leg",
+      "size_px": [
+       2,
+       4,
+       2
+      ]
+     }
+    ]
+   },
+   "colours": "rust #C9632B, white tip",
+   "health": 14,
+   "speed": 3.4,
+   "damage": 0,
+   "sight_range": 10,
+   "states": [
+    "idle",
+    "wander",
+    "flee",
+    "return"
+   ],
+   "drops": [],
+   "animation": "tail wags, sits, ears twitch",
+   "special": "Tail wags, sits and twitches ears. Tame with Amberberry; follows and fetches dropped items.",
+   "tameable": true,
+   "mountable": false,
+   "breed_item": "amberberry",
+   "pet_slots": 0
+  },
+  {
+   "id": 6,
+   "key": "rimecat",
+   "name": "Rimecat",
+   "category": "guard",
+   "biomes": [
+    "frostspine"
+   ],
+   "spawn_time": "any",
+   "spawn_light": "day (sky 7+)",
+   "model": {
+    "description": "stocky cat, thick paws",
+    "pixels_per_block": 16,
+    "height_px": 24,
+    "parts": [
+     {
+      "name": "body",
+      "size_px": [
+       10,
+       8,
+       16
+      ]
+     },
+     {
+      "name": "head",
+      "size_px": [
+       7,
+       7,
+       7
+      ]
+     },
+     {
+      "name": "leg",
+      "size_px": [
+       3,
+       5,
+       5
+      ]
+     },
+     {
+      "name": "tail",
+      "size_px": [
+       2,
+       2,
+       10
+      ]
+     }
+    ]
+   },
+   "colours": "white #EEF3F8, blue eyes",
+   "health": 30,
+   "speed": 3.2,
+   "damage": 4,
+   "sight_range": 12,
+   "states": [
+    "idle",
+    "wander",
+    "flee",
+    "return"
+   ],
+   "drops": [],
+   "animation": "crouch then pounce",
+   "special": "Crouches, then pounces. Guards its owner against hostile mobs.",
+   "tameable": true,
+   "mountable": false,
+   "breed_item": "glimmerfish",
+   "attack_cooldown": 1.2
+  },
+  {
+   "id": 7,
+   "key": "boghopper",
+   "name": "Boghopper",
+   "category": "passive",
+   "biomes": [
+    "mistfen",
+    "goldturf_wilds"
+   ],
+   "spawn_time": "any",
+   "spawn_light": "any",
+   "model": {
+    "description": "flat frog body 8x5x8",
+    "pixels_per_block": 16,
+    "height_px": 24,
+    "parts": [
+     {
+      "name": "body",
+      "size_px": [
+       8,
+       5,
+       8
+      ]
+     },
+     {
+      "name": "head",
+      "size_px": [
+       6,
+       4,
+       6
+      ]
+     },
+     {
+      "name": "leg",
+      "size_px": [
+       2,
+       4,
+       2
+      ]
+     }
+    ]
+   },
+   "colours": "olive #7C9A3C",
+   "health": 6,
+   "speed": 1.6,
+   "damage": 0,
+   "sight_range": 6,
+   "states": [
+    "idle",
+    "wander",
+    "flee",
+    "return"
+   ],
+   "drops": [
+    {
+     "item": "slime_gel",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "animation": "squash, stretch, leap",
+   "special": "Squashes, stretches and leaps 2 blocks.",
+   "tameable": false,
+   "mountable": false,
+   "swims": true,
+   "jump_height": 2.2
+  },
+  {
+   "id": 8,
+   "key": "glimmerfin",
+   "name": "Glimmerfin",
+   "category": "fish",
+   "biomes": [
+    "tidewake_sea",
+    "amber_meadows",
+    "mistfen",
+    "goldturf_wilds"
+   ],
+   "spawn_time": "any",
+   "spawn_light": "any",
+   "model": {
+    "description": "fish with fan tail",
+    "pixels_per_block": 16,
+    "height_px": 24,
+    "parts": [
+     {
+      "name": "body",
+      "size_px": [
+       3,
+       6,
+       8
+      ]
+     },
+     {
+      "name": "tail",
+      "size_px": [
+       1,
+       6,
+       4
+      ]
+     }
+    ]
+   },
+   "colours": "silver blue #8FA7B8",
+   "health": 3,
+   "speed": 2.2,
+   "damage": 0,
+   "sight_range": 6,
+   "states": [
+    "idle",
+    "wander",
+    "return"
+   ],
+   "drops": [
+    {
+     "item": "glimmerfish",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "animation": "body wave side to side",
+   "special": "Body waves side to side. Bites a Fishing Rod in the water.",
+   "tameable": false,
+   "mountable": false,
+   "aquatic": true
+  },
+  {
+   "id": 9,
+   "key": "lumen_eel",
+   "name": "Lumen Eel",
+   "category": "fish",
+   "biomes": [
+    "tidewake_sea"
+   ],
+   "spawn_time": "any",
+   "spawn_light": "any",
+   "model": {
+    "description": "long 5 segment body",
+    "pixels_per_block": 16,
+    "height_px": 24,
+    "parts": [
+     {
+      "name": "segment",
+      "size_px": [
+       4,
+       4,
+       6
+      ]
+     }
+    ]
+   },
+   "colours": "teal #2FBFAE, glowing spots",
+   "health": 12,
+   "speed": 2.6,
+   "damage": 2,
+   "sight_range": 8,
+   "states": [
+    "idle",
+    "wander",
+    "return"
+   ],
+   "drops": [
+    {
+     "item": "glow_eel",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "animation": "segments follow in a wave",
+   "special": "Five segments follow the head in a wave. Glowing spots light the water. Shocks on contact.",
+   "tameable": false,
+   "mountable": false,
+   "attack_cooldown": 1.5,
+   "aquatic": true,
+   "segments": 5
+  },
+  {
+   "id": 10,
+   "key": "tinkerfolk",
+   "name": "Tinkerfolk",
+   "category": "trader",
+   "biomes": [
+    "amber_meadows",
+    "umbrella_woods",
+    "glass_dunes",
+    "frostspine",
+    "mistfen",
+    "goldturf_wilds",
+    "cinder_reach"
+   ],
+   "spawn_time": "day",
+   "spawn_light": "any",
+   "model": {
+    "description": "1.7 blocks tall, apron, round hood",
+    "pixels_per_block": 16,
+    "height_px": 24,
+    "parts": [
+     {
+      "name": "leg",
+      "size_px": [
+       4,
+       12,
+       4
+      ]
+     },
+     {
+      "name": "torso",
+      "size_px": [
+       8,
+       10,
+       5
+      ]
+     },
+     {
+      "name": "head",
+      "size_px": [
+       8,
+       8,
+       8
+      ]
+     },
+     {
+      "name": "hood",
+      "size_px": [
+       9,
+       5,
+       9
+      ]
+     },
+     {
+      "name": "apron",
+      "size_px": [
+       7,
+       8,
+       1
+      ]
+     },
+     {
+      "name": "arm",
+      "size_px": [
+       3,
+       9,
+       3
+      ]
+     }
+    ]
+   },
+   "colours": "role coloured clothes",
+   "health": 20,
+   "speed": 1.8,
+   "damage": 0,
+   "sight_range": 10,
+   "states": [
+    "idle",
+    "wander",
+    "return"
+   ],
+   "drops": [],
+   "animation": "waves, nods, works at bench",
+   "special": "Waves, nods and works at a bench. Trades goods; each role has its own clothes colour.",
+   "tameable": false,
+   "mountable": false,
+   "despawn": false
+  },
+  {
+   "id": 11,
+   "key": "hollowling",
+   "name": "Hollowling",
+   "category": "hostile",
+   "biomes": [
+    "amber_meadows",
+    "umbrella_woods",
+    "glass_dunes",
+    "frostspine",
+    "mistfen",
+    "goldturf_wilds",
+    "tidewake_sea",
+    "cinder_reach"
+   ],
+   "spawn_time": "night",
+   "spawn_light": "sky 7 or less, or block light 7 or less",
+   "model": {
+    "description": "short shadow imp, long arms",
+    "pixels_per_block": 16,
+    "height_px": 24,
+    "parts": [
+     {
+      "name": "body",
+      "size_px": [
+       7,
+       9,
+       5
+      ]
+     },
+     {
+      "name": "head",
+      "size_px": [
+       6,
+       6,
+       6
+      ]
+     },
+     {
+      "name": "arm",
+      "size_px": [
+       6,
+       3,
+       3
+      ]
+     },
+     {
+      "name": "eye",
+      "size_px": [
+       2,
+       2,
+       1
+      ]
+     }
+    ]
+   },
+   "colours": "ink #2A2438, yellow eyes",
+   "health": 16,
+   "speed": 2.9,
+   "damage": 3,
+   "sight_range": 16,
+   "states": [
+    "idle",
+    "wander",
+    "flee",
+    "chase",
+    "attack",
+    "return"
+   ],
+   "drops": [
+    {
+     "item": "coal",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "animation": "scurries, arm swipe",
+   "special": "Scuttles low and swipes with long arms. Burns in daylight.",
+   "attack_cooldown": 1.0,
+   "ranged": false
+  },
+  {
+   "id": 12,
+   "key": "rattlebone",
+   "name": "Rattlebone",
+   "category": "hostile",
+   "biomes": [
+    "umbrella_woods",
+    "frostspine",
+    "glass_dunes",
+    "mistfen",
+    "goldturf_wilds",
+    "cinder_reach"
+   ],
+   "spawn_time": "any",
+   "spawn_light": "block light 7 or less",
+   "model": {
+    "description": "thin skeleton with mossy helmet",
+    "pixels_per_block": 16,
+    "height_px": 24,
+    "parts": [
+     {
+      "name": "leg",
+      "size_px": [
+       3,
+       11,
+       3
+      ]
+     },
+     {
+      "name": "ribs",
+      "size_px": [
+       7,
+       8,
+       4
+      ]
+     },
+     {
+      "name": "head",
+      "size_px": [
+       6,
+       6,
+       6
+      ]
+     },
+     {
+      "name": "helmet",
+      "size_px": [
+       7,
+       4,
+       7
+      ]
+     },
+     {
+      "name": "arm",
+      "size_px": [
+       3,
+       9,
+       3
+      ]
+     }
+    ]
+   },
+   "colours": "bone #E8E2CC",
+   "health": 20,
+   "speed": 2.2,
+   "damage": 4,
+   "sight_range": 16,
+   "states": [
+    "idle",
+    "wander",
+    "flee",
+    "chase",
+    "attack",
+    "return"
+   ],
+   "drops": [
+    {
+     "item": "bone",
+     "count": 1,
+     "chance": 1.0
+    },
+    {
+     "item": "arrow",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "animation": "draws bow, rattles when hit",
+   "special": "Draws a bow after a 0.6 s warning draw; rattles when hit.",
+   "attack_cooldown": 1.8,
+   "ranged": true,
+   "arrow_damage": 4,
+   "cave": true
+  },
+  {
+   "id": 13,
+   "key": "webfang",
+   "name": "Webfang",
+   "category": "hostile",
+   "biomes": [
+    "umbrella_woods",
+    "frostspine",
+    "mistfen",
+    "goldturf_wilds",
+    "cinder_reach"
+   ],
+   "spawn_time": "any",
+   "spawn_light": "block light 7 or less",
+   "model": {
+    "description": "eight legged low body",
+    "pixels_per_block": 16,
+    "height_px": 24,
+    "parts": [
+     {
+      "name": "body",
+      "size_px": [
+       10,
+       6,
+       8
+      ]
+     },
+     {
+      "name": "head",
+      "size_px": [
+       6,
+       5,
+       5
+      ]
+     },
+     {
+      "name": "leg",
+      "size_px": [
+       1,
+       7,
+       1
+      ]
+     }
+    ]
+   },
+   "colours": "charcoal #333138, violet marks",
+   "health": 18,
+   "speed": 3.0,
+   "damage": 4,
+   "sight_range": 14,
+   "states": [
+    "idle",
+    "wander",
+    "flee",
+    "chase",
+    "attack",
+    "return"
+   ],
+   "drops": [
+    {
+     "item": "thread",
+     "count": 1,
+     "chance": 1.0
+    },
+    {
+     "item": "venom_sac",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "animation": "legs alternate in two groups",
+   "special": "Legs alternate in two groups. Bites poison for 4 s. Climbs walls.",
+   "attack_cooldown": 1.2,
+   "poison": true,
+   "cave": true
+  },
+  {
+   "id": 14,
+   "key": "cinderling",
+   "name": "Cinderling",
+   "category": "hostile",
+   "biomes": [
+    "cinder_reach"
+   ],
+   "spawn_time": "any",
+   "spawn_light": "any",
+   "model": {
+    "description": "floating body, flame crest",
+    "pixels_per_block": 16,
+    "height_px": 24,
+    "parts": [
+     {
+      "name": "body",
+      "size_px": [
+       8,
+       8,
+       8
+      ]
+     },
+     {
+      "name": "crest",
+      "size_px": [
+       4,
+       6,
+       4
+      ]
+     },
+     {
+      "name": "arm",
+      "size_px": [
+       3,
+       5,
+       3
+      ]
+     }
+    ]
+   },
+   "colours": "orange #F2641B",
+   "health": 18,
+   "speed": 2.5,
+   "damage": 4,
+   "sight_range": 16,
+   "states": [
+    "idle",
+    "wander",
+    "flee",
+    "chase",
+    "attack",
+    "return"
+   ],
+   "drops": [
+    {
+     "item": "ember_core",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "animation": "bobs, spins before throwing fire",
+   "special": "Bobs and spins for 0.7 s before throwing a fireball. Set on fire by water; immune to lava and fire.",
+   "attack_cooldown": 2.2,
+   "ranged": true,
+   "projectile": "fireball",
+   "projectile_damage": 5,
+   "fireproof": true,
+   "floats": true
+  },
+  {
+   "id": 15,
+   "key": "lumenling",
+   "name": "Lumenling",
+   "category": "hostile",
+   "biomes": [
+    "lumen_deeps"
+   ],
+   "spawn_time": "any",
+   "spawn_light": "any",
+   "model": {
+    "description": "floating crystal cluster",
+    "pixels_per_block": 16,
+    "height_px": 24,
+    "parts": [
+     {
+      "name": "core",
+      "size_px": [
+       7,
+       7,
+       7
+      ]
+     },
+     {
+      "name": "shard",
+      "size_px": [
+       3,
+       8,
+       3
+      ]
+     }
+    ]
+   },
+   "colours": "violet #C77DFF",
+   "health": 24,
+   "speed": 2.4,
+   "damage": 5,
+   "sight_range": 14,
+   "states": [
+    "idle",
+    "wander",
+    "flee",
+    "chase",
+    "attack",
+    "return"
+   ],
+   "drops": [
+    {
+     "item": "lumen_prism",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "animation": "shards orbit, burst forward",
+   "special": "Six crystal shards orbit the core. Spins up, then bursts one shard forward.",
+   "attack_cooldown": 1.6,
+   "projectile": "shard",
+   "projectile_damage": 5,
+   "floats": true
+  },
+  {
+   "id": 16,
+   "key": "aetherwing",
+   "name": "Aetherwing",
+   "category": "hostile",
+   "biomes": [
+    "aether_sky"
+   ],
+   "spawn_time": "any",
+   "spawn_light": "any",
+   "model": {
+    "description": "large bird, four wings",
+    "pixels_per_block": 16,
+    "height_px": 24,
+    "parts": [
+     {
+      "name": "body",
+      "size_px": [
+       9,
+       7,
+       14
+      ]
+     },
+     {
+      "name": "head",
+      "size_px": [
+       6,
+       6,
+       6
+      ]
+     },
+     {
+      "name": "wing",
+      "size_px": [
+       14,
+       2,
+       8
+      ]
+     },
+     {
+      "name": "tail",
+      "size_px": [
+       3,
+       3,
+       9
+      ]
+     }
+    ]
+   },
+   "colours": "pale blue #A8E6FF",
+   "health": 28,
+   "speed": 4.0,
+   "damage": 5,
+   "sight_range": 20,
+   "states": [
+    "idle",
+    "wander",
+    "flee",
+    "chase",
+    "attack",
+    "return"
+   ],
+   "drops": [
+    {
+     "item": "sky_plume",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "animation": "circles then dives",
+   "special": "Circles overhead, then dives after a 0.6 s wing-spread warning.",
+   "attack_cooldown": 2.0,
+   "flies": true
+  },
+  {
+   "id": 17,
+   "key": "rootwarden",
+   "name": "Rootwarden",
+   "category": "boss",
+   "biomes": [
+    "umbrella_woods"
+   ],
+   "spawn_time": "any",
+   "spawn_light": "any",
+   "model": {
+    "description": "4 block tall root giant",
+    "pixels_per_block": 16,
+    "height_px": 64,
+    "parts": [
+     {
+      "name": "leg",
+      "size_px": [
+       8,
+       20,
+       8
+      ]
+     },
+     {
+      "name": "torso",
+      "size_px": [
+       18,
+       20,
+       12
+      ]
+     },
+     {
+      "name": "head",
+      "size_px": [
+       10,
+       9,
+       10
+      ]
+     },
+     {
+      "name": "arm",
+      "size_px": [
+       7,
+       24,
+       7
+      ]
+     },
+     {
+      "name": "root_spike",
+      "size_px": [
+       4,
+       12,
+       4
+      ]
+     }
+    ]
+   },
+   "colours": "bark #5C4A3A, green eyes",
+   "health": 300,
+   "speed": 2.2,
+   "damage": 8,
+   "sight_range": 24,
+   "states": [
+    "idle",
+    "wander",
+    "flee",
+    "chase",
+    "attack",
+    "return"
+   ],
+   "drops": [
+    {
+     "item": "root_sigil",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "animation": "ground slam, root spikes; red glow warns",
+   "special": "Phases 1-3. Ground slam (warning: raises both arms, red glow 0.8 s); root spikes in a line after a stomp. Enraged below 25% health. Immune to knockback.",
+   "attack_cooldown": 2.4,
+   "boss": true,
+   "arena": "forest_ruin",
+   "immune_knockback": true,
+   "height_blocks": 4
+  },
+  {
+   "id": 18,
+   "key": "rimewarden",
+   "name": "Rimewarden",
+   "category": "boss",
+   "biomes": [
+    "frostspine"
+   ],
+   "spawn_time": "any",
+   "spawn_light": "any",
+   "model": {
+    "description": "5 block ice golem",
+    "pixels_per_block": 16,
+    "height_px": 80,
+    "parts": [
+     {
+      "name": "leg",
+      "size_px": [
+       9,
+       24,
+       9
+      ]
+     },
+     {
+      "name": "torso",
+      "size_px": [
+       22,
+       24,
+       14
+      ]
+     },
+     {
+      "name": "head",
+      "size_px": [
+       11,
+       10,
+       11
+      ]
+     },
+     {
+      "name": "arm",
+      "size_px": [
+       8,
+       28,
+       8
+      ]
+     },
+     {
+      "name": "core",
+      "size_px": [
+       6,
+       6,
+       6
+      ]
+     }
+    ]
+   },
+   "colours": "ice #BFE9FF, core #3563D9",
+   "health": 450,
+   "speed": 1.9,
+   "damage": 10,
+   "sight_range": 26,
+   "states": [
+    "idle",
+    "wander",
+    "flee",
+    "chase",
+    "attack",
+    "return"
+   ],
+   "drops": [
+    {
+     "item": "frost_sigil",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "animation": "slow punches, ice throw, core opens as weak point",
+   "special": "Phases 1-3. Slow punches with a 1.0 s wind-up; throws ice chunks. The blue core opens for 4 s as the weak point after the ice throw; double damage while open.",
+   "attack_cooldown": 2.8,
+   "boss": true,
+   "arena": "frozen_arena",
+   "immune_knockback": true,
+   "height_blocks": 5
+  },
+  {
+   "id": 19,
+   "key": "aether_serpent",
+   "name": "Aether Serpent",
+   "category": "boss",
+   "biomes": [
+    "aether_sky"
+   ],
+   "spawn_time": "any",
+   "spawn_light": "any",
+   "model": {
+    "description": "16 segment flying serpent",
+    "pixels_per_block": 16,
+    "height_px": 24,
+    "parts": [
+     {
+      "name": "segment",
+      "size_px": [
+       8,
+       8,
+       10
+      ]
+     }
+    ]
+   },
+   "colours": "navy #20305C, stars #FFF1A8",
+   "health": 600,
+   "speed": 3.4,
+   "damage": 9,
+   "sight_range": 32,
+   "states": [
+    "idle",
+    "wander",
+    "flee",
+    "chase",
+    "attack",
+    "return"
+   ],
+   "drops": [
+    {
+     "item": "star_sigil",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "animation": "coils, dives, star rain",
+   "special": "Phases 1-3. Coils around the temple, dives across the platform after a 0.8 s head glow, and calls star rain in phase 3. 16 segments follow the head.",
+   "attack_cooldown": 2.0,
+   "swims_in_air": true,
+   "segments": 16,
+   "boss": true,
+   "arena": "sky_temple",
+   "immune_knockback": true
+  },
+  {
+   "id": 20,
+   "key": "lanternfly",
+   "name": "Lanternfly",
+   "category": "ambient",
+   "biomes": [
+    "amber_meadows",
+    "umbrella_woods",
+    "mistfen",
+    "goldturf_wilds"
+   ],
+   "spawn_time": "night",
+   "spawn_light": "sky 7 or less",
+   "model": {
+    "description": "small glowing body 4x4x6, glow sac, two wing pairs",
+    "pixels_per_block": 16,
+    "height_px": 24,
+    "parts": [
+     {
+      "name": "body",
+      "size_px": [
+       4,
+       4,
+       6
+      ]
+     },
+     {
+      "name": "glow_sac",
+      "size_px": [
+       5,
+       5,
+       5
+      ]
+     },
+     {
+      "name": "wing",
+      "size_px": [
+       7,
+       1,
+       4
+      ]
+     }
+    ]
+   },
+   "colours": "amber #FFE47A, body #5A4636",
+   "health": 4,
+   "speed": 1.8,
+   "damage": 0,
+   "sight_range": 6,
+   "states": [
+    "idle",
+    "wander",
+    "return"
+   ],
+   "drops": [
+    {
+     "item": "lumen_prism",
+     "count": 1,
+     "chance": 0.2
+    }
+   ],
+   "animation": "wings flutter, glow pulses softly",
+   "special": "Drifts in small swarms and lights the grass around it. Catches Lanternfly in a Glass Flask using a net-like swing; drops Lumen Prism 20%.",
+   "tameable": false,
+   "mountable": false,
+   "flies": true,
+   "native": true
+  },
+  {
+   "id": 21,
+   "key": "gloom_moth",
+   "name": "Gloom Moth",
+   "category": "ambient",
+   "biomes": [
+    "umbrella_woods",
+    "mistfen",
+    "goldturf_wilds"
+   ],
+   "spawn_time": "night",
+   "spawn_light": "block light 7 or less",
+   "model": {
+    "description": "dusty moth, wide wings 12x8, feathery antennae",
+    "pixels_per_block": 16,
+    "height_px": 24,
+    "parts": [
+     {
+      "name": "body",
+      "size_px": [
+       5,
+       5,
+       7
+      ]
+     },
+     {
+      "name": "wing",
+      "size_px": [
+       12,
+       1,
+       8
+      ]
+     },
+     {
+      "name": "antenna",
+      "size_px": [
+       6,
+       1,
+       1
+      ]
+     }
+    ]
+   },
+   "colours": "violet #6E5A8C, wings #C9B8E8",
+   "health": 6,
+   "speed": 2.2,
+   "damage": 0,
+   "sight_range": 6,
+   "states": [
+    "idle",
+    "wander",
+    "return"
+   ],
+   "drops": [
+    {
+     "item": "thread",
+     "count": 1,
+     "chance": 0.5
+    }
+   ],
+   "animation": "wing flaps slow, antenna twitch, rises toward light",
+   "special": "Flies to block light at night. Drops Thread 50%.",
+   "tameable": false,
+   "mountable": false,
+   "flies": true,
+   "native": true
+  }
+ ]
+}

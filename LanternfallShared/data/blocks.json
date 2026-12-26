@@ -1,0 +1,6717 @@
+{
+ "version": 1,
+ "game": "Lanternfall",
+ "shared_by": [
+  "LanternfallGodot",
+  "Lanternfall (Swift/Metal)"
+ ],
+ "count": 198,
+ "blocks": [
+  {
+   "id": 1,
+   "key": "mossturf",
+   "name": "Mossturf",
+   "category": "terrain",
+   "use": "ground of meadows; spreads to Loam.",
+   "colors": {
+    "main": "#5FAE3E",
+    "shadow": "#47822E",
+    "deep_shadow": "#345F22",
+    "light": "#6DC847",
+    "highlight": "#7BE250"
+   },
+   "texture": "green speckled top, grass fringe on brown sides; 16x16 pixels, light from the top left.",
+   "hardness": 1,
+   "tool": "shovel",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "mossturf",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Generates naturally in the world, in the biome or rock layer that suits it.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Meadow Turf",
+   "crafted": false
+  },
+  {
+   "id": 2,
+   "key": "loam",
+   "name": "Loam",
+   "category": "terrain",
+   "use": "basic ground; farming.",
+   "colors": {
+    "main": "#8A5A35",
+    "shadow": "#674327",
+    "deep_shadow": "#4B311D",
+    "light": "#9E673C",
+    "highlight": "#B37544"
+   },
+   "texture": "brown grain with pebbles; 16x16 pixels, light from the top left.",
+   "hardness": 1,
+   "tool": "shovel",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "loam",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Generates naturally in the world, in the biome or rock layer that suits it.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Loam",
+   "crafted": false
+  },
+  {
+   "id": 3,
+   "key": "tilled_loam",
+   "name": "Tilled Loam",
+   "category": "terrain",
+   "use": "grows crops.",
+   "colors": {
+    "main": "#6B4228",
+    "shadow": "#50311E",
+    "deep_shadow": "#3A2416",
+    "light": "#7B4B2E",
+    "highlight": "#8B5534"
+   },
+   "texture": "dark furrows; 16x16 pixels, light from the top left.",
+   "hardness": 1,
+   "tool": "shovel",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "tilled_loam",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Generates naturally in the world, in the biome or rock layer that suits it.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Tilled Loam",
+   "crafted": false
+  },
+  {
+   "id": 4,
+   "key": "trail_earth",
+   "name": "Trail Earth",
+   "category": "terrain",
+   "use": "village paths.",
+   "colors": {
+    "main": "#A8834F",
+    "shadow": "#7E623B",
+    "deep_shadow": "#5C482B",
+    "light": "#C1965A",
+    "highlight": "#DAAA66"
+   },
+   "texture": "flat packed tan; 16x16 pixels, light from the top left.",
+   "hardness": 1,
+   "tool": "shovel",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "trail_earth",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Generates naturally in the world, in the biome or rock layer that suits it.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Trail Earth",
+   "crafted": false
+  },
+  {
+   "id": 5,
+   "key": "slate",
+   "name": "Slate",
+   "category": "stone",
+   "use": "main underground rock; drops Rubble.",
+   "colors": {
+    "main": "#808488",
+    "shadow": "#606366",
+    "deep_shadow": "#46484A",
+    "light": "#93979C",
+    "highlight": "#A6ABB0"
+   },
+   "texture": "soft grey blotches; 16x16 pixels, light from the top left.",
+   "hardness": 1,
+   "tool": "any",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "slate",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Kiln: 1x Pebblebed -> 1x Slate",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Greystone",
+   "crafted": true
+  },
+  {
+   "id": 6,
+   "key": "pebblebed",
+   "name": "Pebblebed",
+   "category": "stone",
+   "use": "building; smelts into Greystone.",
+   "colors": {
+    "main": "#70747A",
+    "shadow": "#54575B",
+    "deep_shadow": "#3D3F43",
+    "light": "#80858C",
+    "highlight": "#91969E"
+   },
+   "texture": "rounded grey stones, dark gaps; 16x16 pixels, light from the top left.",
+   "hardness": 1,
+   "tool": "any",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "pebblebed",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Generates naturally in the world, in the biome or rock layer that suits it.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Rubble",
+   "crafted": false
+  },
+  {
+   "id": 7,
+   "key": "mossy_pebblebed",
+   "name": "Mossy Pebblebed",
+   "category": "stone",
+   "use": "ruin decoration.",
+   "colors": {
+    "main": "#66775A",
+    "shadow": "#4C5943",
+    "deep_shadow": "#384131",
+    "light": "#758867",
+    "highlight": "#849A75"
+   },
+   "texture": "rubble with green patches; 16x16 pixels, light from the top left.",
+   "hardness": 1,
+   "tool": "any",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "mossy_pebblebed",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Generates naturally in the world, in the biome or rock layer that suits it.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Mossy Rubble",
+   "crafted": false
+  },
+  {
+   "id": 8,
+   "key": "deeprock",
+   "name": "Deeprock",
+   "category": "stone",
+   "use": "hard rock in deep caves.",
+   "colors": {
+    "main": "#3E4048",
+    "shadow": "#2E3036",
+    "deep_shadow": "#222327",
+    "light": "#474952",
+    "highlight": "#50535D"
+   },
+   "texture": "dark layered streaks; 16x16 pixels, light from the top left.",
+   "hardness": 1,
+   "tool": "any",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "deeprock",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Generates naturally in the world, in the biome or rock layer that suits it.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Deeprock",
+   "crafted": false
+  },
+  {
+   "id": 9,
+   "key": "understone",
+   "name": "Understone",
+   "category": "stone",
+   "use": "unbreakable world floor.",
+   "colors": {
+    "main": "#1D1D22",
+    "shadow": "#151519",
+    "deep_shadow": "#0F0F12",
+    "light": "#212127",
+    "highlight": "#25252C"
+   },
+   "texture": "jagged black and grey; 16x16 pixels, light from the top left.",
+   "hardness": "unbreakable",
+   "tool": "none",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [],
+   "obtain": "Generates at the bottom of the world.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Bedstone",
+   "crafted": false
+  },
+  {
+   "id": 10,
+   "key": "pale_sand",
+   "name": "Pale Sand",
+   "category": "terrain",
+   "use": "falls; smelts into Clear Glass.",
+   "colors": {
+    "main": "#E3CF8E",
+    "shadow": "#AA9B6A",
+    "deep_shadow": "#7C714E",
+    "light": "#FFEEA3",
+    "highlight": "#FFFFB8"
+   },
+   "texture": "fine pale grain; 16x16 pixels, light from the top left.",
+   "hardness": 1,
+   "tool": "shovel",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": true,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "pale_sand",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Generates naturally in the world, in the biome or rock layer that suits it.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Dune Sand",
+   "crafted": false
+  },
+  {
+   "id": 11,
+   "key": "rust_sand",
+   "name": "Rust Sand",
+   "category": "terrain",
+   "use": "falls; volcanic shores.",
+   "colors": {
+    "main": "#B8602F",
+    "shadow": "#8A4823",
+    "deep_shadow": "#653419",
+    "light": "#D36E36",
+    "highlight": "#EF7C3D"
+   },
+   "texture": "fine rust grain; 16x16 pixels, light from the top left.",
+   "hardness": 1,
+   "tool": "shovel",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": true,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "rust_sand",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Generates naturally in the world, in the biome or rock layer that suits it.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Red Sand",
+   "crafted": false
+  },
+  {
+   "id": 12,
+   "key": "gravelbed",
+   "name": "Gravelbed",
+   "category": "terrain",
+   "use": "falls; sometimes drops Flint.",
+   "colors": {
+    "main": "#8D8780",
+    "shadow": "#696560",
+    "deep_shadow": "#4D4A46",
+    "light": "#A29B93",
+    "highlight": "#B7AFA6"
+   },
+   "texture": "mixed small pebbles; 16x16 pixels, light from the top left.",
+   "hardness": 1,
+   "tool": "shovel",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": true,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "gravelbed",
+     "count": 1,
+     "chance": 1.0
+    },
+    {
+     "item": "flint",
+     "count": 1,
+     "chance": 0.1
+    }
+   ],
+   "obtain": "Generates naturally in the world, in the biome or rock layer that suits it.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Gravel Bed",
+   "crafted": false
+  },
+  {
+   "id": 13,
+   "key": "clay",
+   "name": "Clay",
+   "category": "terrain",
+   "use": "drops Clay Lumps.",
+   "colors": {
+    "main": "#9AA3B3",
+    "shadow": "#737A86",
+    "deep_shadow": "#545962",
+    "light": "#B1BBCD",
+    "highlight": "#C8D3E8"
+   },
+   "texture": "smooth blue grey; 16x16 pixels, light from the top left.",
+   "hardness": 1,
+   "tool": "shovel",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "clay_ball",
+     "count": 4,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Generates naturally in the world, in the biome or rock layer that suits it.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "River Clay",
+   "crafted": false
+  },
+  {
+   "id": 14,
+   "key": "fen_mud",
+   "name": "Fen Mud",
+   "category": "terrain",
+   "use": "slows walking.",
+   "colors": {
+    "main": "#4A3B30",
+    "shadow": "#372C24",
+    "deep_shadow": "#28201A",
+    "light": "#554337",
+    "highlight": "#604C3E"
+   },
+   "texture": "wet dark swirls; 16x16 pixels, light from the top left.",
+   "hardness": 1,
+   "tool": "shovel",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "fen_mud",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Generates naturally in the world, in the biome or rock layer that suits it.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Bog Mud",
+   "crafted": false
+  },
+  {
+   "id": 15,
+   "key": "snowpack",
+   "name": "Snowpack",
+   "category": "terrain",
+   "use": "snow biomes; drops Snowballs.",
+   "colors": {
+    "main": "#F4F8FF",
+    "shadow": "#B7BABF",
+    "deep_shadow": "#86888C",
+    "light": "#FFFFFF",
+    "highlight": "#FFFFFF"
+   },
+   "texture": "white with blue flecks; 16x16 pixels, light from the top left.",
+   "hardness": 1,
+   "tool": "shovel",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "snowball",
+     "count": 4,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Generates naturally in the world, in the biome or rock layer that suits it.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Fresh Snow",
+   "crafted": false
+  },
+  {
+   "id": 16,
+   "key": "rime_ice",
+   "name": "Rime Ice",
+   "category": "terrain",
+   "use": "slippery surface.",
+   "colors": {
+    "main": "#A9D3F5",
+    "shadow": "#7E9EB7",
+    "deep_shadow": "#5C7486",
+    "light": "#C2F2FF",
+    "highlight": "#DBFFFF"
+   },
+   "texture": "pale blue cracks; 16x16 pixels, light from the top left.",
+   "hardness": 1,
+   "tool": "any",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": true,
+   "light": 0,
+   "drops": [
+    {
+     "item": "rime_ice",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Generates naturally in the world, in the biome or rock layer that suits it.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Pack Ice",
+   "crafted": false
+  },
+  {
+   "id": 17,
+   "key": "water",
+   "name": "Water",
+   "category": "liquid",
+   "use": "swimming, farming; flows.",
+   "colors": {
+    "main": "#2F6FD6",
+    "shadow": "#2353A0",
+    "deep_shadow": "#193D75",
+    "light": "#367FF6",
+    "highlight": "#3D90FF"
+   },
+   "texture": "transparent moving ripples; 16x16 pixels, light from the top left.",
+   "hardness": "fluid",
+   "tool": "pail",
+   "stack": 64,
+   "solid": false,
+   "liquid": true,
+   "gravity": false,
+   "transparent": true,
+   "light": 0,
+   "drops": [],
+   "obtain": "Found in pools; scoop with an Empty Pail.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Water",
+   "crafted": false
+  },
+  {
+   "id": 18,
+   "key": "lava",
+   "name": "Lava",
+   "category": "liquid",
+   "use": "light and damage; flows.",
+   "colors": {
+    "main": "#F2641B",
+    "shadow": "#B54B14",
+    "deep_shadow": "#85370E",
+    "light": "#FF721F",
+    "highlight": "#FF8223"
+   },
+   "texture": "slow glowing swirls; 16x16 pixels, light from the top left.",
+   "hardness": "fluid",
+   "tool": "pail",
+   "stack": 64,
+   "solid": false,
+   "liquid": true,
+   "gravity": false,
+   "transparent": true,
+   "light": 15,
+   "drops": [],
+   "obtain": "Found in pools; scoop with an Empty Pail.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Lava",
+   "crafted": false
+  },
+  {
+   "id": 19,
+   "key": "voidglass",
+   "name": "Voidglass",
+   "category": "terrain",
+   "use": "portal frames; water on lava.",
+   "colors": {
+    "main": "#221A33",
+    "shadow": "#191326",
+    "deep_shadow": "#120E1C",
+    "light": "#271D3A",
+    "highlight": "#2C2142"
+   },
+   "texture": "glossy purple black; 16x16 pixels, light from the top left.",
+   "hardness": 1,
+   "tool": "any",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "voidglass",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Generates naturally in the world, in the biome or rock layer that suits it.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Obsidite",
+   "crafted": false
+  },
+  {
+   "id": 20,
+   "key": "basalt",
+   "name": "Basalt",
+   "category": "stone",
+   "use": "volcanic ground.",
+   "colors": {
+    "main": "#4D4545",
+    "shadow": "#393333",
+    "deep_shadow": "#2A2525",
+    "light": "#584F4F",
+    "highlight": "#645959"
+   },
+   "texture": "porous dark grey; 16x16 pixels, light from the top left.",
+   "hardness": 1,
+   "tool": "any",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "basalt",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Generates naturally in the world, in the biome or rock layer that suits it.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Ashrock",
+   "crafted": false
+  },
+  {
+   "id": 21,
+   "key": "cinder_rock",
+   "name": "Cinder Rock",
+   "category": "terrain",
+   "use": "burns when stood on.",
+   "colors": {
+    "main": "#7A2E16",
+    "shadow": "#5B2210",
+    "deep_shadow": "#43190C",
+    "light": "#8C3419",
+    "highlight": "#9E3B1C"
+   },
+   "texture": "black plates, orange cracks; 16x16 pixels, light from the top left.",
+   "hardness": 1,
+   "tool": "any",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 2,
+   "drops": [
+    {
+     "item": "cinder_rock",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Generates naturally in the world, in the biome or rock layer that suits it.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Ember Crust",
+   "crafted": false
+  },
+  {
+   "id": 22,
+   "key": "emberthorn",
+   "name": "Emberthorn",
+   "category": "plant",
+   "use": "hurts on touch; green dye.",
+   "colors": {
+    "main": "#2E7D4F",
+    "shadow": "#225D3B",
+    "deep_shadow": "#19442B",
+    "light": "#348F5A",
+    "highlight": "#3BA266"
+   },
+   "texture": "ribbed with pale spines; 16x16 pixels, light from the top left.",
+   "hardness": 1,
+   "tool": "any",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "emberthorn",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Generates naturally in the world, in the biome or rock layer that suits it.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Cactus",
+   "crafted": false
+  },
+  {
+   "id": 23,
+   "key": "reedstalk",
+   "name": "Reedstalk",
+   "category": "plant",
+   "use": "makes paper and sugar.",
+   "colors": {
+    "main": "#8CCB5E",
+    "shadow": "#699846",
+    "deep_shadow": "#4D6F33",
+    "light": "#A1E96C",
+    "highlight": "#B6FF7A"
+   },
+   "texture": "thin jointed stalks; 16x16 pixels, light from the top left.",
+   "hardness": 1,
+   "tool": "any",
+   "stack": 64,
+   "solid": false,
+   "liquid": false,
+   "gravity": false,
+   "transparent": true,
+   "light": 0,
+   "drops": [
+    {
+     "item": "reedstalk",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Generates naturally in the world, in the biome or rock layer that suits it.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Reeds",
+   "crafted": false
+  },
+  {
+   "id": 24,
+   "key": "tall_grass",
+   "name": "Tall Grass",
+   "category": "plant",
+   "use": "drops seeds.",
+   "colors": {
+    "main": "#6DBB45",
+    "shadow": "#518C33",
+    "deep_shadow": "#3B6625",
+    "light": "#7DD74F",
+    "highlight": "#8DF359"
+   },
+   "texture": "crossed thin blades; 16x16 pixels, light from the top left.",
+   "hardness": 1,
+   "tool": "any",
+   "stack": 64,
+   "solid": false,
+   "liquid": false,
+   "gravity": false,
+   "transparent": true,
+   "light": 0,
+   "drops": [
+    {
+     "item": "tall_grass",
+     "count": 1,
+     "chance": 1.0
+    },
+    {
+     "item": "meadow_seeds",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Generates naturally in the world, in the biome or rock layer that suits it.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Tall Grass",
+   "crafted": false
+  },
+  {
+   "id": 25,
+   "key": "sunbloom",
+   "name": "Sunbloom",
+   "category": "plant",
+   "use": "yellow dye.",
+   "colors": {
+    "main": "#FFD23F",
+    "shadow": "#BF9D2F",
+    "deep_shadow": "#8C7322",
+    "light": "#FFF148",
+    "highlight": "#FFFF51"
+   },
+   "texture": "round flower; 16x16 pixels, light from the top left.",
+   "hardness": 1,
+   "tool": "any",
+   "stack": 64,
+   "solid": false,
+   "liquid": false,
+   "gravity": false,
+   "transparent": true,
+   "light": 0,
+   "drops": [
+    {
+     "item": "sunbloom",
+     "count": 1,
+     "chance": 1.0
+    },
+    {
+     "item": "meadow_seeds",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Generates naturally in the world, in the biome or rock layer that suits it.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Sunpetal",
+   "crafted": false
+  },
+  {
+   "id": 26,
+   "key": "emberbell",
+   "name": "Emberbell",
+   "category": "plant",
+   "use": "red dye.",
+   "colors": {
+    "main": "#D9364C",
+    "shadow": "#A22839",
+    "deep_shadow": "#771D29",
+    "light": "#F93E57",
+    "highlight": "#FF4662"
+   },
+   "texture": "drooping bell; 16x16 pixels, light from the top left.",
+   "hardness": 1,
+   "tool": "any",
+   "stack": 64,
+   "solid": false,
+   "liquid": false,
+   "gravity": false,
+   "transparent": true,
+   "light": 0,
+   "drops": [
+    {
+     "item": "emberbell",
+     "count": 1,
+     "chance": 1.0
+    },
+    {
+     "item": "meadow_seeds",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Generates naturally in the world, in the biome or rock layer that suits it.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Rosebell",
+   "crafted": false
+  },
+  {
+   "id": 27,
+   "key": "skybell",
+   "name": "Skybell",
+   "category": "plant",
+   "use": "blue dye.",
+   "colors": {
+    "main": "#4E8CFF",
+    "shadow": "#3A69BF",
+    "deep_shadow": "#2A4D8C",
+    "light": "#59A1FF",
+    "highlight": "#65B6FF"
+   },
+   "texture": "five point bloom; 16x16 pixels, light from the top left.",
+   "hardness": 1,
+   "tool": "any",
+   "stack": 64,
+   "solid": false,
+   "liquid": false,
+   "gravity": false,
+   "transparent": true,
+   "light": 0,
+   "drops": [
+    {
+     "item": "skybell",
+     "count": 1,
+     "chance": 1.0
+    },
+    {
+     "item": "meadow_seeds",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Generates naturally in the world, in the biome or rock layer that suits it.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Skyflower",
+   "crafted": false
+  },
+  {
+   "id": 28,
+   "key": "glowcap",
+   "name": "Glowcap",
+   "category": "plant",
+   "use": "cave light; potions.",
+   "colors": {
+    "main": "#5CF2D0",
+    "shadow": "#45B59C",
+    "deep_shadow": "#328572",
+    "light": "#69FFEF",
+    "highlight": "#77FFFF"
+   },
+   "texture": "glowing mushroom; 16x16 pixels, light from the top left.",
+   "hardness": 1,
+   "tool": "any",
+   "stack": 64,
+   "solid": false,
+   "liquid": false,
+   "gravity": false,
+   "transparent": true,
+   "light": 6,
+   "drops": [
+    {
+     "item": "glowcap",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Generates naturally in the world, in the biome or rock layer that suits it.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Glowcap",
+   "crafted": false
+  },
+  {
+   "id": 29,
+   "key": "russcap",
+   "name": "Russcap",
+   "category": "plant",
+   "use": "food ingredient.",
+   "colors": {
+    "main": "#9C6B43",
+    "shadow": "#755032",
+    "deep_shadow": "#553A24",
+    "light": "#B37B4D",
+    "highlight": "#CA8B57"
+   },
+   "texture": "flat mushroom; 16x16 pixels, light from the top left.",
+   "hardness": 1,
+   "tool": "any",
+   "stack": 64,
+   "solid": false,
+   "liquid": false,
+   "gravity": false,
+   "transparent": true,
+   "light": 0,
+   "drops": [
+    {
+     "item": "russcap",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Generates naturally in the world, in the biome or rock layer that suits it.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Browncap",
+   "crafted": false
+  },
+  {
+   "id": 30,
+   "key": "fenlily",
+   "name": "Fenlily",
+   "category": "plant",
+   "use": "walk on water.",
+   "colors": {
+    "main": "#3F8F3A",
+    "shadow": "#2F6B2B",
+    "deep_shadow": "#224E1F",
+    "light": "#48A442",
+    "highlight": "#51B94B"
+   },
+   "texture": "notched round leaf; 16x16 pixels, light from the top left.",
+   "hardness": 1,
+   "tool": "any",
+   "stack": 64,
+   "solid": false,
+   "liquid": false,
+   "gravity": false,
+   "transparent": true,
+   "light": 0,
+   "drops": [
+    {
+     "item": "fenlily",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Generates naturally in the world, in the biome or rock layer that suits it.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Lily Pad",
+   "crafted": false
+  },
+  {
+   "id": 31,
+   "key": "hanging_vines",
+   "name": "Hanging Vines",
+   "category": "plant",
+   "use": "climbable.",
+   "colors": {
+    "main": "#3C7A34",
+    "shadow": "#2D5B27",
+    "deep_shadow": "#21431C",
+    "light": "#458C3B",
+    "highlight": "#4E9E43"
+   },
+   "texture": "hanging leaves; 16x16 pixels, light from the top left.",
+   "hardness": 1,
+   "tool": "any",
+   "stack": 64,
+   "solid": false,
+   "liquid": false,
+   "gravity": false,
+   "transparent": true,
+   "light": 0,
+   "drops": [
+    {
+     "item": "hanging_vines",
+     "count": 1,
+     "chance": 1.0
+    },
+    {
+     "item": "meadow_seeds",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Generates naturally in the world, in the biome or rock layer that suits it.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Vine Curtain",
+   "crafted": false
+  },
+  {
+   "id": 32,
+   "key": "silkweb",
+   "name": "Silkweb",
+   "category": "plant",
+   "use": "slows; drops Thread.",
+   "colors": {
+    "main": "#E8E8E8",
+    "shadow": "#AEAEAE",
+    "deep_shadow": "#7F7F7F",
+    "light": "#FFFFFF",
+    "highlight": "#FFFFFF"
+   },
+   "texture": "white radial strands; 16x16 pixels, light from the top left.",
+   "hardness": 1,
+   "tool": "any",
+   "stack": 64,
+   "solid": false,
+   "liquid": false,
+   "gravity": false,
+   "transparent": true,
+   "light": 0,
+   "drops": [
+    {
+     "item": "thread",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Generates naturally in the world, in the biome or rock layer that suits it.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Cobweb",
+   "crafted": false
+  },
+  {
+   "id": 33,
+   "key": "lumen_soil",
+   "name": "Lumen Soil",
+   "category": "terrain",
+   "use": "ground of Crystal Underworld.",
+   "colors": {
+    "main": "#5B3F78",
+    "shadow": "#442F5A",
+    "deep_shadow": "#322242",
+    "light": "#68488A",
+    "highlight": "#76519C"
+   },
+   "texture": "violet grain with glints; 16x16 pixels, light from the top left.",
+   "hardness": 1,
+   "tool": "shovel",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 3,
+   "drops": [
+    {
+     "item": "lumen_soil",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Generates naturally in the Lumen Deeps, in Lumenrock layers.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Crystal Soil",
+   "crafted": false
+  },
+  {
+   "id": 34,
+   "key": "lumen_crystal",
+   "name": "Lumen Crystal",
+   "category": "light",
+   "use": "light; drops Prism Shards.",
+   "colors": {
+    "main": "#C77DFF",
+    "shadow": "#955DBF",
+    "deep_shadow": "#6D448C",
+    "light": "#E48FFF",
+    "highlight": "#FFA2FF"
+   },
+   "texture": "sharp glowing crystals; 16x16 pixels, light from the top left.",
+   "hardness": 1,
+   "tool": "any",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": true,
+   "light": 10,
+   "drops": [
+    {
+     "item": "lumen_prism",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Generates naturally in the Lumen Deeps, in Lumenrock layers.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Prism Cluster",
+   "crafted": false
+  },
+  {
+   "id": 35,
+   "key": "cloudstone",
+   "name": "Cloudstone",
+   "category": "terrain",
+   "use": "ground of Sky Land; no fall damage.",
+   "colors": {
+    "main": "#EEF4FF",
+    "shadow": "#B2B7BF",
+    "deep_shadow": "#82868C",
+    "light": "#FFFFFF",
+    "highlight": "#FFFFFF"
+   },
+   "texture": "soft puffy shading; 16x16 pixels, light from the top left.",
+   "hardness": 5,
+   "tool": "pickaxe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "cloudstone",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "9 of the matching ingot or gem at the Workbench.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Cloud Block",
+   "crafted": false
+  },
+  {
+   "id": 36,
+   "key": "aether_turf",
+   "name": "Aether Turf",
+   "category": "terrain",
+   "use": "grass of Sky Land.",
+   "colors": {
+    "main": "#7FE0C0",
+    "shadow": "#5FA890",
+    "deep_shadow": "#457B69",
+    "light": "#92FFDC",
+    "highlight": "#A5FFF9"
+   },
+   "texture": "mint speckles; 16x16 pixels, light from the top left.",
+   "hardness": 1,
+   "tool": "shovel",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "aether_turf",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Generates naturally in the Aether Sky.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Skyturf",
+   "crafted": false
+  },
+  {
+   "id": 37,
+   "key": "starstone",
+   "name": "Starstone",
+   "category": "terrain",
+   "use": "glowing sky rock.",
+   "colors": {
+    "main": "#FFF1A8",
+    "shadow": "#BFB47E",
+    "deep_shadow": "#8C845C",
+    "light": "#FFFFC1",
+    "highlight": "#FFFFDA"
+   },
+   "texture": "cream with star flecks; 16x16 pixels, light from the top left.",
+   "hardness": 1,
+   "tool": "any",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 8,
+   "drops": [
+    {
+     "item": "starstone",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Generates naturally in the Aether Sky.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Starstone",
+   "crafted": false
+  },
+  {
+   "id": 38,
+   "key": "umbrellawood_log",
+   "name": "Umbrellawood Log",
+   "category": "wood",
+   "use": "craft into 4 Planks.",
+   "colors": {
+    "main": "#B08A55",
+    "shadow": "#84673F",
+    "deep_shadow": "#604B2E",
+    "light": "#CA9E61",
+    "highlight": "#E4B36E"
+   },
+   "texture": "bark sides, ring top; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "umbrellawood_log",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Chop a Oakwild tree.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Oakwild Log",
+   "crafted": false
+  },
+  {
+   "id": 39,
+   "key": "umbrellawood_planks",
+   "name": "Umbrellawood Planks",
+   "category": "wood",
+   "use": "building and crafting.",
+   "colors": {
+    "main": "#B08A55",
+    "shadow": "#84673F",
+    "deep_shadow": "#604B2E",
+    "light": "#CA9E61",
+    "highlight": "#E4B36E"
+   },
+   "texture": "four horizontal boards; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "umbrellawood_planks",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Hand: 1x Umbrellawood Log -> 4x Umbrellawood Planks",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Oakwild Planks",
+   "crafted": true
+  },
+  {
+   "id": 40,
+   "key": "umbrellawood_leaves",
+   "name": "Umbrellawood Leaves",
+   "category": "plant",
+   "use": "foliage; drops Sapling.",
+   "colors": {
+    "main": "#B08A55",
+    "shadow": "#84673F",
+    "deep_shadow": "#604B2E",
+    "light": "#CA9E61",
+    "highlight": "#E4B36E"
+   },
+   "texture": "leaf clusters with gaps, biome tint; 16x16 pixels, light from the top left.",
+   "hardness": 0.3,
+   "tool": "shears",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": true,
+   "light": 0,
+   "drops": [
+    {
+     "item": "umbrellawood_sapling",
+     "count": 1,
+     "chance": 0.05
+    },
+    {
+     "item": "apple",
+     "count": 1,
+     "chance": 0.05
+    }
+   ],
+   "obtain": "Grows on Umbrellawood trees. Break with Shears to keep the leaves.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Oakwild Leaves",
+   "crafted": false
+  },
+  {
+   "id": 41,
+   "key": "umbrellawood_sapling",
+   "name": "Umbrellawood Sapling",
+   "category": "plant",
+   "use": "grows a tree.",
+   "colors": {
+    "main": "#B08A55",
+    "shadow": "#84673F",
+    "deep_shadow": "#604B2E",
+    "light": "#CA9E61",
+    "highlight": "#E4B36E"
+   },
+   "texture": "small stem and leaves; 16x16 pixels, light from the top left.",
+   "hardness": 0.3,
+   "tool": "axe",
+   "stack": 64,
+   "solid": false,
+   "liquid": false,
+   "gravity": false,
+   "transparent": true,
+   "light": 0,
+   "drops": [],
+   "obtain": "Drops from Umbrellawood Leaves (1 in 20); plant on Loam or Mossturf to grow a tree.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Oakwild Sapling",
+   "crafted": false
+  },
+  {
+   "id": 42,
+   "key": "umbrellawood_stairs",
+   "name": "Umbrellawood Stairs",
+   "category": "wood",
+   "use": "walk up without jumping.",
+   "colors": {
+    "main": "#B08A55",
+    "shadow": "#84673F",
+    "deep_shadow": "#604B2E",
+    "light": "#CA9E61",
+    "highlight": "#E4B36E"
+   },
+   "texture": "plank boards, step shape; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "umbrellawood_stairs",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 6x Umbrellawood Planks -> 4x Umbrellawood Stairs",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Oakwild Stairs",
+   "crafted": true
+  },
+  {
+   "id": 43,
+   "key": "umbrellawood_slab",
+   "name": "Umbrellawood Slab",
+   "category": "wood",
+   "use": "half height floor.",
+   "colors": {
+    "main": "#B08A55",
+    "shadow": "#84673F",
+    "deep_shadow": "#604B2E",
+    "light": "#CA9E61",
+    "highlight": "#E4B36E"
+   },
+   "texture": "plank boards, half block; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "umbrellawood_slab",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 3x Umbrellawood Planks -> 6x Umbrellawood Slab",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Oakwild Slab",
+   "crafted": true
+  },
+  {
+   "id": 44,
+   "key": "umbrellawood_door",
+   "name": "Umbrellawood Door",
+   "category": "wood",
+   "use": "opens and closes.",
+   "colors": {
+    "main": "#B08A55",
+    "shadow": "#84673F",
+    "deep_shadow": "#604B2E",
+    "light": "#CA9E61",
+    "highlight": "#E4B36E"
+   },
+   "texture": "framed boards with window; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "umbrellawood_door",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 6x Umbrellawood Planks -> 3x Umbrellawood Door",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Oakwild Door",
+   "crafted": true
+  },
+  {
+   "id": 45,
+   "key": "umbrellawood_fence",
+   "name": "Umbrellawood Fence",
+   "category": "wood",
+   "use": "keeps animals in.",
+   "colors": {
+    "main": "#B08A55",
+    "shadow": "#84673F",
+    "deep_shadow": "#604B2E",
+    "light": "#CA9E61",
+    "highlight": "#E4B36E"
+   },
+   "texture": "posts and two rails; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "umbrellawood_fence",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 4x Umbrellawood Planks, 2x Stick -> 3x Umbrellawood Fence",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Oakwild Fence",
+   "crafted": true
+  },
+  {
+   "id": 46,
+   "key": "chalkbirch_log",
+   "name": "Chalkbirch Log",
+   "category": "wood",
+   "use": "craft into 4 Planks.",
+   "colors": {
+    "main": "#D8CC9A",
+    "shadow": "#A29973",
+    "deep_shadow": "#767054",
+    "light": "#F8EAB1",
+    "highlight": "#FFFFC8"
+   },
+   "texture": "bark sides, ring top; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "chalkbirch_log",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Chop a Birchlight tree.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Birchlight Log",
+   "crafted": false
+  },
+  {
+   "id": 47,
+   "key": "chalkbirch_planks",
+   "name": "Chalkbirch Planks",
+   "category": "wood",
+   "use": "building and crafting.",
+   "colors": {
+    "main": "#D8CC9A",
+    "shadow": "#A29973",
+    "deep_shadow": "#767054",
+    "light": "#F8EAB1",
+    "highlight": "#FFFFC8"
+   },
+   "texture": "four horizontal boards; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "chalkbirch_planks",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Hand: 1x Chalkbirch Log -> 4x Chalkbirch Planks",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Birchlight Planks",
+   "crafted": true
+  },
+  {
+   "id": 48,
+   "key": "chalkbirch_leaves",
+   "name": "Chalkbirch Leaves",
+   "category": "plant",
+   "use": "foliage; drops Sapling.",
+   "colors": {
+    "main": "#D8CC9A",
+    "shadow": "#A29973",
+    "deep_shadow": "#767054",
+    "light": "#F8EAB1",
+    "highlight": "#FFFFC8"
+   },
+   "texture": "leaf clusters with gaps, biome tint; 16x16 pixels, light from the top left.",
+   "hardness": 0.3,
+   "tool": "shears",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": true,
+   "light": 0,
+   "drops": [
+    {
+     "item": "chalkbirch_sapling",
+     "count": 1,
+     "chance": 0.05
+    }
+   ],
+   "obtain": "Grows on Chalkbirch trees. Break with Shears to keep the leaves.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Birchlight Leaves",
+   "crafted": false
+  },
+  {
+   "id": 49,
+   "key": "chalkbirch_sapling",
+   "name": "Chalkbirch Sapling",
+   "category": "plant",
+   "use": "grows a tree.",
+   "colors": {
+    "main": "#D8CC9A",
+    "shadow": "#A29973",
+    "deep_shadow": "#767054",
+    "light": "#F8EAB1",
+    "highlight": "#FFFFC8"
+   },
+   "texture": "small stem and leaves; 16x16 pixels, light from the top left.",
+   "hardness": 0.3,
+   "tool": "axe",
+   "stack": 64,
+   "solid": false,
+   "liquid": false,
+   "gravity": false,
+   "transparent": true,
+   "light": 0,
+   "drops": [],
+   "obtain": "Drops from Chalkbirch Leaves (1 in 20); plant on Loam or Mossturf to grow a tree.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Birchlight Sapling",
+   "crafted": false
+  },
+  {
+   "id": 50,
+   "key": "chalkbirch_stairs",
+   "name": "Chalkbirch Stairs",
+   "category": "wood",
+   "use": "walk up without jumping.",
+   "colors": {
+    "main": "#D8CC9A",
+    "shadow": "#A29973",
+    "deep_shadow": "#767054",
+    "light": "#F8EAB1",
+    "highlight": "#FFFFC8"
+   },
+   "texture": "plank boards, step shape; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "chalkbirch_stairs",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 6x Chalkbirch Planks -> 4x Chalkbirch Stairs",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Birchlight Stairs",
+   "crafted": true
+  },
+  {
+   "id": 51,
+   "key": "chalkbirch_slab",
+   "name": "Chalkbirch Slab",
+   "category": "wood",
+   "use": "half height floor.",
+   "colors": {
+    "main": "#D8CC9A",
+    "shadow": "#A29973",
+    "deep_shadow": "#767054",
+    "light": "#F8EAB1",
+    "highlight": "#FFFFC8"
+   },
+   "texture": "plank boards, half block; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "chalkbirch_slab",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 3x Chalkbirch Planks -> 6x Chalkbirch Slab",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Birchlight Slab",
+   "crafted": true
+  },
+  {
+   "id": 52,
+   "key": "chalkbirch_door",
+   "name": "Chalkbirch Door",
+   "category": "wood",
+   "use": "opens and closes.",
+   "colors": {
+    "main": "#D8CC9A",
+    "shadow": "#A29973",
+    "deep_shadow": "#767054",
+    "light": "#F8EAB1",
+    "highlight": "#FFFFC8"
+   },
+   "texture": "framed boards with window; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "chalkbirch_door",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 6x Chalkbirch Planks -> 3x Chalkbirch Door",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Birchlight Door",
+   "crafted": true
+  },
+  {
+   "id": 53,
+   "key": "chalkbirch_fence",
+   "name": "Chalkbirch Fence",
+   "category": "wood",
+   "use": "keeps animals in.",
+   "colors": {
+    "main": "#D8CC9A",
+    "shadow": "#A29973",
+    "deep_shadow": "#767054",
+    "light": "#F8EAB1",
+    "highlight": "#FFFFC8"
+   },
+   "texture": "posts and two rails; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "chalkbirch_fence",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 4x Chalkbirch Planks, 2x Stick -> 3x Chalkbirch Fence",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Birchlight Fence",
+   "crafted": true
+  },
+  {
+   "id": 54,
+   "key": "frostpine_log",
+   "name": "Frostpine Log",
+   "category": "wood",
+   "use": "craft into 4 Planks.",
+   "colors": {
+    "main": "#6E5236",
+    "shadow": "#523D28",
+    "deep_shadow": "#3C2D1D",
+    "light": "#7E5E3E",
+    "highlight": "#8F6A46"
+   },
+   "texture": "bark sides, ring top; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "frostpine_log",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Chop a Frostpine tree.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Frostpine Log",
+   "crafted": false
+  },
+  {
+   "id": 55,
+   "key": "frostpine_planks",
+   "name": "Frostpine Planks",
+   "category": "wood",
+   "use": "building and crafting.",
+   "colors": {
+    "main": "#6E5236",
+    "shadow": "#523D28",
+    "deep_shadow": "#3C2D1D",
+    "light": "#7E5E3E",
+    "highlight": "#8F6A46"
+   },
+   "texture": "four horizontal boards; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "frostpine_planks",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Hand: 1x Frostpine Log -> 4x Frostpine Planks",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Frostpine Planks",
+   "crafted": true
+  },
+  {
+   "id": 56,
+   "key": "frostpine_leaves",
+   "name": "Frostpine Leaves",
+   "category": "plant",
+   "use": "foliage; drops Sapling.",
+   "colors": {
+    "main": "#6E5236",
+    "shadow": "#523D28",
+    "deep_shadow": "#3C2D1D",
+    "light": "#7E5E3E",
+    "highlight": "#8F6A46"
+   },
+   "texture": "leaf clusters with gaps, biome tint; 16x16 pixels, light from the top left.",
+   "hardness": 0.3,
+   "tool": "shears",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": true,
+   "light": 0,
+   "drops": [
+    {
+     "item": "frostpine_sapling",
+     "count": 1,
+     "chance": 0.05
+    }
+   ],
+   "obtain": "Grows on Frostpine trees. Break with Shears to keep the leaves.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Frostpine Leaves",
+   "crafted": false
+  },
+  {
+   "id": 57,
+   "key": "frostpine_sapling",
+   "name": "Frostpine Sapling",
+   "category": "plant",
+   "use": "grows a tree.",
+   "colors": {
+    "main": "#6E5236",
+    "shadow": "#523D28",
+    "deep_shadow": "#3C2D1D",
+    "light": "#7E5E3E",
+    "highlight": "#8F6A46"
+   },
+   "texture": "small stem and leaves; 16x16 pixels, light from the top left.",
+   "hardness": 0.3,
+   "tool": "axe",
+   "stack": 64,
+   "solid": false,
+   "liquid": false,
+   "gravity": false,
+   "transparent": true,
+   "light": 0,
+   "drops": [],
+   "obtain": "Drops from Frostpine Leaves (1 in 20); plant on Loam or Mossturf to grow a tree.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Frostpine Sapling",
+   "crafted": false
+  },
+  {
+   "id": 58,
+   "key": "frostpine_stairs",
+   "name": "Frostpine Stairs",
+   "category": "wood",
+   "use": "walk up without jumping.",
+   "colors": {
+    "main": "#6E5236",
+    "shadow": "#523D28",
+    "deep_shadow": "#3C2D1D",
+    "light": "#7E5E3E",
+    "highlight": "#8F6A46"
+   },
+   "texture": "plank boards, step shape; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "frostpine_stairs",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 6x Frostpine Planks -> 4x Frostpine Stairs",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Frostpine Stairs",
+   "crafted": true
+  },
+  {
+   "id": 59,
+   "key": "frostpine_slab",
+   "name": "Frostpine Slab",
+   "category": "wood",
+   "use": "half height floor.",
+   "colors": {
+    "main": "#6E5236",
+    "shadow": "#523D28",
+    "deep_shadow": "#3C2D1D",
+    "light": "#7E5E3E",
+    "highlight": "#8F6A46"
+   },
+   "texture": "plank boards, half block; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "frostpine_slab",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 3x Frostpine Planks -> 6x Frostpine Slab",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Frostpine Slab",
+   "crafted": true
+  },
+  {
+   "id": 60,
+   "key": "frostpine_door",
+   "name": "Frostpine Door",
+   "category": "wood",
+   "use": "opens and closes.",
+   "colors": {
+    "main": "#6E5236",
+    "shadow": "#523D28",
+    "deep_shadow": "#3C2D1D",
+    "light": "#7E5E3E",
+    "highlight": "#8F6A46"
+   },
+   "texture": "framed boards with window; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "frostpine_door",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 6x Frostpine Planks -> 3x Frostpine Door",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Frostpine Door",
+   "crafted": true
+  },
+  {
+   "id": 61,
+   "key": "frostpine_fence",
+   "name": "Frostpine Fence",
+   "category": "wood",
+   "use": "keeps animals in.",
+   "colors": {
+    "main": "#6E5236",
+    "shadow": "#523D28",
+    "deep_shadow": "#3C2D1D",
+    "light": "#7E5E3E",
+    "highlight": "#8F6A46"
+   },
+   "texture": "posts and two rails; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "frostpine_fence",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 4x Frostpine Planks, 2x Stick -> 3x Frostpine Fence",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Frostpine Fence",
+   "crafted": true
+  },
+  {
+   "id": 62,
+   "key": "goldgrove_log",
+   "name": "Goldgrove Log",
+   "category": "wood",
+   "use": "craft into 4 Planks.",
+   "colors": {
+    "main": "#B5704A",
+    "shadow": "#875437",
+    "deep_shadow": "#633D28",
+    "light": "#D08055",
+    "highlight": "#EB9160"
+   },
+   "texture": "bark sides, ring top; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "goldgrove_log",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Chop a Junglewood tree.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Junglewood Log",
+   "crafted": false
+  },
+  {
+   "id": 63,
+   "key": "goldgrove_planks",
+   "name": "Goldgrove Planks",
+   "category": "wood",
+   "use": "building and crafting.",
+   "colors": {
+    "main": "#B5704A",
+    "shadow": "#875437",
+    "deep_shadow": "#633D28",
+    "light": "#D08055",
+    "highlight": "#EB9160"
+   },
+   "texture": "four horizontal boards; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "goldgrove_planks",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Hand: 1x Goldgrove Log -> 4x Goldgrove Planks",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Junglewood Planks",
+   "crafted": true
+  },
+  {
+   "id": 64,
+   "key": "goldgrove_leaves",
+   "name": "Goldgrove Leaves",
+   "category": "plant",
+   "use": "foliage; drops Sapling.",
+   "colors": {
+    "main": "#B5704A",
+    "shadow": "#875437",
+    "deep_shadow": "#633D28",
+    "light": "#D08055",
+    "highlight": "#EB9160"
+   },
+   "texture": "leaf clusters with gaps, biome tint; 16x16 pixels, light from the top left.",
+   "hardness": 0.3,
+   "tool": "shears",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": true,
+   "light": 0,
+   "drops": [
+    {
+     "item": "goldgrove_sapling",
+     "count": 1,
+     "chance": 0.05
+    },
+    {
+     "item": "amberberry",
+     "count": 1,
+     "chance": 0.05
+    }
+   ],
+   "obtain": "Grows on Goldgrove trees. Break with Shears to keep the leaves.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Junglewood Leaves",
+   "crafted": false
+  },
+  {
+   "id": 65,
+   "key": "goldgrove_sapling",
+   "name": "Goldgrove Sapling",
+   "category": "plant",
+   "use": "grows a tree.",
+   "colors": {
+    "main": "#B5704A",
+    "shadow": "#875437",
+    "deep_shadow": "#633D28",
+    "light": "#D08055",
+    "highlight": "#EB9160"
+   },
+   "texture": "small stem and leaves; 16x16 pixels, light from the top left.",
+   "hardness": 0.3,
+   "tool": "axe",
+   "stack": 64,
+   "solid": false,
+   "liquid": false,
+   "gravity": false,
+   "transparent": true,
+   "light": 0,
+   "drops": [],
+   "obtain": "Drops from Goldgrove Leaves (1 in 20); plant on Loam or Mossturf to grow a tree.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Junglewood Sapling",
+   "crafted": false
+  },
+  {
+   "id": 66,
+   "key": "goldgrove_stairs",
+   "name": "Goldgrove Stairs",
+   "category": "wood",
+   "use": "walk up without jumping.",
+   "colors": {
+    "main": "#B5704A",
+    "shadow": "#875437",
+    "deep_shadow": "#633D28",
+    "light": "#D08055",
+    "highlight": "#EB9160"
+   },
+   "texture": "plank boards, step shape; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "goldgrove_stairs",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 6x Goldgrove Planks -> 4x Goldgrove Stairs",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Junglewood Stairs",
+   "crafted": true
+  },
+  {
+   "id": 67,
+   "key": "goldgrove_slab",
+   "name": "Goldgrove Slab",
+   "category": "wood",
+   "use": "half height floor.",
+   "colors": {
+    "main": "#B5704A",
+    "shadow": "#875437",
+    "deep_shadow": "#633D28",
+    "light": "#D08055",
+    "highlight": "#EB9160"
+   },
+   "texture": "plank boards, half block; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "goldgrove_slab",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 3x Goldgrove Planks -> 6x Goldgrove Slab",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Junglewood Slab",
+   "crafted": true
+  },
+  {
+   "id": 68,
+   "key": "goldgrove_door",
+   "name": "Goldgrove Door",
+   "category": "wood",
+   "use": "opens and closes.",
+   "colors": {
+    "main": "#B5704A",
+    "shadow": "#875437",
+    "deep_shadow": "#633D28",
+    "light": "#D08055",
+    "highlight": "#EB9160"
+   },
+   "texture": "framed boards with window; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "goldgrove_door",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 6x Goldgrove Planks -> 3x Goldgrove Door",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Junglewood Door",
+   "crafted": true
+  },
+  {
+   "id": 69,
+   "key": "goldgrove_fence",
+   "name": "Goldgrove Fence",
+   "category": "wood",
+   "use": "keeps animals in.",
+   "colors": {
+    "main": "#B5704A",
+    "shadow": "#875437",
+    "deep_shadow": "#633D28",
+    "light": "#D08055",
+    "highlight": "#EB9160"
+   },
+   "texture": "posts and two rails; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "goldgrove_fence",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 4x Goldgrove Planks, 2x Stick -> 3x Goldgrove Fence",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Junglewood Fence",
+   "crafted": true
+  },
+  {
+   "id": 70,
+   "key": "fenwillow_log",
+   "name": "Fenwillow Log",
+   "category": "wood",
+   "use": "craft into 4 Planks.",
+   "colors": {
+    "main": "#5C4A3A",
+    "shadow": "#45372B",
+    "deep_shadow": "#32281F",
+    "light": "#695542",
+    "highlight": "#77604B"
+   },
+   "texture": "bark sides, ring top; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "fenwillow_log",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Chop a Mirewood tree.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Mirewood Log",
+   "crafted": false
+  },
+  {
+   "id": 71,
+   "key": "fenwillow_planks",
+   "name": "Fenwillow Planks",
+   "category": "wood",
+   "use": "building and crafting.",
+   "colors": {
+    "main": "#5C4A3A",
+    "shadow": "#45372B",
+    "deep_shadow": "#32281F",
+    "light": "#695542",
+    "highlight": "#77604B"
+   },
+   "texture": "four horizontal boards; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "fenwillow_planks",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Hand: 1x Fenwillow Log -> 4x Fenwillow Planks",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Mirewood Planks",
+   "crafted": true
+  },
+  {
+   "id": 72,
+   "key": "fenwillow_leaves",
+   "name": "Fenwillow Leaves",
+   "category": "plant",
+   "use": "foliage; drops Sapling.",
+   "colors": {
+    "main": "#5C4A3A",
+    "shadow": "#45372B",
+    "deep_shadow": "#32281F",
+    "light": "#695542",
+    "highlight": "#77604B"
+   },
+   "texture": "leaf clusters with gaps, biome tint; 16x16 pixels, light from the top left.",
+   "hardness": 0.3,
+   "tool": "shears",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": true,
+   "light": 0,
+   "drops": [
+    {
+     "item": "fenwillow_sapling",
+     "count": 1,
+     "chance": 0.05
+    }
+   ],
+   "obtain": "Grows on Fenwillow trees. Break with Shears to keep the leaves.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Mirewood Leaves",
+   "crafted": false
+  },
+  {
+   "id": 73,
+   "key": "fenwillow_sapling",
+   "name": "Fenwillow Sapling",
+   "category": "plant",
+   "use": "grows a tree.",
+   "colors": {
+    "main": "#5C4A3A",
+    "shadow": "#45372B",
+    "deep_shadow": "#32281F",
+    "light": "#695542",
+    "highlight": "#77604B"
+   },
+   "texture": "small stem and leaves; 16x16 pixels, light from the top left.",
+   "hardness": 0.3,
+   "tool": "axe",
+   "stack": 64,
+   "solid": false,
+   "liquid": false,
+   "gravity": false,
+   "transparent": true,
+   "light": 0,
+   "drops": [],
+   "obtain": "Drops from Fenwillow Leaves (1 in 20); plant on Loam or Mossturf to grow a tree.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Mirewood Sapling",
+   "crafted": false
+  },
+  {
+   "id": 74,
+   "key": "fenwillow_stairs",
+   "name": "Fenwillow Stairs",
+   "category": "wood",
+   "use": "walk up without jumping.",
+   "colors": {
+    "main": "#5C4A3A",
+    "shadow": "#45372B",
+    "deep_shadow": "#32281F",
+    "light": "#695542",
+    "highlight": "#77604B"
+   },
+   "texture": "plank boards, step shape; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "fenwillow_stairs",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 6x Fenwillow Planks -> 4x Fenwillow Stairs",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Mirewood Stairs",
+   "crafted": true
+  },
+  {
+   "id": 75,
+   "key": "fenwillow_slab",
+   "name": "Fenwillow Slab",
+   "category": "wood",
+   "use": "half height floor.",
+   "colors": {
+    "main": "#5C4A3A",
+    "shadow": "#45372B",
+    "deep_shadow": "#32281F",
+    "light": "#695542",
+    "highlight": "#77604B"
+   },
+   "texture": "plank boards, half block; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "fenwillow_slab",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 3x Fenwillow Planks -> 6x Fenwillow Slab",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Mirewood Slab",
+   "crafted": true
+  },
+  {
+   "id": 76,
+   "key": "fenwillow_door",
+   "name": "Fenwillow Door",
+   "category": "wood",
+   "use": "opens and closes.",
+   "colors": {
+    "main": "#5C4A3A",
+    "shadow": "#45372B",
+    "deep_shadow": "#32281F",
+    "light": "#695542",
+    "highlight": "#77604B"
+   },
+   "texture": "framed boards with window; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "fenwillow_door",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 6x Fenwillow Planks -> 3x Fenwillow Door",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Mirewood Door",
+   "crafted": true
+  },
+  {
+   "id": 77,
+   "key": "fenwillow_fence",
+   "name": "Fenwillow Fence",
+   "category": "wood",
+   "use": "keeps animals in.",
+   "colors": {
+    "main": "#5C4A3A",
+    "shadow": "#45372B",
+    "deep_shadow": "#32281F",
+    "light": "#695542",
+    "highlight": "#77604B"
+   },
+   "texture": "posts and two rails; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "fenwillow_fence",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 4x Fenwillow Planks, 2x Stick -> 3x Fenwillow Fence",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Mirewood Fence",
+   "crafted": true
+  },
+  {
+   "id": 78,
+   "key": "glasspalm_log",
+   "name": "Glasspalm Log",
+   "category": "wood",
+   "use": "craft into 4 Planks.",
+   "colors": {
+    "main": "#C99A52",
+    "shadow": "#96733D",
+    "deep_shadow": "#6E542D",
+    "light": "#E7B15E",
+    "highlight": "#FFC86A"
+   },
+   "texture": "bark sides, ring top; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "glasspalm_log",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Chop a Dunepalm tree.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Dunepalm Log",
+   "crafted": false
+  },
+  {
+   "id": 79,
+   "key": "glasspalm_planks",
+   "name": "Glasspalm Planks",
+   "category": "wood",
+   "use": "building and crafting.",
+   "colors": {
+    "main": "#C99A52",
+    "shadow": "#96733D",
+    "deep_shadow": "#6E542D",
+    "light": "#E7B15E",
+    "highlight": "#FFC86A"
+   },
+   "texture": "four horizontal boards; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "glasspalm_planks",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Hand: 1x Glasspalm Log -> 4x Glasspalm Planks",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Dunepalm Planks",
+   "crafted": true
+  },
+  {
+   "id": 80,
+   "key": "glasspalm_leaves",
+   "name": "Glasspalm Leaves",
+   "category": "plant",
+   "use": "foliage; drops Sapling.",
+   "colors": {
+    "main": "#C99A52",
+    "shadow": "#96733D",
+    "deep_shadow": "#6E542D",
+    "light": "#E7B15E",
+    "highlight": "#FFC86A"
+   },
+   "texture": "leaf clusters with gaps, biome tint; 16x16 pixels, light from the top left.",
+   "hardness": 0.3,
+   "tool": "shears",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": true,
+   "light": 0,
+   "drops": [
+    {
+     "item": "glasspalm_sapling",
+     "count": 1,
+     "chance": 0.05
+    }
+   ],
+   "obtain": "Grows on Glasspalm trees. Break with Shears to keep the leaves.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Dunepalm Leaves",
+   "crafted": false
+  },
+  {
+   "id": 81,
+   "key": "glasspalm_sapling",
+   "name": "Glasspalm Sapling",
+   "category": "plant",
+   "use": "grows a tree.",
+   "colors": {
+    "main": "#C99A52",
+    "shadow": "#96733D",
+    "deep_shadow": "#6E542D",
+    "light": "#E7B15E",
+    "highlight": "#FFC86A"
+   },
+   "texture": "small stem and leaves; 16x16 pixels, light from the top left.",
+   "hardness": 0.3,
+   "tool": "axe",
+   "stack": 64,
+   "solid": false,
+   "liquid": false,
+   "gravity": false,
+   "transparent": true,
+   "light": 0,
+   "drops": [],
+   "obtain": "Drops from Glasspalm Leaves (1 in 20); plant on Loam or Mossturf to grow a tree.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Dunepalm Sapling",
+   "crafted": false
+  },
+  {
+   "id": 82,
+   "key": "glasspalm_stairs",
+   "name": "Glasspalm Stairs",
+   "category": "wood",
+   "use": "walk up without jumping.",
+   "colors": {
+    "main": "#C99A52",
+    "shadow": "#96733D",
+    "deep_shadow": "#6E542D",
+    "light": "#E7B15E",
+    "highlight": "#FFC86A"
+   },
+   "texture": "plank boards, step shape; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "glasspalm_stairs",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 6x Glasspalm Planks -> 4x Glasspalm Stairs",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Dunepalm Stairs",
+   "crafted": true
+  },
+  {
+   "id": 83,
+   "key": "glasspalm_slab",
+   "name": "Glasspalm Slab",
+   "category": "wood",
+   "use": "half height floor.",
+   "colors": {
+    "main": "#C99A52",
+    "shadow": "#96733D",
+    "deep_shadow": "#6E542D",
+    "light": "#E7B15E",
+    "highlight": "#FFC86A"
+   },
+   "texture": "plank boards, half block; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "glasspalm_slab",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 3x Glasspalm Planks -> 6x Glasspalm Slab",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Dunepalm Slab",
+   "crafted": true
+  },
+  {
+   "id": 84,
+   "key": "glasspalm_door",
+   "name": "Glasspalm Door",
+   "category": "wood",
+   "use": "opens and closes.",
+   "colors": {
+    "main": "#C99A52",
+    "shadow": "#96733D",
+    "deep_shadow": "#6E542D",
+    "light": "#E7B15E",
+    "highlight": "#FFC86A"
+   },
+   "texture": "framed boards with window; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "glasspalm_door",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 6x Glasspalm Planks -> 3x Glasspalm Door",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Dunepalm Door",
+   "crafted": true
+  },
+  {
+   "id": 85,
+   "key": "glasspalm_fence",
+   "name": "Glasspalm Fence",
+   "category": "wood",
+   "use": "keeps animals in.",
+   "colors": {
+    "main": "#C99A52",
+    "shadow": "#96733D",
+    "deep_shadow": "#6E542D",
+    "light": "#E7B15E",
+    "highlight": "#FFC86A"
+   },
+   "texture": "posts and two rails; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "glasspalm_fence",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 4x Glasspalm Planks, 2x Stick -> 3x Glasspalm Fence",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Dunepalm Fence",
+   "crafted": true
+  },
+  {
+   "id": 86,
+   "key": "cinderbark_log",
+   "name": "Cinderbark Log",
+   "category": "wood",
+   "use": "craft into 4 Planks.",
+   "colors": {
+    "main": "#7A3B32",
+    "shadow": "#5B2C25",
+    "deep_shadow": "#43201B",
+    "light": "#8C4339",
+    "highlight": "#9E4C41"
+   },
+   "texture": "bark sides, ring top; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 2,
+   "drops": [
+    {
+     "item": "cinderbark_log",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Chop a Cindertree tree.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Cindertree Log",
+   "crafted": false
+  },
+  {
+   "id": 87,
+   "key": "cinderbark_planks",
+   "name": "Cinderbark Planks",
+   "category": "wood",
+   "use": "building and crafting.",
+   "colors": {
+    "main": "#7A3B32",
+    "shadow": "#5B2C25",
+    "deep_shadow": "#43201B",
+    "light": "#8C4339",
+    "highlight": "#9E4C41"
+   },
+   "texture": "four horizontal boards; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 1,
+   "drops": [
+    {
+     "item": "cinderbark_planks",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Hand: 1x Cinderbark Log -> 4x Cinderbark Planks",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Cindertree Planks",
+   "crafted": true
+  },
+  {
+   "id": 88,
+   "key": "cinderbark_leaves",
+   "name": "Cinderbark Leaves",
+   "category": "plant",
+   "use": "foliage; drops Sapling.",
+   "colors": {
+    "main": "#7A3B32",
+    "shadow": "#5B2C25",
+    "deep_shadow": "#43201B",
+    "light": "#8C4339",
+    "highlight": "#9E4C41"
+   },
+   "texture": "leaf clusters with gaps, biome tint; 16x16 pixels, light from the top left.",
+   "hardness": 0.3,
+   "tool": "shears",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": true,
+   "light": 0,
+   "drops": [
+    {
+     "item": "cinderbark_sapling",
+     "count": 1,
+     "chance": 0.05
+    }
+   ],
+   "obtain": "Grows on Cinderbark trees. Break with Shears to keep the leaves.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Cindertree Leaves",
+   "crafted": false
+  },
+  {
+   "id": 89,
+   "key": "cinderbark_sapling",
+   "name": "Cinderbark Sapling",
+   "category": "plant",
+   "use": "grows a tree.",
+   "colors": {
+    "main": "#7A3B32",
+    "shadow": "#5B2C25",
+    "deep_shadow": "#43201B",
+    "light": "#8C4339",
+    "highlight": "#9E4C41"
+   },
+   "texture": "small stem and leaves; 16x16 pixels, light from the top left.",
+   "hardness": 0.3,
+   "tool": "axe",
+   "stack": 64,
+   "solid": false,
+   "liquid": false,
+   "gravity": false,
+   "transparent": true,
+   "light": 0,
+   "drops": [],
+   "obtain": "Drops from Cinderbark Leaves (1 in 20); plant on Loam or Mossturf to grow a tree.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Cindertree Sapling",
+   "crafted": false
+  },
+  {
+   "id": 90,
+   "key": "cinderbark_stairs",
+   "name": "Cinderbark Stairs",
+   "category": "wood",
+   "use": "walk up without jumping.",
+   "colors": {
+    "main": "#7A3B32",
+    "shadow": "#5B2C25",
+    "deep_shadow": "#43201B",
+    "light": "#8C4339",
+    "highlight": "#9E4C41"
+   },
+   "texture": "plank boards, step shape; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "cinderbark_stairs",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 6x Cinderbark Planks -> 4x Cinderbark Stairs",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Cindertree Stairs",
+   "crafted": true
+  },
+  {
+   "id": 91,
+   "key": "cinderbark_slab",
+   "name": "Cinderbark Slab",
+   "category": "wood",
+   "use": "half height floor.",
+   "colors": {
+    "main": "#7A3B32",
+    "shadow": "#5B2C25",
+    "deep_shadow": "#43201B",
+    "light": "#8C4339",
+    "highlight": "#9E4C41"
+   },
+   "texture": "plank boards, half block; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "cinderbark_slab",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 3x Cinderbark Planks -> 6x Cinderbark Slab",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Cindertree Slab",
+   "crafted": true
+  },
+  {
+   "id": 92,
+   "key": "cinderbark_door",
+   "name": "Cinderbark Door",
+   "category": "wood",
+   "use": "opens and closes.",
+   "colors": {
+    "main": "#7A3B32",
+    "shadow": "#5B2C25",
+    "deep_shadow": "#43201B",
+    "light": "#8C4339",
+    "highlight": "#9E4C41"
+   },
+   "texture": "framed boards with window; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "cinderbark_door",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 6x Cinderbark Planks -> 3x Cinderbark Door",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Cindertree Door",
+   "crafted": true
+  },
+  {
+   "id": 93,
+   "key": "cinderbark_fence",
+   "name": "Cinderbark Fence",
+   "category": "wood",
+   "use": "keeps animals in.",
+   "colors": {
+    "main": "#7A3B32",
+    "shadow": "#5B2C25",
+    "deep_shadow": "#43201B",
+    "light": "#8C4339",
+    "highlight": "#9E4C41"
+   },
+   "texture": "posts and two rails; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "cinderbark_fence",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 4x Cinderbark Planks, 2x Stick -> 3x Cinderbark Fence",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Cindertree Fence",
+   "crafted": true
+  },
+  {
+   "id": 94,
+   "key": "skywillow_log",
+   "name": "Skywillow Log",
+   "category": "wood",
+   "use": "craft into 4 Planks.",
+   "colors": {
+    "main": "#9FB8C8",
+    "shadow": "#778A96",
+    "deep_shadow": "#57656E",
+    "light": "#B6D3E5",
+    "highlight": "#CEEFFF"
+   },
+   "texture": "bark sides, ring top; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "skywillow_log",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Chop a Cloudwillow tree.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Cloudwillow Log",
+   "crafted": false
+  },
+  {
+   "id": 95,
+   "key": "skywillow_planks",
+   "name": "Skywillow Planks",
+   "category": "wood",
+   "use": "building and crafting.",
+   "colors": {
+    "main": "#9FB8C8",
+    "shadow": "#778A96",
+    "deep_shadow": "#57656E",
+    "light": "#B6D3E5",
+    "highlight": "#CEEFFF"
+   },
+   "texture": "four horizontal boards; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "skywillow_planks",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Hand: 1x Skywillow Log -> 4x Skywillow Planks",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Cloudwillow Planks",
+   "crafted": true
+  },
+  {
+   "id": 96,
+   "key": "skywillow_leaves",
+   "name": "Skywillow Leaves",
+   "category": "plant",
+   "use": "foliage; drops Sapling.",
+   "colors": {
+    "main": "#9FB8C8",
+    "shadow": "#778A96",
+    "deep_shadow": "#57656E",
+    "light": "#B6D3E5",
+    "highlight": "#CEEFFF"
+   },
+   "texture": "leaf clusters with gaps, biome tint; 16x16 pixels, light from the top left.",
+   "hardness": 0.3,
+   "tool": "shears",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": true,
+   "light": 0,
+   "drops": [
+    {
+     "item": "skywillow_sapling",
+     "count": 1,
+     "chance": 0.05
+    }
+   ],
+   "obtain": "Grows on Skywillow trees. Break with Shears to keep the leaves.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Cloudwillow Leaves",
+   "crafted": false
+  },
+  {
+   "id": 97,
+   "key": "skywillow_sapling",
+   "name": "Skywillow Sapling",
+   "category": "plant",
+   "use": "grows a tree.",
+   "colors": {
+    "main": "#9FB8C8",
+    "shadow": "#778A96",
+    "deep_shadow": "#57656E",
+    "light": "#B6D3E5",
+    "highlight": "#CEEFFF"
+   },
+   "texture": "small stem and leaves; 16x16 pixels, light from the top left.",
+   "hardness": 0.3,
+   "tool": "axe",
+   "stack": 64,
+   "solid": false,
+   "liquid": false,
+   "gravity": false,
+   "transparent": true,
+   "light": 0,
+   "drops": [],
+   "obtain": "Drops from Skywillow Leaves (1 in 20); plant on Loam or Mossturf to grow a tree.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Cloudwillow Sapling",
+   "crafted": false
+  },
+  {
+   "id": 98,
+   "key": "skywillow_stairs",
+   "name": "Skywillow Stairs",
+   "category": "wood",
+   "use": "walk up without jumping.",
+   "colors": {
+    "main": "#9FB8C8",
+    "shadow": "#778A96",
+    "deep_shadow": "#57656E",
+    "light": "#B6D3E5",
+    "highlight": "#CEEFFF"
+   },
+   "texture": "plank boards, step shape; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "skywillow_stairs",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 6x Skywillow Planks -> 4x Skywillow Stairs",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Cloudwillow Stairs",
+   "crafted": true
+  },
+  {
+   "id": 99,
+   "key": "skywillow_slab",
+   "name": "Skywillow Slab",
+   "category": "wood",
+   "use": "half height floor.",
+   "colors": {
+    "main": "#9FB8C8",
+    "shadow": "#778A96",
+    "deep_shadow": "#57656E",
+    "light": "#B6D3E5",
+    "highlight": "#CEEFFF"
+   },
+   "texture": "plank boards, half block; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "skywillow_slab",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 3x Skywillow Planks -> 6x Skywillow Slab",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Cloudwillow Slab",
+   "crafted": true
+  },
+  {
+   "id": 100,
+   "key": "skywillow_door",
+   "name": "Skywillow Door",
+   "category": "wood",
+   "use": "opens and closes.",
+   "colors": {
+    "main": "#9FB8C8",
+    "shadow": "#778A96",
+    "deep_shadow": "#57656E",
+    "light": "#B6D3E5",
+    "highlight": "#CEEFFF"
+   },
+   "texture": "framed boards with window; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "skywillow_door",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 6x Skywillow Planks -> 3x Skywillow Door",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Cloudwillow Door",
+   "crafted": true
+  },
+  {
+   "id": 101,
+   "key": "skywillow_fence",
+   "name": "Skywillow Fence",
+   "category": "wood",
+   "use": "keeps animals in.",
+   "colors": {
+    "main": "#9FB8C8",
+    "shadow": "#778A96",
+    "deep_shadow": "#57656E",
+    "light": "#B6D3E5",
+    "highlight": "#CEEFFF"
+   },
+   "texture": "posts and two rails; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "skywillow_fence",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 4x Skywillow Planks, 2x Stick -> 3x Skywillow Fence",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Cloudwillow Fence",
+   "crafted": true
+  },
+  {
+   "id": 102,
+   "key": "cut_slate",
+   "name": "Cut Slate",
+   "category": "stone",
+   "use": "decorative building.",
+   "colors": {
+    "main": "#808488",
+    "shadow": "#606366",
+    "deep_shadow": "#46484A",
+    "light": "#93979C",
+    "highlight": "#A6ABB0"
+   },
+   "texture": "smooth, light bevel; 16x16 pixels, light from the top left.",
+   "hardness": 3,
+   "tool": "pickaxe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "cut_slate",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 4x Slate -> 4x Cut Slate",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Greystone Polished",
+   "crafted": true
+  },
+  {
+   "id": 103,
+   "key": "slate_bricks",
+   "name": "Slate Bricks",
+   "category": "stone",
+   "use": "strong walls.",
+   "colors": {
+    "main": "#808488",
+    "shadow": "#606366",
+    "deep_shadow": "#46484A",
+    "light": "#93979C",
+    "highlight": "#A6ABB0"
+   },
+   "texture": "offset bricks; 16x16 pixels, light from the top left.",
+   "hardness": 3,
+   "tool": "pickaxe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "slate_bricks",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 4x Cut Slate -> 4x Slate Bricks",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Greystone Bricks",
+   "crafted": true
+  },
+  {
+   "id": 104,
+   "key": "slate_stairs",
+   "name": "Slate Stairs",
+   "category": "stone",
+   "use": "steps.",
+   "colors": {
+    "main": "#808488",
+    "shadow": "#606366",
+    "deep_shadow": "#46484A",
+    "light": "#93979C",
+    "highlight": "#A6ABB0"
+   },
+   "texture": "brick step shape; 16x16 pixels, light from the top left.",
+   "hardness": 3,
+   "tool": "pickaxe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "slate_stairs",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 6x Cut Slate -> 4x Slate Stairs",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Greystone Stairs",
+   "crafted": true
+  },
+  {
+   "id": 105,
+   "key": "slate_slab",
+   "name": "Slate Slab",
+   "category": "stone",
+   "use": "half block.",
+   "colors": {
+    "main": "#808488",
+    "shadow": "#606366",
+    "deep_shadow": "#46484A",
+    "light": "#93979C",
+    "highlight": "#A6ABB0"
+   },
+   "texture": "brick half block; 16x16 pixels, light from the top left.",
+   "hardness": 3,
+   "tool": "pickaxe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "slate_slab",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 3x Cut Slate -> 6x Slate Slab",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Greystone Slab",
+   "crafted": true
+  },
+  {
+   "id": 106,
+   "key": "slate_wall",
+   "name": "Slate Wall",
+   "category": "stone",
+   "use": "barrier.",
+   "colors": {
+    "main": "#808488",
+    "shadow": "#606366",
+    "deep_shadow": "#46484A",
+    "light": "#93979C",
+    "highlight": "#A6ABB0"
+   },
+   "texture": "thick post and sides; 16x16 pixels, light from the top left.",
+   "hardness": 3,
+   "tool": "pickaxe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "slate_wall",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 6x Cut Slate -> 6x Slate Wall",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Greystone Wall",
+   "crafted": true
+  },
+  {
+   "id": 107,
+   "key": "cut_deeprock",
+   "name": "Cut Deeprock",
+   "category": "terrain",
+   "use": "decorative building.",
+   "colors": {
+    "main": "#3E4048",
+    "shadow": "#2E3036",
+    "deep_shadow": "#222327",
+    "light": "#474952",
+    "highlight": "#50535D"
+   },
+   "texture": "smooth, light bevel; 16x16 pixels, light from the top left.",
+   "hardness": 3,
+   "tool": "pickaxe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "cut_deeprock",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 4x Deeprock -> 4x Cut Deeprock",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Deeprock Polished",
+   "crafted": true
+  },
+  {
+   "id": 108,
+   "key": "deeprock_bricks",
+   "name": "Deeprock Bricks",
+   "category": "stone",
+   "use": "strong walls.",
+   "colors": {
+    "main": "#3E4048",
+    "shadow": "#2E3036",
+    "deep_shadow": "#222327",
+    "light": "#474952",
+    "highlight": "#50535D"
+   },
+   "texture": "offset bricks; 16x16 pixels, light from the top left.",
+   "hardness": 3,
+   "tool": "pickaxe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "deeprock_bricks",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 4x Cut Deeprock -> 4x Deeprock Bricks",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Deeprock Bricks",
+   "crafted": true
+  },
+  {
+   "id": 109,
+   "key": "deeprock_stairs",
+   "name": "Deeprock Stairs",
+   "category": "stone",
+   "use": "steps.",
+   "colors": {
+    "main": "#3E4048",
+    "shadow": "#2E3036",
+    "deep_shadow": "#222327",
+    "light": "#474952",
+    "highlight": "#50535D"
+   },
+   "texture": "brick step shape; 16x16 pixels, light from the top left.",
+   "hardness": 3,
+   "tool": "pickaxe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "deeprock_stairs",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 6x Cut Deeprock -> 4x Deeprock Stairs",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Deeprock Stairs",
+   "crafted": true
+  },
+  {
+   "id": 110,
+   "key": "deeprock_slab",
+   "name": "Deeprock Slab",
+   "category": "stone",
+   "use": "half block.",
+   "colors": {
+    "main": "#3E4048",
+    "shadow": "#2E3036",
+    "deep_shadow": "#222327",
+    "light": "#474952",
+    "highlight": "#50535D"
+   },
+   "texture": "brick half block; 16x16 pixels, light from the top left.",
+   "hardness": 3,
+   "tool": "pickaxe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "deeprock_slab",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 3x Cut Deeprock -> 6x Deeprock Slab",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Deeprock Slab",
+   "crafted": true
+  },
+  {
+   "id": 111,
+   "key": "deeprock_wall",
+   "name": "Deeprock Wall",
+   "category": "stone",
+   "use": "barrier.",
+   "colors": {
+    "main": "#3E4048",
+    "shadow": "#2E3036",
+    "deep_shadow": "#222327",
+    "light": "#474952",
+    "highlight": "#50535D"
+   },
+   "texture": "thick post and sides; 16x16 pixels, light from the top left.",
+   "hardness": 3,
+   "tool": "pickaxe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "deeprock_wall",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 6x Cut Deeprock -> 6x Deeprock Wall",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Deeprock Wall",
+   "crafted": true
+  },
+  {
+   "id": 112,
+   "key": "cut_pale_sandstone",
+   "name": "Cut Pale Sandstone",
+   "category": "terrain",
+   "use": "decorative building.",
+   "colors": {
+    "main": "#D9C07E",
+    "shadow": "#A2905E",
+    "deep_shadow": "#776945",
+    "light": "#F9DC90",
+    "highlight": "#FFF9A3"
+   },
+   "texture": "smooth, light bevel; 16x16 pixels, light from the top left.",
+   "hardness": 3,
+   "tool": "pickaxe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "cut_pale_sandstone",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 4x Pale Sand -> 4x Cut Pale Sandstone. Pressed and cut from Pale Sand.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Sandstone Polished",
+   "crafted": true
+  },
+  {
+   "id": 113,
+   "key": "pale_sandstone_bricks",
+   "name": "Pale Sandstone Bricks",
+   "category": "stone",
+   "use": "strong walls.",
+   "colors": {
+    "main": "#D9C07E",
+    "shadow": "#A2905E",
+    "deep_shadow": "#776945",
+    "light": "#F9DC90",
+    "highlight": "#FFF9A3"
+   },
+   "texture": "offset bricks; 16x16 pixels, light from the top left.",
+   "hardness": 3,
+   "tool": "pickaxe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "pale_sandstone_bricks",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 4x Cut Pale Sandstone -> 4x Pale Sandstone Bricks",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Sandstone Bricks",
+   "crafted": true
+  },
+  {
+   "id": 114,
+   "key": "pale_sandstone_stairs",
+   "name": "Pale Sandstone Stairs",
+   "category": "stone",
+   "use": "steps.",
+   "colors": {
+    "main": "#D9C07E",
+    "shadow": "#A2905E",
+    "deep_shadow": "#776945",
+    "light": "#F9DC90",
+    "highlight": "#FFF9A3"
+   },
+   "texture": "brick step shape; 16x16 pixels, light from the top left.",
+   "hardness": 3,
+   "tool": "pickaxe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "pale_sandstone_stairs",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 6x Cut Pale Sandstone -> 4x Pale Sandstone Stairs",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Sandstone Stairs",
+   "crafted": true
+  },
+  {
+   "id": 115,
+   "key": "pale_sandstone_slab",
+   "name": "Pale Sandstone Slab",
+   "category": "stone",
+   "use": "half block.",
+   "colors": {
+    "main": "#D9C07E",
+    "shadow": "#A2905E",
+    "deep_shadow": "#776945",
+    "light": "#F9DC90",
+    "highlight": "#FFF9A3"
+   },
+   "texture": "brick half block; 16x16 pixels, light from the top left.",
+   "hardness": 3,
+   "tool": "pickaxe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "pale_sandstone_slab",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 3x Cut Pale Sandstone -> 6x Pale Sandstone Slab",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Sandstone Slab",
+   "crafted": true
+  },
+  {
+   "id": 116,
+   "key": "pale_sandstone_wall",
+   "name": "Pale Sandstone Wall",
+   "category": "stone",
+   "use": "barrier.",
+   "colors": {
+    "main": "#D9C07E",
+    "shadow": "#A2905E",
+    "deep_shadow": "#776945",
+    "light": "#F9DC90",
+    "highlight": "#FFF9A3"
+   },
+   "texture": "thick post and sides; 16x16 pixels, light from the top left.",
+   "hardness": 3,
+   "tool": "pickaxe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "pale_sandstone_wall",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 6x Cut Pale Sandstone -> 6x Pale Sandstone Wall",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Sandstone Wall",
+   "crafted": true
+  },
+  {
+   "id": 117,
+   "key": "cut_chalkstone",
+   "name": "Cut Chalkstone",
+   "category": "terrain",
+   "use": "decorative building.",
+   "colors": {
+    "main": "#E9E6E0",
+    "shadow": "#AEACA8",
+    "deep_shadow": "#807E7B",
+    "light": "#FFFFFF",
+    "highlight": "#FFFFFF"
+   },
+   "texture": "smooth, light bevel; 16x16 pixels, light from the top left.",
+   "hardness": 3,
+   "tool": "pickaxe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "cut_chalkstone",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 4x Brick, 1x Bone Meal -> 4x Cut Chalkstone. Cut from Brick and Bone Meal lime.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Marble Polished",
+   "crafted": true
+  },
+  {
+   "id": 118,
+   "key": "chalkstone_bricks",
+   "name": "Chalkstone Bricks",
+   "category": "stone",
+   "use": "strong walls.",
+   "colors": {
+    "main": "#E9E6E0",
+    "shadow": "#AEACA8",
+    "deep_shadow": "#807E7B",
+    "light": "#FFFFFF",
+    "highlight": "#FFFFFF"
+   },
+   "texture": "offset bricks; 16x16 pixels, light from the top left.",
+   "hardness": 3,
+   "tool": "pickaxe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "chalkstone_bricks",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 4x Cut Chalkstone -> 4x Chalkstone Bricks",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Marble Bricks",
+   "crafted": true
+  },
+  {
+   "id": 119,
+   "key": "chalkstone_stairs",
+   "name": "Chalkstone Stairs",
+   "category": "stone",
+   "use": "steps.",
+   "colors": {
+    "main": "#E9E6E0",
+    "shadow": "#AEACA8",
+    "deep_shadow": "#807E7B",
+    "light": "#FFFFFF",
+    "highlight": "#FFFFFF"
+   },
+   "texture": "brick step shape; 16x16 pixels, light from the top left.",
+   "hardness": 3,
+   "tool": "pickaxe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "chalkstone_stairs",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 6x Cut Chalkstone -> 4x Chalkstone Stairs",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Marble Stairs",
+   "crafted": true
+  },
+  {
+   "id": 120,
+   "key": "chalkstone_slab",
+   "name": "Chalkstone Slab",
+   "category": "stone",
+   "use": "half block.",
+   "colors": {
+    "main": "#E9E6E0",
+    "shadow": "#AEACA8",
+    "deep_shadow": "#807E7B",
+    "light": "#FFFFFF",
+    "highlight": "#FFFFFF"
+   },
+   "texture": "brick half block; 16x16 pixels, light from the top left.",
+   "hardness": 3,
+   "tool": "pickaxe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "chalkstone_slab",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 3x Cut Chalkstone -> 6x Chalkstone Slab",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Marble Slab",
+   "crafted": true
+  },
+  {
+   "id": 121,
+   "key": "chalkstone_wall",
+   "name": "Chalkstone Wall",
+   "category": "stone",
+   "use": "barrier.",
+   "colors": {
+    "main": "#E9E6E0",
+    "shadow": "#AEACA8",
+    "deep_shadow": "#807E7B",
+    "light": "#FFFFFF",
+    "highlight": "#FFFFFF"
+   },
+   "texture": "thick post and sides; 16x16 pixels, light from the top left.",
+   "hardness": 3,
+   "tool": "pickaxe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "chalkstone_wall",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 6x Cut Chalkstone -> 6x Chalkstone Wall",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Marble Wall",
+   "crafted": true
+  },
+  {
+   "id": 122,
+   "key": "cut_basalt",
+   "name": "Cut Basalt",
+   "category": "terrain",
+   "use": "decorative building.",
+   "colors": {
+    "main": "#45464C",
+    "shadow": "#333439",
+    "deep_shadow": "#252629",
+    "light": "#4F5057",
+    "highlight": "#595B62"
+   },
+   "texture": "smooth, light bevel; 16x16 pixels, light from the top left.",
+   "hardness": 3,
+   "tool": "pickaxe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "cut_basalt",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 4x Basalt -> 4x Cut Basalt",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Basalt Polished",
+   "crafted": true
+  },
+  {
+   "id": 123,
+   "key": "basalt_bricks",
+   "name": "Basalt Bricks",
+   "category": "stone",
+   "use": "strong walls.",
+   "colors": {
+    "main": "#45464C",
+    "shadow": "#333439",
+    "deep_shadow": "#252629",
+    "light": "#4F5057",
+    "highlight": "#595B62"
+   },
+   "texture": "offset bricks; 16x16 pixels, light from the top left.",
+   "hardness": 3,
+   "tool": "pickaxe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "basalt_bricks",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 4x Cut Basalt -> 4x Basalt Bricks",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Basalt Bricks",
+   "crafted": true
+  },
+  {
+   "id": 124,
+   "key": "basalt_stairs",
+   "name": "Basalt Stairs",
+   "category": "stone",
+   "use": "steps.",
+   "colors": {
+    "main": "#45464C",
+    "shadow": "#333439",
+    "deep_shadow": "#252629",
+    "light": "#4F5057",
+    "highlight": "#595B62"
+   },
+   "texture": "brick step shape; 16x16 pixels, light from the top left.",
+   "hardness": 3,
+   "tool": "pickaxe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "basalt_stairs",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 6x Cut Basalt -> 4x Basalt Stairs",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Basalt Stairs",
+   "crafted": true
+  },
+  {
+   "id": 125,
+   "key": "basalt_slab",
+   "name": "Basalt Slab",
+   "category": "stone",
+   "use": "half block.",
+   "colors": {
+    "main": "#45464C",
+    "shadow": "#333439",
+    "deep_shadow": "#252629",
+    "light": "#4F5057",
+    "highlight": "#595B62"
+   },
+   "texture": "brick half block; 16x16 pixels, light from the top left.",
+   "hardness": 3,
+   "tool": "pickaxe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "basalt_slab",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 3x Cut Basalt -> 6x Basalt Slab",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Basalt Slab",
+   "crafted": true
+  },
+  {
+   "id": 126,
+   "key": "basalt_wall",
+   "name": "Basalt Wall",
+   "category": "stone",
+   "use": "barrier.",
+   "colors": {
+    "main": "#45464C",
+    "shadow": "#333439",
+    "deep_shadow": "#252629",
+    "light": "#4F5057",
+    "highlight": "#595B62"
+   },
+   "texture": "thick post and sides; 16x16 pixels, light from the top left.",
+   "hardness": 3,
+   "tool": "pickaxe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "basalt_wall",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 6x Cut Basalt -> 6x Basalt Wall",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Basalt Wall",
+   "crafted": true
+  },
+  {
+   "id": 127,
+   "key": "cut_lumenrock",
+   "name": "Cut Lumenrock",
+   "category": "terrain",
+   "use": "decorative building.",
+   "colors": {
+    "main": "#8E6BB5",
+    "shadow": "#6A5087",
+    "deep_shadow": "#4E3A63",
+    "light": "#A37BD0",
+    "highlight": "#B88BEB"
+   },
+   "texture": "smooth, light bevel; 16x16 pixels, light from the top left.",
+   "hardness": 3,
+   "tool": "pickaxe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 2,
+   "drops": [
+    {
+     "item": "cut_lumenrock",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 4x Deeprock, 1x Lumen Prism -> 4x Cut Lumenrock. Cut from Deeprock with a Lumen Prism.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Crystalrock Polished",
+   "crafted": true
+  },
+  {
+   "id": 128,
+   "key": "lumenrock_bricks",
+   "name": "Lumenrock Bricks",
+   "category": "stone",
+   "use": "strong walls.",
+   "colors": {
+    "main": "#8E6BB5",
+    "shadow": "#6A5087",
+    "deep_shadow": "#4E3A63",
+    "light": "#A37BD0",
+    "highlight": "#B88BEB"
+   },
+   "texture": "offset bricks; 16x16 pixels, light from the top left.",
+   "hardness": 3,
+   "tool": "pickaxe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 2,
+   "drops": [
+    {
+     "item": "lumenrock_bricks",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 4x Cut Lumenrock -> 4x Lumenrock Bricks",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Crystalrock Bricks",
+   "crafted": true
+  },
+  {
+   "id": 129,
+   "key": "lumenrock_stairs",
+   "name": "Lumenrock Stairs",
+   "category": "stone",
+   "use": "steps.",
+   "colors": {
+    "main": "#8E6BB5",
+    "shadow": "#6A5087",
+    "deep_shadow": "#4E3A63",
+    "light": "#A37BD0",
+    "highlight": "#B88BEB"
+   },
+   "texture": "brick step shape; 16x16 pixels, light from the top left.",
+   "hardness": 3,
+   "tool": "pickaxe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 2,
+   "drops": [
+    {
+     "item": "lumenrock_stairs",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 6x Cut Lumenrock -> 4x Lumenrock Stairs",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Crystalrock Stairs",
+   "crafted": true
+  },
+  {
+   "id": 130,
+   "key": "lumenrock_slab",
+   "name": "Lumenrock Slab",
+   "category": "stone",
+   "use": "half block.",
+   "colors": {
+    "main": "#8E6BB5",
+    "shadow": "#6A5087",
+    "deep_shadow": "#4E3A63",
+    "light": "#A37BD0",
+    "highlight": "#B88BEB"
+   },
+   "texture": "brick half block; 16x16 pixels, light from the top left.",
+   "hardness": 3,
+   "tool": "pickaxe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 2,
+   "drops": [
+    {
+     "item": "lumenrock_slab",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 3x Cut Lumenrock -> 6x Lumenrock Slab",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Crystalrock Slab",
+   "crafted": true
+  },
+  {
+   "id": 131,
+   "key": "lumenrock_wall",
+   "name": "Lumenrock Wall",
+   "category": "stone",
+   "use": "barrier.",
+   "colors": {
+    "main": "#8E6BB5",
+    "shadow": "#6A5087",
+    "deep_shadow": "#4E3A63",
+    "light": "#A37BD0",
+    "highlight": "#B88BEB"
+   },
+   "texture": "thick post and sides; 16x16 pixels, light from the top left.",
+   "hardness": 3,
+   "tool": "pickaxe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 2,
+   "drops": [
+    {
+     "item": "lumenrock_wall",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 6x Cut Lumenrock -> 6x Lumenrock Wall",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Crystalrock Wall",
+   "crafted": true
+  },
+  {
+   "id": 132,
+   "key": "coal_ore",
+   "name": "Coal Ore",
+   "category": "ore",
+   "use": "mine for Coal.",
+   "colors": {
+    "main": "#222222",
+    "shadow": "#191919",
+    "deep_shadow": "#121212",
+    "light": "#272727",
+    "highlight": "#2C2C2C"
+   },
+   "texture": "host rock with coloured nuggets; 16x16 pixels, light from the top left.",
+   "hardness": 4,
+   "tool": "pickaxe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "coal",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Generates underground; rarer materials sit deeper and need a higher tier.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Coal Ore",
+   "crafted": false
+  },
+  {
+   "id": 133,
+   "key": "copper_ore",
+   "name": "Copper Ore",
+   "category": "ore",
+   "use": "mine for Raw Copper.",
+   "colors": {
+    "main": "#D77B47",
+    "shadow": "#A15C35",
+    "deep_shadow": "#764327",
+    "light": "#F78D51",
+    "highlight": "#FF9F5C"
+   },
+   "texture": "host rock with coloured nuggets; 16x16 pixels, light from the top left.",
+   "hardness": 4,
+   "tool": "pickaxe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "raw_copper",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Generates underground; rarer materials sit deeper and need a higher tier.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Copper Ore",
+   "crafted": false
+  },
+  {
+   "id": 134,
+   "key": "iron_ore",
+   "name": "Iron Ore",
+   "category": "ore",
+   "use": "mine for Raw Iron.",
+   "colors": {
+    "main": "#D8B59A",
+    "shadow": "#A28773",
+    "deep_shadow": "#766354",
+    "light": "#F8D0B1",
+    "highlight": "#FFEBC8"
+   },
+   "texture": "host rock with coloured nuggets; 16x16 pixels, light from the top left.",
+   "hardness": 4,
+   "tool": "pickaxe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "raw_iron",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Generates underground; rarer materials sit deeper and need a higher tier.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Iron Ore",
+   "crafted": false
+  },
+  {
+   "id": 135,
+   "key": "silver_ore",
+   "name": "Silver Ore",
+   "category": "ore",
+   "use": "mine for Raw Silver.",
+   "colors": {
+    "main": "#DCE6EE",
+    "shadow": "#A5ACB2",
+    "deep_shadow": "#797E82",
+    "light": "#FCFFFF",
+    "highlight": "#FFFFFF"
+   },
+   "texture": "host rock with coloured nuggets; 16x16 pixels, light from the top left.",
+   "hardness": 4,
+   "tool": "pickaxe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "raw_silver",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Generates underground; rarer materials sit deeper and need a higher tier.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Silver Ore",
+   "crafted": false
+  },
+  {
+   "id": 136,
+   "key": "gold_ore",
+   "name": "Gold Ore",
+   "category": "ore",
+   "use": "mine for Raw Gold.",
+   "colors": {
+    "main": "#F5C542",
+    "shadow": "#B79331",
+    "deep_shadow": "#866C24",
+    "light": "#FFE24B",
+    "highlight": "#FFFF55"
+   },
+   "texture": "host rock with coloured nuggets; 16x16 pixels, light from the top left.",
+   "hardness": 4,
+   "tool": "pickaxe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "raw_gold",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Generates underground; rarer materials sit deeper and need a higher tier.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Gold Ore",
+   "crafted": false
+  },
+  {
+   "id": 137,
+   "key": "azurite_ore",
+   "name": "Azurite Ore",
+   "category": "ore",
+   "use": "mine for Sapphire.",
+   "colors": {
+    "main": "#2D62D9",
+    "shadow": "#2149A2",
+    "deep_shadow": "#183577",
+    "light": "#3370F9",
+    "highlight": "#3A7FFF"
+   },
+   "texture": "host rock with coloured nuggets; 16x16 pixels, light from the top left.",
+   "hardness": 4,
+   "tool": "pickaxe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "azurite",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Generates underground; rarer materials sit deeper and need a higher tier.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Sapphire Ore",
+   "crafted": false
+  },
+  {
+   "id": 138,
+   "key": "garnet_ore",
+   "name": "Garnet Ore",
+   "category": "ore",
+   "use": "mine for Ruby.",
+   "colors": {
+    "main": "#D62246",
+    "shadow": "#A01934",
+    "deep_shadow": "#751226",
+    "light": "#F62750",
+    "highlight": "#FF2C5B"
+   },
+   "texture": "host rock with coloured nuggets; 16x16 pixels, light from the top left.",
+   "hardness": 4,
+   "tool": "pickaxe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "garnet",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Generates underground; rarer materials sit deeper and need a higher tier.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Ruby Ore",
+   "crafted": false
+  },
+  {
+   "id": 139,
+   "key": "cinderite_ore",
+   "name": "Cinderite Ore",
+   "category": "ore",
+   "use": "mine for Emberite.",
+   "colors": {
+    "main": "#FF7A1A",
+    "shadow": "#BF5B13",
+    "deep_shadow": "#8C430E",
+    "light": "#FF8C1D",
+    "highlight": "#FF9E21"
+   },
+   "texture": "host rock with coloured nuggets; 16x16 pixels, light from the top left.",
+   "hardness": 4,
+   "tool": "pickaxe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "cinderite",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Generates underground; rarer materials sit deeper and need a higher tier.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Emberite Ore",
+   "crafted": false
+  },
+  {
+   "id": 140,
+   "key": "lumen_ore",
+   "name": "Lumen Ore",
+   "category": "ore",
+   "use": "mine for Aether Crystal.",
+   "colors": {
+    "main": "#43E8E0",
+    "shadow": "#32AEA8",
+    "deep_shadow": "#247F7B",
+    "light": "#4DFFFF",
+    "highlight": "#57FFFF"
+   },
+   "texture": "host rock with coloured nuggets; 16x16 pixels, light from the top left.",
+   "hardness": 4,
+   "tool": "pickaxe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 5,
+   "drops": [
+    {
+     "item": "lumen_shard",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Generates underground; rarer materials sit deeper and need a higher tier.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Aetherite Ore",
+   "crafted": false
+  },
+  {
+   "id": 141,
+   "key": "copper_block",
+   "name": "Copper Block",
+   "category": "metal_block",
+   "use": "storage and decoration.",
+   "colors": {
+    "main": "#D77B47",
+    "shadow": "#A15C35",
+    "deep_shadow": "#764327",
+    "light": "#F78D51",
+    "highlight": "#FF9F5C"
+   },
+   "texture": "bevelled metal or gem panel; 16x16 pixels, light from the top left.",
+   "hardness": 5,
+   "tool": "pickaxe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "copper_block",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 9x Copper Ingot -> 1x Copper Block",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Copper Block",
+   "crafted": true
+  },
+  {
+   "id": 142,
+   "key": "iron_block",
+   "name": "Iron Block",
+   "category": "metal_block",
+   "use": "storage and decoration.",
+   "colors": {
+    "main": "#D9D9D9",
+    "shadow": "#A2A2A2",
+    "deep_shadow": "#777777",
+    "light": "#F9F9F9",
+    "highlight": "#FFFFFF"
+   },
+   "texture": "bevelled metal or gem panel; 16x16 pixels, light from the top left.",
+   "hardness": 5,
+   "tool": "pickaxe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "iron_block",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 9x Iron Ingot -> 1x Iron Block",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Iron Block",
+   "crafted": true
+  },
+  {
+   "id": 143,
+   "key": "silver_block",
+   "name": "Silver Block",
+   "category": "metal_block",
+   "use": "storage and decoration.",
+   "colors": {
+    "main": "#DCE6EE",
+    "shadow": "#A5ACB2",
+    "deep_shadow": "#797E82",
+    "light": "#FCFFFF",
+    "highlight": "#FFFFFF"
+   },
+   "texture": "bevelled metal or gem panel; 16x16 pixels, light from the top left.",
+   "hardness": 5,
+   "tool": "pickaxe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "silver_block",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 9x Silver Ingot -> 1x Silver Block",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Silver Block",
+   "crafted": true
+  },
+  {
+   "id": 144,
+   "key": "gold_block",
+   "name": "Gold Block",
+   "category": "metal_block",
+   "use": "storage and decoration.",
+   "colors": {
+    "main": "#F5C542",
+    "shadow": "#B79331",
+    "deep_shadow": "#866C24",
+    "light": "#FFE24B",
+    "highlight": "#FFFF55"
+   },
+   "texture": "bevelled metal or gem panel; 16x16 pixels, light from the top left.",
+   "hardness": 5,
+   "tool": "pickaxe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "gold_block",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 9x Gold Ingot -> 1x Gold Block",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Gold Block",
+   "crafted": true
+  },
+  {
+   "id": 145,
+   "key": "azurite_block",
+   "name": "Azurite Block",
+   "category": "metal_block",
+   "use": "storage and decoration.",
+   "colors": {
+    "main": "#2D62D9",
+    "shadow": "#2149A2",
+    "deep_shadow": "#183577",
+    "light": "#3370F9",
+    "highlight": "#3A7FFF"
+   },
+   "texture": "bevelled metal or gem panel; 16x16 pixels, light from the top left.",
+   "hardness": 5,
+   "tool": "pickaxe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "azurite_block",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 9x Azurite -> 1x Azurite Block",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Sapphire Block",
+   "crafted": true
+  },
+  {
+   "id": 146,
+   "key": "garnet_block",
+   "name": "Garnet Block",
+   "category": "metal_block",
+   "use": "storage and decoration.",
+   "colors": {
+    "main": "#D62246",
+    "shadow": "#A01934",
+    "deep_shadow": "#751226",
+    "light": "#F62750",
+    "highlight": "#FF2C5B"
+   },
+   "texture": "bevelled metal or gem panel; 16x16 pixels, light from the top left.",
+   "hardness": 5,
+   "tool": "pickaxe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "garnet_block",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 9x Garnet -> 1x Garnet Block",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Ruby Block",
+   "crafted": true
+  },
+  {
+   "id": 147,
+   "key": "workbench",
+   "name": "Workbench",
+   "category": "station",
+   "use": "3x3 crafting.",
+   "colors": {
+    "main": "#A9743F",
+    "shadow": "#7E572F",
+    "deep_shadow": "#5C3F22",
+    "light": "#C28548",
+    "highlight": "#DB9651"
+   },
+   "texture": "tool marks on top; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "pickaxe or axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "workbench",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Hand: 4x Umbrellawood Planks, 2x Stick -> 1x Workbench. Any planks work.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Workbench",
+   "crafted": true
+  },
+  {
+   "id": 148,
+   "key": "kiln",
+   "name": "Kiln",
+   "category": "station",
+   "use": "smelting and cooking.",
+   "colors": {
+    "main": "#6F7174",
+    "shadow": "#535457",
+    "deep_shadow": "#3D3E3F",
+    "light": "#7F8185",
+    "highlight": "#909296"
+   },
+   "texture": "stone with fire mouth; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "pickaxe or axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "kiln",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 8x Slate, 1x Coal -> 1x Kiln",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Kiln",
+   "crafted": true
+  },
+  {
+   "id": 149,
+   "key": "anvil",
+   "name": "Anvil",
+   "category": "station",
+   "use": "repair and combine gear.",
+   "colors": {
+    "main": "#4A4D55",
+    "shadow": "#37393F",
+    "deep_shadow": "#282A2E",
+    "light": "#555861",
+    "highlight": "#60646E"
+   },
+   "texture": "dark iron shape; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "pickaxe or axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "anvil",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 7x Iron Ingot -> 1x Anvil",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Anvil",
+   "crafted": true
+  },
+  {
+   "id": 150,
+   "key": "storage_crate",
+   "name": "Storage Crate",
+   "category": "station",
+   "use": "27 item slots.",
+   "colors": {
+    "main": "#A66A2E",
+    "shadow": "#7C4F22",
+    "deep_shadow": "#5B3A19",
+    "light": "#BE7934",
+    "highlight": "#D7893B"
+   },
+   "texture": "banded wood, latch; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "pickaxe or axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "storage_crate",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 8x Umbrellawood Planks, 1x Stick -> 1x Storage Crate",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Storage Chest",
+   "crafted": true
+  },
+  {
+   "id": 151,
+   "key": "bedroll",
+   "name": "Bedroll",
+   "category": "station",
+   "use": "skip night, set spawn.",
+   "colors": {
+    "main": "#C23B3B",
+    "shadow": "#912C2C",
+    "deep_shadow": "#6A2020",
+    "light": "#DF4343",
+    "highlight": "#FC4C4C"
+   },
+   "texture": "blanket and pillow; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "pickaxe or axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "bedroll",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 3x White Cloth, 2x Stick -> 1x Bedroll",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Bedroll",
+   "crafted": true
+  },
+  {
+   "id": 152,
+   "key": "stew_cauldron",
+   "name": "Stew Cauldron",
+   "category": "station",
+   "use": "cooking stews.",
+   "colors": {
+    "main": "#3A3D42",
+    "shadow": "#2B2D31",
+    "deep_shadow": "#1F2124",
+    "light": "#42464B",
+    "highlight": "#4B4F55"
+   },
+   "texture": "round black pot; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "pickaxe or axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "stew_cauldron",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 5x Copper Ingot, 1x Stick -> 1x Stew Cauldron",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Cauldron Pot",
+   "crafted": true
+  },
+  {
+   "id": 153,
+   "key": "flask_stand",
+   "name": "Flask Stand",
+   "category": "station",
+   "use": "makes potions.",
+   "colors": {
+    "main": "#8B7A5A",
+    "shadow": "#685B43",
+    "deep_shadow": "#4C4331",
+    "light": "#9F8C67",
+    "highlight": "#B49E75"
+   },
+   "texture": "rod with three flasks; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "pickaxe or axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "flask_stand",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 3x Copper Ingot, 1x Glass, 1x Stick -> 1x Flask Stand",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Brewing Stand",
+   "crafted": true
+  },
+  {
+   "id": 154,
+   "key": "rune_altar",
+   "name": "Rune Altar",
+   "category": "station",
+   "use": "enchant gear.",
+   "colors": {
+    "main": "#4B2E83",
+    "shadow": "#382262",
+    "deep_shadow": "#291948",
+    "light": "#563496",
+    "highlight": "#613BAA"
+   },
+   "texture": "stone with glowing runes; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "pickaxe or axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "rune_altar",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 4x Cut Slate, 2x Azurite, 1x Book -> 1x Rune Altar",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Rune Table",
+   "crafted": true
+  },
+  {
+   "id": 155,
+   "key": "loom",
+   "name": "Loom",
+   "category": "station",
+   "use": "make cloth and banners.",
+   "colors": {
+    "main": "#B98E5A",
+    "shadow": "#8A6A43",
+    "deep_shadow": "#654E31",
+    "light": "#D4A367",
+    "highlight": "#F0B875"
+   },
+   "texture": "frame with threads; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "pickaxe or axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "loom",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 4x Umbrellawood Planks, 2x Stick, 1x Thread -> 1x Loom",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Loom",
+   "crafted": true
+  },
+  {
+   "id": 156,
+   "key": "torch",
+   "name": "Torch",
+   "category": "light",
+   "use": "light.",
+   "colors": {
+    "main": "#FFB52E",
+    "shadow": "#BF8722",
+    "deep_shadow": "#8C6319",
+    "light": "#FFD034",
+    "highlight": "#FFEB3B"
+   },
+   "texture": "stick with flickering flame; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "pickaxe or axe",
+   "stack": 64,
+   "solid": false,
+   "liquid": false,
+   "gravity": false,
+   "transparent": true,
+   "light": 14,
+   "drops": [
+    {
+     "item": "torch",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Hand: 1x Stick, 1x Coal -> 4x Torch",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Torch",
+   "crafted": true
+  },
+  {
+   "id": 157,
+   "key": "lantern",
+   "name": "Lantern",
+   "category": "light",
+   "use": "bright hanging light.",
+   "colors": {
+    "main": "#FFD27A",
+    "shadow": "#BF9D5B",
+    "deep_shadow": "#8C7343",
+    "light": "#FFF18C",
+    "highlight": "#FFFF9E"
+   },
+   "texture": "metal cage, warm glow; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "pickaxe or axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 15,
+   "drops": [
+    {
+     "item": "lantern",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 1x Torch, 4x Copper Ingot, 2x Glass -> 1x Lantern",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Lantern",
+   "crafted": true
+  },
+  {
+   "id": 158,
+   "key": "ladder",
+   "name": "Ladder",
+   "category": "mechanism",
+   "use": "climb.",
+   "colors": {
+    "main": "#A9824C",
+    "shadow": "#7E6139",
+    "deep_shadow": "#5C4729",
+    "light": "#C29557",
+    "highlight": "#DBA962"
+   },
+   "texture": "rungs; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "pickaxe or axe",
+   "stack": 64,
+   "solid": false,
+   "liquid": false,
+   "gravity": false,
+   "transparent": true,
+   "light": 0,
+   "drops": [
+    {
+     "item": "ladder",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 7x Stick -> 3x Ladder",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Ladder",
+   "crafted": true
+  },
+  {
+   "id": 159,
+   "key": "sign",
+   "name": "Sign",
+   "category": "mechanism",
+   "use": "write text.",
+   "colors": {
+    "main": "#B08A55",
+    "shadow": "#84673F",
+    "deep_shadow": "#604B2E",
+    "light": "#CA9E61",
+    "highlight": "#E4B36E"
+   },
+   "texture": "board on post; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "pickaxe or axe",
+   "stack": 64,
+   "solid": false,
+   "liquid": false,
+   "gravity": false,
+   "transparent": true,
+   "light": 0,
+   "drops": [
+    {
+     "item": "sign",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 6x Umbrellawood Planks, 1x Stick -> 3x Sign",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Sign",
+   "crafted": true
+  },
+  {
+   "id": 160,
+   "key": "bookcase",
+   "name": "Bookcase",
+   "category": "station",
+   "use": "boosts Rune Table.",
+   "colors": {
+    "main": "#8C5A33",
+    "shadow": "#694326",
+    "deep_shadow": "#4D311C",
+    "light": "#A1673A",
+    "highlight": "#B67542"
+   },
+   "texture": "coloured book spines; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "pickaxe or axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "bookcase",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 6x Umbrellawood Planks, 3x Book -> 1x Bookcase",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Bookshelf",
+   "crafted": true
+  },
+  {
+   "id": 161,
+   "key": "glass",
+   "name": "Glass",
+   "category": "glass",
+   "use": "windows.",
+   "colors": {
+    "main": "#CFEFFF",
+    "shadow": "#9BB3BF",
+    "deep_shadow": "#71838C",
+    "light": "#EEFFFF",
+    "highlight": "#FFFFFF"
+   },
+   "texture": "transparent, white glint; 16x16 pixels, light from the top left.",
+   "hardness": 0.5,
+   "tool": "any",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": true,
+   "light": 0,
+   "drops": [
+    {
+     "item": "glass",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Kiln: 1x Pale Sand -> 1x Glass",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Clear Glass",
+   "crafted": true
+  },
+  {
+   "id": 162,
+   "key": "hay_bale",
+   "name": "Hay Bale",
+   "category": "station",
+   "use": "feed; soft landing.",
+   "colors": {
+    "main": "#D9B53C",
+    "shadow": "#A2872D",
+    "deep_shadow": "#776321",
+    "light": "#F9D045",
+    "highlight": "#FFEB4E"
+   },
+   "texture": "tied straw; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "pickaxe or axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "hay_bale",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 9x Moonwheat -> 1x Hay Bale",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Hay Bale",
+   "crafted": true
+  },
+  {
+   "id": 163,
+   "key": "blast_keg",
+   "name": "Blast Keg",
+   "category": "station",
+   "use": "mining explosive.",
+   "colors": {
+    "main": "#B03A2E",
+    "shadow": "#842B22",
+    "deep_shadow": "#601F19",
+    "light": "#CA4234",
+    "highlight": "#E44B3B"
+   },
+   "texture": "banded barrel with fuse; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "pickaxe or axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "blast_keg",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 4x Flint, 4x Coal -> 1x Blast Keg",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Blast Keg",
+   "crafted": true
+  },
+  {
+   "id": 164,
+   "key": "rail",
+   "name": "Rail",
+   "category": "mechanism",
+   "use": "cart track.",
+   "colors": {
+    "main": "#9A9A9A",
+    "shadow": "#737373",
+    "deep_shadow": "#545454",
+    "light": "#B1B1B1",
+    "highlight": "#C8C8C8"
+   },
+   "texture": "two rails on ties; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "pickaxe or axe",
+   "stack": 64,
+   "solid": false,
+   "liquid": false,
+   "gravity": false,
+   "transparent": true,
+   "light": 0,
+   "drops": [
+    {
+     "item": "rail",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 6x Iron Ingot, 2x Stick -> 16x Rail",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Rail",
+   "crafted": true
+  },
+  {
+   "id": 165,
+   "key": "booster_rail",
+   "name": "Booster Rail",
+   "category": "mechanism",
+   "use": "speeds carts.",
+   "colors": {
+    "main": "#F5C542",
+    "shadow": "#B79331",
+    "deep_shadow": "#866C24",
+    "light": "#FFE24B",
+    "highlight": "#FFFF55"
+   },
+   "texture": "gold rails; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "pickaxe or axe",
+   "stack": 64,
+   "solid": false,
+   "liquid": false,
+   "gravity": false,
+   "transparent": true,
+   "light": 0,
+   "drops": [
+    {
+     "item": "booster_rail",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 6x Rail, 2x Copper Ingot -> 6x Booster Rail",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Booster Rail",
+   "crafted": true
+  },
+  {
+   "id": 166,
+   "key": "copper_wire",
+   "name": "Copper Wire",
+   "category": "mechanism",
+   "use": "carries power.",
+   "colors": {
+    "main": "#39D0FF",
+    "shadow": "#2A9CBF",
+    "deep_shadow": "#1F728C",
+    "light": "#41EFFF",
+    "highlight": "#4AFFFF"
+   },
+   "texture": "line that glows when on; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "pickaxe or axe",
+   "stack": 64,
+   "solid": false,
+   "liquid": false,
+   "gravity": false,
+   "transparent": true,
+   "light": 0,
+   "drops": [
+    {
+     "item": "copper_wire",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 3x Copper Ingot -> 8x Copper Wire",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Spark Wire",
+   "crafted": true
+  },
+  {
+   "id": 167,
+   "key": "lever",
+   "name": "Lever",
+   "category": "mechanism",
+   "use": "on and off switch.",
+   "colors": {
+    "main": "#777777",
+    "shadow": "#595959",
+    "deep_shadow": "#414141",
+    "light": "#888888",
+    "highlight": "#9A9A9A"
+   },
+   "texture": "stick on stone base; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "pickaxe or axe",
+   "stack": 64,
+   "solid": false,
+   "liquid": false,
+   "gravity": false,
+   "transparent": true,
+   "light": 0,
+   "drops": [
+    {
+     "item": "lever",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 1x Stick, 1x Pebblebed -> 1x Lever",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Lever",
+   "crafted": true
+  },
+  {
+   "id": 168,
+   "key": "push_button",
+   "name": "Push Button",
+   "category": "mechanism",
+   "use": "short pulse.",
+   "colors": {
+    "main": "#8A8D91",
+    "shadow": "#67696C",
+    "deep_shadow": "#4B4D4F",
+    "light": "#9EA2A6",
+    "highlight": "#B3B7BC"
+   },
+   "texture": "small raised square; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "pickaxe or axe",
+   "stack": 64,
+   "solid": false,
+   "liquid": false,
+   "gravity": false,
+   "transparent": true,
+   "light": 0,
+   "drops": [
+    {
+     "item": "push_button",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 1x Umbrellawood Planks, 1x Pebblebed -> 1x Push Button",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Push Button",
+   "crafted": true
+  },
+  {
+   "id": 169,
+   "key": "pressure_plate",
+   "name": "Pressure Plate",
+   "category": "mechanism",
+   "use": "powers when stepped on.",
+   "colors": {
+    "main": "#9B9EA3",
+    "shadow": "#74767A",
+    "deep_shadow": "#555659",
+    "light": "#B2B5BB",
+    "highlight": "#C9CDD3"
+   },
+   "texture": "thin plate; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "pickaxe or axe",
+   "stack": 64,
+   "solid": false,
+   "liquid": false,
+   "gravity": false,
+   "transparent": true,
+   "light": 0,
+   "drops": [
+    {
+     "item": "pressure_plate",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 2x Umbrellawood Planks, 1x Copper Ingot -> 1x Pressure Plate",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Pressure Plate",
+   "crafted": true
+  },
+  {
+   "id": 170,
+   "key": "piston",
+   "name": "Piston",
+   "category": "mechanism",
+   "use": "pushes blocks.",
+   "colors": {
+    "main": "#B0915F",
+    "shadow": "#846C47",
+    "deep_shadow": "#604F34",
+    "light": "#CAA66D",
+    "highlight": "#E4BC7B"
+   },
+   "texture": "wood head, metal shaft; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "pickaxe or axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "piston",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 3x Umbrellawood Planks, 4x Pebblebed, 1x Copper Ingot, 1x Iron Ingot -> 1x Piston",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Piston Arm",
+   "crafted": true
+  },
+  {
+   "id": 171,
+   "key": "lumen_lamp",
+   "name": "Lumen Lamp",
+   "category": "light",
+   "use": "powered light.",
+   "colors": {
+    "main": "#FFE59A",
+    "shadow": "#BFAB73",
+    "deep_shadow": "#8C7D54",
+    "light": "#FFFFB1",
+    "highlight": "#FFFFC8"
+   },
+   "texture": "grid glass; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "pickaxe or axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 15,
+   "drops": [
+    {
+     "item": "lumen_lamp",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 1x Torch, 2x Glass, 1x Copper Ingot -> 1x Lumen Lamp",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Spark Lamp",
+   "crafted": true
+  },
+  {
+   "id": 172,
+   "key": "timer_box",
+   "name": "Timer Box",
+   "category": "mechanism",
+   "use": "delays signal.",
+   "colors": {
+    "main": "#5A6B7A",
+    "shadow": "#43505B",
+    "deep_shadow": "#313A43",
+    "light": "#677B8C",
+    "highlight": "#758B9E"
+   },
+   "texture": "dial on box; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "pickaxe or axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "timer_box",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 2x Umbrellawood Planks, 2x Copper Ingot, 1x Copper Wire -> 1x Timer Box",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Timer Box",
+   "crafted": true
+  },
+  {
+   "id": 173,
+   "key": "aether_portal_core",
+   "name": "Aether Portal Core",
+   "category": "portal",
+   "use": "opens Sky Land.",
+   "colors": {
+    "main": "#A8E6FF",
+    "shadow": "#7EACBF",
+    "deep_shadow": "#5C7E8C",
+    "light": "#C1FFFF",
+    "highlight": "#DAFFFF"
+   },
+   "texture": "swirling light; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "pickaxe or axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 11,
+   "drops": [
+    {
+     "item": "aether_portal_core",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 4x Voidglass, 2x Lumen Shard, 1x Frost Sigil -> 1x Aether Portal Core. Needs the Frost Sigil from the Rimewarden.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Sky Portal Core",
+   "crafted": true
+  },
+  {
+   "id": 174,
+   "key": "lumen_portal_core",
+   "name": "Lumen Portal Core",
+   "category": "portal",
+   "use": "opens Crystal Underworld.",
+   "colors": {
+    "main": "#9B4DFF",
+    "shadow": "#7439BF",
+    "deep_shadow": "#552A8C",
+    "light": "#B258FF",
+    "highlight": "#C964FF"
+   },
+   "texture": "swirling violet; 16x16 pixels, light from the top left.",
+   "hardness": 2,
+   "tool": "pickaxe or axe",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 11,
+   "drops": [
+    {
+     "item": "lumen_portal_core",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 4x Voidglass, 2x Azurite, 1x Root Sigil -> 1x Lumen Portal Core. Needs the Root Sigil from the Rootwarden.",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Deep Portal Core",
+   "crafted": true
+  },
+  {
+   "id": 175,
+   "key": "white_cloth",
+   "name": "White Cloth",
+   "category": "cloth",
+   "use": "soft building block.",
+   "colors": {
+    "main": "#F2F2F2",
+    "shadow": "#B5B5B5",
+    "deep_shadow": "#858585",
+    "light": "#FFFFFF",
+    "highlight": "#FFFFFF"
+   },
+   "texture": "woven cross pattern; 16x16 pixels, light from the top left.",
+   "hardness": 0.5,
+   "tool": "any",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "white_cloth",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Loom: 1x White Dye, 4x Fleece -> 4x White Cloth",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "White Cloth",
+   "crafted": true
+  },
+  {
+   "id": 176,
+   "key": "white_glass",
+   "name": "White Glass",
+   "category": "glass",
+   "use": "tinted window.",
+   "colors": {
+    "main": "#F2F2F2",
+    "shadow": "#B5B5B5",
+    "deep_shadow": "#858585",
+    "light": "#FFFFFF",
+    "highlight": "#FFFFFF"
+   },
+   "texture": "see-through tint, glint; 16x16 pixels, light from the top left.",
+   "hardness": 0.5,
+   "tool": "any",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": true,
+   "light": 0,
+   "drops": [
+    {
+     "item": "white_glass",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 1x White Dye, 4x Glass -> 4x White Glass",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "White Glass",
+   "crafted": true
+  },
+  {
+   "id": 177,
+   "key": "slate_cloth",
+   "name": "Slate Cloth",
+   "category": "cloth",
+   "use": "soft building block.",
+   "colors": {
+    "main": "#222222",
+    "shadow": "#191919",
+    "deep_shadow": "#121212",
+    "light": "#272727",
+    "highlight": "#2C2C2C"
+   },
+   "texture": "woven cross pattern; 16x16 pixels, light from the top left.",
+   "hardness": 0.5,
+   "tool": "any",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "slate_cloth",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Loom: 1x Slate Dye, 4x Fleece -> 4x Slate Cloth",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Black Cloth",
+   "crafted": true
+  },
+  {
+   "id": 178,
+   "key": "slate_glass",
+   "name": "Slate Glass",
+   "category": "glass",
+   "use": "tinted window.",
+   "colors": {
+    "main": "#222222",
+    "shadow": "#191919",
+    "deep_shadow": "#121212",
+    "light": "#272727",
+    "highlight": "#2C2C2C"
+   },
+   "texture": "see-through tint, glint; 16x16 pixels, light from the top left.",
+   "hardness": 0.5,
+   "tool": "any",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": true,
+   "light": 0,
+   "drops": [
+    {
+     "item": "slate_glass",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 1x Slate Dye, 4x Glass -> 4x Slate Glass",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Black Glass",
+   "crafted": true
+  },
+  {
+   "id": 179,
+   "key": "rose_cloth",
+   "name": "Rose Cloth",
+   "category": "cloth",
+   "use": "soft building block.",
+   "colors": {
+    "main": "#D9364C",
+    "shadow": "#A22839",
+    "deep_shadow": "#771D29",
+    "light": "#F93E57",
+    "highlight": "#FF4662"
+   },
+   "texture": "woven cross pattern; 16x16 pixels, light from the top left.",
+   "hardness": 0.5,
+   "tool": "any",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "rose_cloth",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Loom: 1x Rose Dye, 4x Fleece -> 4x Rose Cloth",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Red Cloth",
+   "crafted": true
+  },
+  {
+   "id": 180,
+   "key": "rose_glass",
+   "name": "Rose Glass",
+   "category": "glass",
+   "use": "tinted window.",
+   "colors": {
+    "main": "#D9364C",
+    "shadow": "#A22839",
+    "deep_shadow": "#771D29",
+    "light": "#F93E57",
+    "highlight": "#FF4662"
+   },
+   "texture": "see-through tint, glint; 16x16 pixels, light from the top left.",
+   "hardness": 0.5,
+   "tool": "any",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": true,
+   "light": 0,
+   "drops": [
+    {
+     "item": "rose_glass",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 1x Rose Dye, 4x Glass -> 4x Rose Glass",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Red Glass",
+   "crafted": true
+  },
+  {
+   "id": 181,
+   "key": "amber_cloth",
+   "name": "Amber Cloth",
+   "category": "cloth",
+   "use": "soft building block.",
+   "colors": {
+    "main": "#F28C28",
+    "shadow": "#B5691E",
+    "deep_shadow": "#854D16",
+    "light": "#FFA12E",
+    "highlight": "#FFB634"
+   },
+   "texture": "woven cross pattern; 16x16 pixels, light from the top left.",
+   "hardness": 0.5,
+   "tool": "any",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "amber_cloth",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Loom: 1x Amber Dye, 4x Fleece -> 4x Amber Cloth",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Orange Cloth",
+   "crafted": true
+  },
+  {
+   "id": 182,
+   "key": "amber_glass",
+   "name": "Amber Glass",
+   "category": "glass",
+   "use": "tinted window.",
+   "colors": {
+    "main": "#F28C28",
+    "shadow": "#B5691E",
+    "deep_shadow": "#854D16",
+    "light": "#FFA12E",
+    "highlight": "#FFB634"
+   },
+   "texture": "see-through tint, glint; 16x16 pixels, light from the top left.",
+   "hardness": 0.5,
+   "tool": "any",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": true,
+   "light": 0,
+   "drops": [
+    {
+     "item": "amber_glass",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 1x Amber Dye, 4x Glass -> 4x Amber Glass",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Orange Glass",
+   "crafted": true
+  },
+  {
+   "id": 183,
+   "key": "gold_cloth",
+   "name": "Gold Cloth",
+   "category": "cloth",
+   "use": "soft building block.",
+   "colors": {
+    "main": "#FFD23F",
+    "shadow": "#BF9D2F",
+    "deep_shadow": "#8C7322",
+    "light": "#FFF148",
+    "highlight": "#FFFF51"
+   },
+   "texture": "woven cross pattern; 16x16 pixels, light from the top left.",
+   "hardness": 0.5,
+   "tool": "any",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "gold_cloth",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Loom: 1x Gold Dye, 4x Fleece -> 4x Gold Cloth",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Yellow Cloth",
+   "crafted": true
+  },
+  {
+   "id": 184,
+   "key": "gold_glass",
+   "name": "Gold Glass",
+   "category": "glass",
+   "use": "tinted window.",
+   "colors": {
+    "main": "#FFD23F",
+    "shadow": "#BF9D2F",
+    "deep_shadow": "#8C7322",
+    "light": "#FFF148",
+    "highlight": "#FFFF51"
+   },
+   "texture": "see-through tint, glint; 16x16 pixels, light from the top left.",
+   "hardness": 0.5,
+   "tool": "any",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": true,
+   "light": 0,
+   "drops": [
+    {
+     "item": "gold_glass",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 1x Gold Dye, 4x Glass -> 4x Gold Glass",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Yellow Glass",
+   "crafted": true
+  },
+  {
+   "id": 185,
+   "key": "moss_cloth",
+   "name": "Moss Cloth",
+   "category": "cloth",
+   "use": "soft building block.",
+   "colors": {
+    "main": "#8BD33F",
+    "shadow": "#689E2F",
+    "deep_shadow": "#4C7422",
+    "light": "#9FF248",
+    "highlight": "#B4FF51"
+   },
+   "texture": "woven cross pattern; 16x16 pixels, light from the top left.",
+   "hardness": 0.5,
+   "tool": "any",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "moss_cloth",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Loom: 1x Moss Dye, 4x Fleece -> 4x Moss Cloth",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Lime Cloth",
+   "crafted": true
+  },
+  {
+   "id": 186,
+   "key": "moss_glass",
+   "name": "Moss Glass",
+   "category": "glass",
+   "use": "tinted window.",
+   "colors": {
+    "main": "#8BD33F",
+    "shadow": "#689E2F",
+    "deep_shadow": "#4C7422",
+    "light": "#9FF248",
+    "highlight": "#B4FF51"
+   },
+   "texture": "see-through tint, glint; 16x16 pixels, light from the top left.",
+   "hardness": 0.5,
+   "tool": "any",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": true,
+   "light": 0,
+   "drops": [
+    {
+     "item": "moss_glass",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 1x Moss Dye, 4x Glass -> 4x Moss Glass",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Lime Glass",
+   "crafted": true
+  },
+  {
+   "id": 187,
+   "key": "fern_cloth",
+   "name": "Fern Cloth",
+   "category": "cloth",
+   "use": "soft building block.",
+   "colors": {
+    "main": "#2E7D4F",
+    "shadow": "#225D3B",
+    "deep_shadow": "#19442B",
+    "light": "#348F5A",
+    "highlight": "#3BA266"
+   },
+   "texture": "woven cross pattern; 16x16 pixels, light from the top left.",
+   "hardness": 0.5,
+   "tool": "any",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "fern_cloth",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Loom: 1x Fern Dye, 4x Fleece -> 4x Fern Cloth",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Green Cloth",
+   "crafted": true
+  },
+  {
+   "id": 188,
+   "key": "fern_glass",
+   "name": "Fern Glass",
+   "category": "glass",
+   "use": "tinted window.",
+   "colors": {
+    "main": "#2E7D4F",
+    "shadow": "#225D3B",
+    "deep_shadow": "#19442B",
+    "light": "#348F5A",
+    "highlight": "#3BA266"
+   },
+   "texture": "see-through tint, glint; 16x16 pixels, light from the top left.",
+   "hardness": 0.5,
+   "tool": "any",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": true,
+   "light": 0,
+   "drops": [
+    {
+     "item": "fern_glass",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 1x Fern Dye, 4x Glass -> 4x Fern Glass",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Green Glass",
+   "crafted": true
+  },
+  {
+   "id": 189,
+   "key": "teal_cloth",
+   "name": "Teal Cloth",
+   "category": "cloth",
+   "use": "soft building block.",
+   "colors": {
+    "main": "#27C4C4",
+    "shadow": "#1D9393",
+    "deep_shadow": "#156B6B",
+    "light": "#2CE1E1",
+    "highlight": "#32FEFE"
+   },
+   "texture": "woven cross pattern; 16x16 pixels, light from the top left.",
+   "hardness": 0.5,
+   "tool": "any",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "teal_cloth",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Loom: 1x Teal Dye, 4x Fleece -> 4x Teal Cloth",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Cyan Cloth",
+   "crafted": true
+  },
+  {
+   "id": 190,
+   "key": "teal_glass",
+   "name": "Teal Glass",
+   "category": "glass",
+   "use": "tinted window.",
+   "colors": {
+    "main": "#27C4C4",
+    "shadow": "#1D9393",
+    "deep_shadow": "#156B6B",
+    "light": "#2CE1E1",
+    "highlight": "#32FEFE"
+   },
+   "texture": "see-through tint, glint; 16x16 pixels, light from the top left.",
+   "hardness": 0.5,
+   "tool": "any",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": true,
+   "light": 0,
+   "drops": [
+    {
+     "item": "teal_glass",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 1x Teal Dye, 4x Glass -> 4x Teal Glass",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Cyan Glass",
+   "crafted": true
+  },
+  {
+   "id": 191,
+   "key": "tide_cloth",
+   "name": "Tide Cloth",
+   "category": "cloth",
+   "use": "soft building block.",
+   "colors": {
+    "main": "#3563D9",
+    "shadow": "#274AA2",
+    "deep_shadow": "#1D3677",
+    "light": "#3C71F9",
+    "highlight": "#4480FF"
+   },
+   "texture": "woven cross pattern; 16x16 pixels, light from the top left.",
+   "hardness": 0.5,
+   "tool": "any",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "tide_cloth",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Loom: 1x Tide Dye, 4x Fleece -> 4x Tide Cloth",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Blue Cloth",
+   "crafted": true
+  },
+  {
+   "id": 192,
+   "key": "tide_glass",
+   "name": "Tide Glass",
+   "category": "glass",
+   "use": "tinted window.",
+   "colors": {
+    "main": "#3563D9",
+    "shadow": "#274AA2",
+    "deep_shadow": "#1D3677",
+    "light": "#3C71F9",
+    "highlight": "#4480FF"
+   },
+   "texture": "see-through tint, glint; 16x16 pixels, light from the top left.",
+   "hardness": 0.5,
+   "tool": "any",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": true,
+   "light": 0,
+   "drops": [
+    {
+     "item": "tide_glass",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 1x Tide Dye, 4x Glass -> 4x Tide Glass",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Blue Glass",
+   "crafted": true
+  },
+  {
+   "id": 193,
+   "key": "violet_cloth",
+   "name": "Violet Cloth",
+   "category": "cloth",
+   "use": "soft building block.",
+   "colors": {
+    "main": "#8A4FCF",
+    "shadow": "#673B9B",
+    "deep_shadow": "#4B2B71",
+    "light": "#9E5AEE",
+    "highlight": "#B366FF"
+   },
+   "texture": "woven cross pattern; 16x16 pixels, light from the top left.",
+   "hardness": 0.5,
+   "tool": "any",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "violet_cloth",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Loom: 1x Violet Dye, 4x Fleece -> 4x Violet Cloth",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Purple Cloth",
+   "crafted": true
+  },
+  {
+   "id": 194,
+   "key": "violet_glass",
+   "name": "Violet Glass",
+   "category": "glass",
+   "use": "tinted window.",
+   "colors": {
+    "main": "#8A4FCF",
+    "shadow": "#673B9B",
+    "deep_shadow": "#4B2B71",
+    "light": "#9E5AEE",
+    "highlight": "#B366FF"
+   },
+   "texture": "see-through tint, glint; 16x16 pixels, light from the top left.",
+   "hardness": 0.5,
+   "tool": "any",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": true,
+   "light": 0,
+   "drops": [
+    {
+     "item": "violet_glass",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 1x Violet Dye, 4x Glass -> 4x Violet Glass",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Purple Glass",
+   "crafted": true
+  },
+  {
+   "id": 195,
+   "key": "blossom_cloth",
+   "name": "Blossom Cloth",
+   "category": "cloth",
+   "use": "soft building block.",
+   "colors": {
+    "main": "#F48FB1",
+    "shadow": "#B76B84",
+    "deep_shadow": "#864E61",
+    "light": "#FFA4CB",
+    "highlight": "#FFB9E6"
+   },
+   "texture": "woven cross pattern; 16x16 pixels, light from the top left.",
+   "hardness": 0.5,
+   "tool": "any",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "blossom_cloth",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Loom: 1x Blossom Dye, 4x Fleece -> 4x Blossom Cloth",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Pink Cloth",
+   "crafted": true
+  },
+  {
+   "id": 196,
+   "key": "blossom_glass",
+   "name": "Blossom Glass",
+   "category": "glass",
+   "use": "tinted window.",
+   "colors": {
+    "main": "#F48FB1",
+    "shadow": "#B76B84",
+    "deep_shadow": "#864E61",
+    "light": "#FFA4CB",
+    "highlight": "#FFB9E6"
+   },
+   "texture": "see-through tint, glint; 16x16 pixels, light from the top left.",
+   "hardness": 0.5,
+   "tool": "any",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": true,
+   "light": 0,
+   "drops": [
+    {
+     "item": "blossom_glass",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 1x Blossom Dye, 4x Glass -> 4x Blossom Glass",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Pink Glass",
+   "crafted": true
+  },
+  {
+   "id": 197,
+   "key": "sand_cloth",
+   "name": "Sand Cloth",
+   "category": "cloth",
+   "use": "soft building block.",
+   "colors": {
+    "main": "#7A4E2D",
+    "shadow": "#5B3A21",
+    "deep_shadow": "#432A18",
+    "light": "#8C5933",
+    "highlight": "#9E653A"
+   },
+   "texture": "woven cross pattern; 16x16 pixels, light from the top left.",
+   "hardness": 0.5,
+   "tool": "any",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": false,
+   "light": 0,
+   "drops": [
+    {
+     "item": "sand_cloth",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Loom: 1x Sand Dye, 4x Fleece -> 4x Sand Cloth",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Brown Cloth",
+   "crafted": true
+  },
+  {
+   "id": 198,
+   "key": "sand_glass",
+   "name": "Sand Glass",
+   "category": "glass",
+   "use": "tinted window.",
+   "colors": {
+    "main": "#7A4E2D",
+    "shadow": "#5B3A21",
+    "deep_shadow": "#432A18",
+    "light": "#8C5933",
+    "highlight": "#9E653A"
+   },
+   "texture": "see-through tint, glint; 16x16 pixels, light from the top left.",
+   "hardness": 0.5,
+   "tool": "any",
+   "stack": 64,
+   "solid": true,
+   "liquid": false,
+   "gravity": false,
+   "transparent": true,
+   "light": 0,
+   "drops": [
+    {
+     "item": "sand_glass",
+     "count": 1,
+     "chance": 1.0
+    }
+   ],
+   "obtain": "Workbench: 1x Sand Dye, 4x Glass -> 4x Sand Glass",
+   "feedback": "break and place sounds that match the material, with particles in these colours.",
+   "prompt_name": "Brown Glass",
+   "crafted": true
+  }
+ ]
+}

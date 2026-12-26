@@ -1,0 +1,810 @@
+extends Node3D
+## Lanternfall main game: world, player, survival, mining/building, mobs, day/night, weather and saves.
+
+const DAY_LEN := 1200.0
+const SAVE_PATH := "user://lanternfall_save.json"
+const SAVE_VERSION := 1
+const MOBILE := true
+
+var world: VWorld
+var player: GPlayer
+var state: GState
+var ui: GUI
+var env_node: WorldEnvironment
+var env: Environment
+var mobs: Array = []
+var drops: Array = []            # dropped item entities {key,count,node,t,vel,settled}
+var seed_value := 1337
+var day_seconds := 150.0
+var weather := "clear"
+var weather_timer := 420.0
+var debug_on := false
+var mine_hold := false
+var mining_key := ""
+var mining_pos := Vector3i(99999, 0, 99999)
+var mining_progress := 0.0
+var save_timer := 0.0
+var spawn_timer := 2.0
+var fps_smooth := 60.0
+var hud_timer := 0.0
+var toast_text := ""
+var toast_time := 0.0
+var grave_node: Node3D = null
+var _prev_touch_use := false
+var _prev_space := false
+var _look_touch := -1
+var _look_start := Vector2.ZERO
+var _look_moved := 0.0
+var is_mobile := false
+var rng := RandomNumberGenerator.new()
+var autosave_enabled := true
+var _death_shown := false
+
+func _ready() -> void:
+	is_mobile = OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()
+	GData.ensure_loaded()
+	GTextures.ensure_built()
+	rng.randomize()
+	# world
+	world = VWorld.new()
+	world.name = "World"
+	add_child(world)
+	world._init_materials()
+	world.render_radius = 2 if is_mobile else 3
+	# environment
+	env = Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color("#8EC5F0")
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.75, 0.82, 0.95)
+	env.ambient_light_energy = 0.55
+	env.fog_enabled = true
+	env.fog_density = 0.012
+	env.fog_sky_affect = 0.0
+	env_node = WorldEnvironment.new()
+	env_node.environment = env
+	add_child(env_node)
+	# state, player, UI
+	state = GState.new()
+	player = GPlayer.new()
+	player.name = "Player"
+	add_child(player)
+	player.setup(world, state)
+	ui = GUI.new()
+	ui.name = "UI"
+	add_child(ui)
+	ui.setup(self)
+	if not load_game():
+		start_new_world(1337)
+	_set_mouse_capture()
+	autosave_enabled = true
+	ui.refresh_hotbar()
+	ui.refresh_bars()
+
+func _set_mouse_capture() -> void:
+	if is_mobile:
+		return
+	if ui.is_open():
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	else:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+# --- world lifecycle -----------------------------------------------------
+
+func start_new_world(seed_in: int) -> void:
+	seed_value = seed_in if seed_in >= 0 else int(rng.randi() % 2000000)
+	world.reset(seed_value)
+	for m in mobs:
+		if is_instance_valid(m):
+			m.queue_free()
+	mobs.clear()
+	for d in drops:
+		if is_instance_valid(d["node"]):
+			d["node"].queue_free()
+	drops.clear()
+	for c in world.changes.keys():
+		pass
+	weather = "clear"
+	weather_timer = 420.0
+	# Build the 3x3 chunks around spawn before the player lands.
+	for dz in range(-1, 2):
+		for dx in range(-1, 2):
+			world.ensure_chunk(Vector2i(dx, dz))
+			world.build_mesh(Vector2i(dx, dz))
+	var sp := world.find_spawn()
+	player.global_position = sp
+	player.vel = Vector3.ZERO
+	player.yaw = 0.0
+	player.pitch = 0.0
+	player.rotation.y = 0.0
+	if player.collides(sp):
+		player.global_position.y = float(world.top_solid_y(int(floor(sp.x)), int(floor(sp.z))) + 1)
+	day_seconds = 150.0
+	ui.hide_death()
+	_death_shown = false
+	grave_node = null
+
+func new_world(seed_in: int) -> void:
+	state.reset()
+	start_new_world(seed_in)
+	ui.close_panel()
+	ui.refresh_hotbar()
+	ui.refresh_bars()
+	show_toast("New world, seed %d" % seed_value)
+
+func respawn_player() -> void:
+	state.respawn()
+	_death_shown = false
+	ui.hide_death()
+	var sp := world.find_spawn()
+	player.global_position = sp
+	player.vel = Vector3.ZERO
+	if player.collides(sp):
+		player.global_position.y += 2.0
+	ui.refresh_bars()
+	show_toast("You wake up at the world spawn.")
+
+func save_game(announce := false) -> void:
+	var data := {
+		"version": SAVE_VERSION, "seed": seed_value,
+		"pos": [player.global_position.x, player.global_position.y, player.global_position.z],
+		"yaw": player.yaw, "pitch": player.pitch, "time": day_seconds, "weather": weather, "weather_timer": weather_timer,
+		"state": state.to_dict(), "changes": world.changes_list(),
+	}
+	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if f == null:
+		show_toast("Could not save.")
+		return
+	f.store_string(JSON.stringify(data))
+	f.close()
+	if announce:
+		show_toast("Game saved.")
+
+func load_game() -> bool:
+	if not FileAccess.file_exists(SAVE_PATH):
+		return false
+	var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	if f == null:
+		return false
+	var parsed = JSON.parse_string(f.get_as_text())
+	f.close()
+	if not (parsed is Dictionary):
+		return false
+	d = parsed
+	seed_value = int(d.get("seed", 1337))
+	world.reset(seed_value)
+	var p: Array = d.get("pos", [0.5, 80.0, 0.5])
+	var pos := Vector3(float(p[0]), float(p[1]), float(p[2]))
+	var c := Vector2i(int(floor(pos.x)) >> 4, int(floor(pos.z)) >> 4)
+	for dz in range(-1, 2):
+		for dx in range(-1, 2):
+			world.ensure_chunk(Vector2i(c.x + dx, c.y + dz))
+	world.apply_changes(d.get("changes", []))
+	for dz in range(-1, 2):
+		for dx in range(-1, 2):
+			world.build_mesh(Vector2i(c.x + dx, c.y + dz))
+	player.global_position = pos
+	player.vel = Vector3.ZERO
+	player.yaw = float(d.get("yaw", 0.0))
+	player.pitch = float(d.get("pitch", 0.0))
+	day_seconds = float(d.get("time", 150.0))
+	weather = str(d.get("weather", "clear"))
+	weather_timer = float(d.get("weather_timer", 420.0))
+	state.from_dict(d.get("state", {}))
+	player.refresh_held()
+	player.refresh_armor()
+	if not state.grave.is_empty():
+		_place_grave_node()
+	ui.hide_death()
+	_death_shown = state.dead
+	if state.dead:
+		ui.show_death()
+	return true
+
+var d := {}
+
+# --- frame loop ----------------------------------------------------------
+
+func _process(delta: float) -> void:
+	delta = minf(delta, 0.1)
+	fps_smooth = lerpf(fps_smooth, 1.0 / maxf(delta, 0.0001), 0.05)
+	# input to the player
+	var blocked: bool = ui.is_open() or state.dead
+	var move := Vector2.ZERO
+	if not blocked:
+		if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
+			move.x -= 1.0
+		if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
+			move.x += 1.0
+		if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
+			move.y += 1.0
+		if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
+			move.y -= 1.0
+		var jx: float = ui.joy.x
+		var jy: float = -ui.joy.y
+		if absf(jx) > 0.01 or absf(jy) > 0.01:
+			if absf(jx) > absf(move.x):
+				move.x = jx
+			if absf(jy) > absf(move.y):
+				move.y = jy
+	var want_sneak: bool = (Input.is_key_pressed(KEY_SHIFT) or ui.touch_sneak) and not blocked
+	var want_sprint: bool = (Input.is_key_pressed(KEY_CTRL) or Input.is_key_pressed(KEY_TAB) or ui.touch_sprint) and not blocked
+	var space := Input.is_key_pressed(KEY_SPACE) and not blocked
+	if space and not _prev_space:
+		player.request_jump()
+	_prev_space = space
+	player.kb_jump_held = space
+	player.update(delta, move, want_sprint, want_sneak, not blocked)
+	# touch USE button fires once per press
+	if ui.touch_use and not _prev_touch_use and not blocked:
+		action_use()
+	_prev_touch_use = ui.touch_use
+	# survival
+	if not blocked:
+		state.tick(delta, {"sprinting": player.sprinting, "underwater": player.head_underwater})
+		if player.fall_damage_event > 0.0:
+			state.damage(player.fall_damage_event, true)
+			player.fall_damage_event = 0.0
+			player.shake = 0.6
+			player.hurt_time = 0.25
+		if player.in_lava:
+			state.damage(8.0 * delta, true)
+		if state.dead and not _death_shown:
+			_on_player_death()
+	# mining (hold BREAK or mouse)
+	if (mine_hold or ui.touch_break) and not blocked:
+		_do_mine(delta)
+	else:
+		mining_progress = 0.0
+		mining_key = ""
+	# world streaming
+	world.update_around(player.global_position, 1 if is_mobile else 2)
+	_tick_mobs(delta)
+	_tick_drops(delta)
+	_tick_grave(delta)
+	_tick_clock_and_weather(delta)
+	save_timer += delta
+	if save_timer >= 60.0 and autosave_enabled:
+		save_timer = 0.0
+		save_game(false)
+	# HUD
+	hud_timer -= delta
+	toast_time = maxf(0.0, toast_time - delta)
+	if hud_timer <= 0.0:
+		hud_timer = 0.1
+		_update_hud()
+
+func _on_player_death() -> void:
+	_death_shown = true
+	state.grave["pos"] = player.global_position
+	_place_grave_node()
+	ui.show_death()
+	mine_hold = false
+	ui.touch_break = false
+
+func _place_grave_node() -> void:
+	if grave_node != null and is_instance_valid(grave_node):
+		grave_node.queue_free()
+	var gp: Vector3 = state.grave.get("pos", player.global_position)
+	grave_node = Node3D.new()
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.5, 2.2, 0.5)
+	mi.mesh = bm
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.95, 0.8, 0.3)
+	mat.emission_enabled = true
+	mat.emission = Color(0.95, 0.75, 0.25)
+	mat.emission_energy_multiplier = 1.4
+	mi.material_override = mat
+	mi.position = Vector3(0, 1.1, 0)
+	grave_node.add_child(mi)
+	add_child(grave_node)
+	grave_node.global_position = gp
+
+func _tick_grave(delta: float) -> void:
+	if state.grave.is_empty():
+		if grave_node != null and is_instance_valid(grave_node):
+			grave_node.queue_free()
+			grave_node = null
+		return
+	if float(state.grave.get("time_left", 0.0)) <= 0.0:
+		state.grave = {}
+		if grave_node != null and is_instance_valid(grave_node):
+			grave_node.queue_free()
+			grave_node = null
+		show_toast("Your dropped items have gone.")
+		return
+	if grave_node == null or not is_instance_valid(grave_node):
+		_place_grave_node()
+	var gp: Vector3 = state.grave.get("pos", player.global_position)
+	if not state.dead and player.global_position.distance_to(gp) < 1.8:
+		var left: Array = state.take_grave_items()
+		if left.is_empty():
+			show_toast("You picked up your dropped items.")
+		for s in left:
+			_spawn_drop(str(s["key"]), int(s["count"]), gp)
+		on_inventory_changed()
+
+func _tick_clock_and_weather(delta: float) -> void:
+	if not ui.is_open() and not state.dead:
+		day_seconds = fmod(day_seconds + delta, DAY_LEN)
+		weather_timer -= delta
+		if weather_timer <= 0.0:
+			weather_timer = rng.randf_range(600.0, 1800.0)
+			var roll := rng.randf()
+			var bkey := world.biome_at(int(floor(player.global_position.x)), int(floor(player.global_position.z)))
+			if roll < 0.45:
+				weather = "clear"
+			elif roll < 0.80:
+				weather = "snow" if bkey in ["frostspine"] else "rain"
+			else:
+				weather = "storm"
+	# sky colour from the time of day
+	var t := day_seconds / DAY_LEN
+	# keyframes: sunrise peach, noon blue, sunset orange/pink, night navy
+	var keys := [
+		[0.00, Color(1.00, 0.80, 0.64)], [0.10, Color(1.0, 0.97, 0.92)], [0.42, Color(1.0, 1.0, 1.0)],
+		[0.50, Color(1.0, 0.66, 0.42)], [0.55, Color(0.82, 0.52, 0.62)], [0.62, Color(0.24, 0.30, 0.52)],
+		[0.92, Color(0.22, 0.28, 0.50)], [1.00, Color(1.00, 0.80, 0.64)],
+	]
+	var tint := Color(1, 1, 1)
+	for i in range(keys.size() - 1):
+		var a: Array = keys[i]
+		var b: Array = keys[i + 1]
+		if t >= float(a[0]) and t <= float(b[0]):
+			var f: float = (t - float(a[0])) / maxf(float(b[0]) - float(a[0]), 0.0001)
+			tint = (a[1] as Color).lerp(b[1] as Color, f)
+			break
+	var daylight := clampf((tint.r + tint.g + tint.b) / 3.0, 0.2, 1.0)
+	world.set_daylight(tint)
+	var bkey2 := world.biome_at(int(floor(player.global_position.x)), int(floor(player.global_position.z)))
+	var bdef: Dictionary = GData.biome(bkey2)
+	var fogc := Color(str(bdef.get("fog", {}).get("day", "#BFD9EE"))).lerp(Color(str(bdef.get("fog", {}).get("night", "#0F1830"))), clampf(1.0 - (daylight - 0.25) / 0.65, 0.0, 1.0))
+	var weather_dark := 1.0
+	match weather:
+		"rain":
+			weather_dark = 0.82
+		"storm":
+			weather_dark = 0.60
+		"snow":
+			weather_dark = 0.92
+	env.background_color = fogc * weather_dark
+	env.ambient_light_color = Color(0.72, 0.80, 0.95) * weather_dark
+	env.ambient_light_energy = lerpf(0.25, 0.7, daylight) * weather_dark
+	env.fog_light_color = fogc * weather_dark
+	env.fog_density = 0.011 if is_mobile else 0.007
+	if weather == "storm":
+		env.fog_density *= 1.6
+
+func _update_hud() -> void:
+	ui.refresh_bars()
+	ui.refresh_hotbar()
+	var t := day_seconds / DAY_LEN
+	var hour := fmod(t * 24.0 + 6.0, 24.0)
+	var hh := int(hour)
+	var mm := int((hour - float(hh)) * 60.0)
+	var bkey := world.biome_at(int(floor(player.global_position.x)), int(floor(player.global_position.z)))
+	var bname := str(GData.biome(bkey).get("name", bkey))
+	var lines := ""
+	if debug_on:
+		lines += "FPS %d  |  pos %.1f %.1f %.1f\nBiome %s  |  chunks %d (meshes %d)  |  mobs %d\nSeed %d  |  time %02d:%02d  |  weather %s\nMode %s  |  %s  |  day %.0f%%" % [int(fps_smooth), player.global_position.x, player.global_position.y, player.global_position.z, bname, world.chunks.size(), world.meshes.size(), mobs.size(), seed_value, hh, mm, weather, state.mode, state.difficulty, t * 100.0]
+	else:
+		lines = "%s  |  %02d:%02d  |  %s" % [bname, hh, mm, weather.capitalize()]
+	if not state.effects.is_empty():
+		var ef: Array = []
+		for k in state.effects.keys():
+			ef.append("%s %ds" % [str(k).replace("_", " "), int(state.effects[k])])
+		lines += "\nEffects: " + ", ".join(ef)
+	if not state.grave.is_empty():
+		lines += "\nDropped items: %ds left" % int(state.grave.get("time_left", 0.0))
+	ui.set_info_text(lines)
+	if toast_time > 0.0:
+		ui.set_target_text(toast_text)
+	elif not mining_key.is_empty():
+		ui.set_target_text("%s  %d%%" % [GData.name_of(mining_key), int(mining_progress * 100.0)])
+	else:
+		ui.set_target_text("")
+
+func show_toast(text: String) -> void:
+	toast_text = text
+	toast_time = 2.5
+	ui.set_target_text(text)
+
+func on_panel_changed() -> void:
+	mine_hold = false
+	_set_mouse_capture()
+
+func on_inventory_changed() -> void:
+	player.refresh_held()
+	player.refresh_armor()
+	ui.refresh_hotbar()
+	ui.refresh_bars()
+
+func apply_text_scale() -> void:
+	pass
+
+# --- input ---------------------------------------------------------------
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not ui.is_open() and not state.dead:
+			player.look(event.relative.x, event.relative.y)
+	elif event is InputEventMouseButton:
+		if ui.is_open():
+			return
+		if event.button_index == MOUSE_BUTTON_LEFT:
+			if event.pressed:
+				mine_hold = true
+				_try_attack()
+			else:
+				mine_hold = false
+		elif event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
+			action_place()
+		elif event.button_index == MOUSE_BUTTON_WHEEL_UP and event.pressed:
+			select_hotbar((state.hotbar_index + 8) % 9)
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN and event.pressed:
+			select_hotbar((state.hotbar_index + 1) % 9)
+	elif event is InputEventKey:
+		if event.pressed and not event.echo:
+			_on_key(event.keycode)
+	elif event is InputEventScreenTouch:
+		if event.pressed:
+			_look_touch = event.index
+			_look_start = event.position
+			_look_moved = 0.0
+		elif event.index == _look_touch:
+			_look_touch = -1
+			if _look_moved < 14.0 and not ui.is_open() and not state.dead:
+				action_place()
+	elif event is InputEventScreenDrag:
+		if event.index == _look_touch and not ui.is_open() and not state.dead:
+			_look_moved += event.relative.length()
+			player.look(event.relative.x, event.relative.y)
+
+func _on_key(k: int) -> void:
+	if k >= KEY_1 and k <= KEY_9:
+		select_hotbar(k - KEY_1)
+		return
+	if k == KEY_F3:
+		debug_on = not debug_on
+		ui.dbg = debug_on
+		return
+	if ui.is_open():
+		if k == KEY_ESCAPE:
+			if ui.current_panel == "settings":
+				ui.open_panel("pause")
+			else:
+				ui.close_panel()
+		return
+	match k:
+		KEY_ESCAPE:
+			ui.open_panel("pause")
+		KEY_E:
+			ui.open_panel("inventory")
+		KEY_C:
+			ui.open_panel("craft")
+		KEY_F5:
+			player.third_person_toggle()
+		KEY_Q:
+			var out: Dictionary = state.drop_slot(27 + state.hotbar_index, true)
+			if not out.is_empty():
+				drop_item_near(str(out["key"]), int(out["count"]))
+				on_inventory_changed()
+		KEY_F2:
+			save_game(true)
+
+func select_hotbar(i: int) -> void:
+	state.hotbar_index = clampi(i, 0, 8)
+	player.refresh_held()
+	ui.refresh_hotbar()
+
+# --- player actions ------------------------------------------------------
+
+func _hand_item() -> String:
+	var off: String = state.offhand
+	var sel: String = state.selected_key()
+	# the off hand holds torches or shields when the main hand is not a tool
+	if off != "" and (sel == "" or GData.entry.get(sel, {}).get("category", "") in ["food", "potion", "material"]):
+		return off
+	if sel != "":
+		return sel
+	return off
+
+func _try_attack() -> void:
+	if state.dead or ui.is_open():
+		return
+	var eye := player.eye_position()
+	var dir := player.look_dir()
+	var sel: String = state.selected_key()
+	var dmg := 2.0
+	var info: Dictionary = GData.entry.get(sel, {})
+	if str(info.get("category", "")) == "tool" and (sel.ends_with("_sword") or sel.ends_with("_axe") or sel.ends_with("_spear")):
+		dmg += float(info.get("tier", 1)) * 1.5
+	if state.effects.has("strength"):
+		dmg += 3.0
+	var best = null
+	var best_d := 3.8
+	for m in mobs:
+		if not is_instance_valid(m) or m.dead:
+			continue
+		var to: Vector3 = m.center() - eye
+		var dist := to.length()
+		if dist < best_d and to.normalized().dot(dir) > 0.55:
+			best = m
+			best_d = dist
+	if best != null:
+		player.swing = 0.25
+		var drops_out: Array = best.take_damage(dmg, player.global_position)
+		if not drops_out.is_empty():
+			for dtea in drops_out:
+				add_or_drop(str(dtea["key"]), int(dtea["count"]), best.center())
+			best.queue_free()
+			mobs.erase(best)
+			show_toast("Defeated " + str(best.def.get("name", best.key)) + " (+%d)" % int(dmg))
+		else:
+			show_toast("%s  %d/%d" % [str(best.def.get("name", best.key)), int(best.health), int(best.max_health)])
+
+func _tool_factor(block_key: String, hand: String) -> float:
+	var need := str(GData.blocks_by_key.get(block_key, {}).get("tool", "any"))
+	var info: Dictionary = GData.entry.get(hand, {})
+	if str(info.get("category", "")) == "tool" and (need == "any" or str(hand).ends_with("_" + need)):
+		return 1.0 / (1.0 + 0.6 * float(info.get("tier", 1)))
+	return 1.8
+
+func _do_mine(dt: float) -> void:
+	var hit: Dictionary = world.raycast(player.eye_position(), player.look_dir(), 7.0)
+	if hit.is_empty():
+		mining_progress = 0.0
+		mining_key = ""
+		return
+	var pos: Vector3i = hit["hit"]
+	var key: String = hit["key"]
+	var def: Dictionary = GData.blocks_by_key.get(key, {})
+	var hard = def.get("hardness", 1.0)
+	if hard is String:
+		if hard == "unbreakable":
+			mining_key = key
+			mining_progress = 0.0
+			ui.set_target_text(GData.name_of(key) + " (cannot break)")
+			return
+		hard = 50.0
+	var hand := _hand_item()
+	var t: float = float(hard) * _tool_factor(key, hand)
+	if state.is_creative():
+		t = 0.05
+	t = maxf(t, 0.05)
+	if pos != mining_pos or key != mining_key:
+		mining_pos = pos
+		mining_key = key
+		mining_progress = 0.0
+	mining_progress += dt / t
+	if int(mining_progress * 8.0) != int((mining_progress - dt / t) * 8.0):
+		player.swing = 0.2
+	if mining_progress >= 1.0:
+		world.set_block(pos.x, pos.y, pos.z, "air", true)
+		for dtea in def.get("drops", []):
+			if float(dtea.get("chance", 1.0)) >= 1.0 or rng.randf() < float(dtea.get("chance", 1.0)):
+				add_or_drop(str(dtea["item"]), int(dtea.get("count", 1)), Vector3(pos) + Vector3(0.5, 0.6, 0.5))
+		mining_progress = 0.0
+		mining_key = ""
+		mining_pos = Vector3i(99999, 0, 99999)
+		if not state.is_creative():
+			state.hunger = maxf(0.0, state.hunger - 0.25)
+			state.stamina = maxf(0.0, state.stamina - 4.0)
+
+func add_or_drop(key: String, n: int, at: Vector3) -> void:
+	var left := state.add_item(key, n)
+	if left < n:
+		show_toast("+%d %s" % [n - left, GData.name_of(key)])
+	if left > 0:
+		_spawn_drop(key, left, at)
+
+func _player_blocks_cell(cell: Vector3i) -> bool:
+	var p := player.global_position
+	return (p.x + 0.3 > float(cell.x) and p.x - 0.3 < float(cell.x + 1) and p.z + 0.3 > float(cell.z) and p.z - 0.3 < float(cell.z + 1) and p.y + 1.8 > float(cell.y) and p.y < float(cell.y + 1))
+
+func action_place() -> void:
+	if ui.is_open() or state.dead:
+		return
+	var sel: String = state.selected_key()
+	if sel == "":
+		return
+	var info: Dictionary = GData.entry.get(sel, {})
+	if info.get("kind", "") != "block":
+		action_use()
+		return
+	if bool(info.get("liquid", false)) or str(info.get("hardness", "")) == "unbreakable":
+		show_toast(GData.name_of(sel) + " cannot be placed.")
+		return
+	var hit: Dictionary = world.raycast(player.eye_position(), player.look_dir(), 7.0)
+	if hit.is_empty():
+		return
+	var prev: Vector3i = hit["prev"]
+	if world.get_id(prev.x, prev.y, prev.z) != 0:
+		return
+	if prev.y < 1 or prev.y >= VWorld.HEIGHT:
+		return
+	if bool(info.get("solid", true)) and _player_blocks_cell(prev):
+		return
+	# flowers and saplings need ground below
+	if sel.ends_with("_sapling") or sel in ["tall_grass", "sunbloom", "emberbell", "skybell", "glowcap", "russcap", "fenlily"]:
+		if not world.is_solid_at(prev.x, prev.y - 1, prev.z):
+			return
+	world.set_block(prev.x, prev.y, prev.z, sel, true)
+	player.swing = 0.25
+	player.arm_r.rotation.x = -1.2
+	if not state.is_creative():
+		state.use_selected(1)
+	on_inventory_changed()
+
+func action_use() -> void:
+	if ui.is_open() or state.dead:
+		return
+	var sel: String = state.selected_key()
+	if sel == "":
+		return
+	if GState.FOOD.has(sel):
+		if state.eat(sel):
+			player.eating_time = 0.8
+			on_inventory_changed()
+		else:
+			show_toast("Not hungry.")
+		return
+	if state.use_potion(sel):
+		show_toast("Used " + GData.name_of(sel))
+		on_inventory_changed()
+		return
+	if sel == "milk_flask" and state.hunger < GState.MAX_HUNGER:
+		state.remove_item(sel, 1)
+		state.hunger = minf(GState.MAX_HUNGER, state.hunger + 6.0)
+		on_inventory_changed()
+		return
+	show_toast(GData.name_of(sel) + ": " + str(GData.entry.get(sel, {}).get("use", "")))
+
+func craft_recipe(r: Dictionary) -> void:
+	if state.craft(r):
+		player.swing = 0.2
+		show_toast("Crafted %s x%d" % [GData.name_of(str(r["output"])), int(r["count"])])
+		on_inventory_changed()
+		ui.refresh_panel()
+	else:
+		show_toast("Not enough materials or no room.")
+
+func drop_item_near(key: String, n: int) -> void:
+	var dir := player.look_dir()
+	dir.y = 0.0
+	if dir.length() < 0.01:
+		dir = Vector3(0, 0, -1)
+	_spawn_drop(key, n, player.global_position + Vector3(0, 1.3, 0) + dir.normalized() * 0.8)
+
+# --- dropped items -------------------------------------------------------
+
+func _spawn_drop(key: String, n: int, at: Vector3) -> void:
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.26, 0.26, 0.26)
+	mi.mesh = bm
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = GData.main_color(key)
+	mi.material_override = mat
+	add_child(mi)
+	mi.global_position = at
+	var ang := rng.randf() * TAU
+	var vel := Vector3(cos(ang) * rng.randf_range(0.6, 1.4), 2.2, sin(ang) * rng.randf_range(0.2, 0.6))
+	drops.append({"key": key, "count": n, "node": mi, "t": 0.0, "vel": vel, "settled": false})
+
+func _tick_drops(delta: float) -> void:
+	for i in range(drops.size() - 1, -1, -1):
+		var d = drops[i]
+		var n: MeshInstance3D = d["node"]
+		if not is_instance_valid(n):
+			drops.remove_at(i)
+			continue
+		d["t"] = float(d["t"]) + delta
+		if not bool(d["settled"]):
+			var v: Vector3 = d["vel"]
+			v.y -= 18.0 * delta
+			var p: Vector3 = n.global_position + v * delta
+			var gy := world.top_solid_y(int(floor(p.x)), int(floor(p.z)))
+			if p.y <= float(gy + 1.2):
+				p.y = float(gy + 1.2)
+				d["settled"] = true
+			d["vel"] = v
+			n.global_position = p
+		else:
+			n.position.y = float(world.top_solid_y(int(floor(n.position.x)), int(floor(n.position.z))) + 1.2) + sin(float(d["t"]) * 3.0) * 0.08
+			n.rotation.y += delta * 2.2
+		if float(d["t"]) > 0.6 and not state.dead and n.global_position.distance_to(player.global_position + Vector3(0, 0.9, 0)) < 1.6:
+			var left := state.add_item(str(d["key"]), int(d["count"]))
+			if left < int(d["count"]):
+				show_toast("+%d %s" % [int(d["count"]) - left, GData.name_of(str(d["key"]))])
+				on_inventory_changed()
+			if left <= 0:
+				n.queue_free()
+				drops.remove_at(i)
+			else:
+				d["count"] = left
+		elif float(d["t"]) > 180.0:
+			n.queue_free()
+			drops.remove_at(i)
+
+# --- mobs ----------------------------------------------------------------
+
+func _tick_mobs(delta: float) -> void:
+	for i in range(mobs.size() - 1, -1, -1):
+		var m = mobs[i]
+		if not is_instance_valid(m) or m.is_queued_for_deletion():
+			mobs.remove_at(i)
+			continue
+		if m.dead:
+			m.defeat_time = float(m.get_meta("defeat_t", 0.0)) + delta
+			m.set_meta("defeat_t", m.defeat_time)
+			if m.defeat_time > 0.8:
+				m.queue_free()
+				mobs.remove_at(i)
+			continue
+		m.tick(delta, player.global_position, not state.dead)
+		if m.global_position.distance_to(player.global_position) > 140.0 and not m.persistent:
+			m.queue_free()
+			mobs.remove_at(i)
+	# natural spawning
+	spawn_timer -= delta
+	if spawn_timer > 0.0 or ui.is_open() or state.dead:
+		return
+	spawn_timer = 2.5
+	var cap := 7 if is_mobile else 14
+	if mobs.size() >= cap or state.difficulty == "peaceful":
+		return
+	var pp := player.global_position
+	for attempt in 10:
+		var ang := rng.randf() * TAU
+		var dist := rng.randf_range(18.0, 40.0)
+		var x := int(floor(pp.x + cos(ang) * dist))
+		var z := int(floor(pp.z + sin(ang) * dist))
+		var bkey := world.biome_at(x, z)
+		var bdef: Dictionary = GData.biome(bkey)
+		var t := day_seconds / DAY_LEN
+		var is_day := t < 0.53 or t > 0.97
+		var sp: Dictionary = bdef.get("spawns", {})
+		var list: Array = (sp.get("passive", []) if is_day else sp.get("hostile", [])).duplicate()
+		if not is_day and state.difficulty == "peaceful":
+			continue
+		var gy := world.top_solid_y(x, z)
+		var surf_liquid: String = world.is_liquid_at(x, gy, z)
+		if surf_liquid != "":
+			list = sp.get("water", []).duplicate()
+		elif world.get_block_key(x, gy, z) == "water":
+			list = sp.get("water", []).duplicate()
+		list = list.filter(func(mk): return GData.mob_by_key.has(mk) and str(GData.mob_by_key[mk].get("category", "")) != "boss" and str(GData.mob_by_key[mk].get("category", "")) != "trader")
+		if list.is_empty():
+			continue
+		var mk := str(list[rng.randi() % list.size()])
+		var pos := Vector3(x + 0.5, float(gy + 1), z + 0.5)
+		if surf_liquid != "":
+			pos.y = float(gy) + 0.5
+		var mob := VoxelMob.new()
+		add_child(mob)
+		mob.setup(world, mk, pos)
+		mobs.append(mob)
+		return
+
+func on_mob_hit_player(mob) -> void:
+	if state.dead or state.is_creative():
+		return
+	var dmg := float(mob.damage) * float(state.diff().get("mob_damage", 1.0))
+	if dmg <= 0.0:
+		return
+	state.damage(dmg)
+	player.hurt_time = 0.25
+	player.shake = 0.7
+	if state.dead and not _death_shown:
+		_on_player_death()
+
+# --- debug / test helpers ------------------------------------------------
+
+func request_panel(name: String) -> void:
+	if name == "none":
+		ui.close_panel()
+	else:
+		ui.open_panel(name)

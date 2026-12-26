@@ -7,3 +7,6 @@ xcuserdata/
 .freebuff/
 *.xcodeproj/project.xcworkspace/xcuserdata/
 .swiftpm/
+
+LanternfallGodot/.godot/
+Packages/LanternCore/.build/

@@ -1,0 +1,653 @@
+{
+ "version": 1,
+ "game": "Lanternfall",
+ "shared_by": [
+  "LanternfallGodot",
+  "Lanternfall (Swift/Metal)"
+ ],
+ "count": 8,
+ "biomes": [
+  {
+   "key": "amber_meadows",
+   "name": "Amber Meadows",
+   "prompt_biome": "meadow",
+   "colour": "#6DC847",
+   "description": "Open sunlit grassland with flowers, small ponds and the first villages.",
+   "height": {
+    "base": 64,
+    "amplitude": 10,
+    "roughness": 0.45
+   },
+   "temperature": 0.65,
+   "moisture": 0.45,
+   "season_shift": 0.12,
+   "surface": {
+    "top": "mossturf",
+    "filler": "loam",
+    "stone": "slate",
+    "deep": "deeprock"
+   },
+   "trees": [
+    "umbrellawood",
+    "chalkbirch"
+   ],
+   "plants": [
+    "tall_grass",
+    "sunbloom",
+    "emberbell",
+    "amberberry_bush"
+   ],
+   "features": [
+    "ponds",
+    "wild_beehives",
+    "flower_patches",
+    "trail_earth"
+   ],
+   "structures": [
+    "village",
+    "forest_ruin"
+   ],
+   "spawns": {
+    "passive": [
+     "puffram",
+     "sunfowl",
+     "lanternfly"
+    ],
+    "hostile": [
+     "hollowling"
+    ],
+    "water": [
+     "glimmerfin"
+    ],
+    "boss": []
+   },
+   "music": {
+    "day": "meadow_day",
+    "night": "meadow_night",
+    "cave": "cave_calm"
+   },
+   "fog": {
+    "day": "#CFE8F5",
+    "night": "#101A33"
+   }
+  },
+  {
+   "key": "umbrella_woods",
+   "name": "Umbrella Woods",
+   "prompt_biome": "forest",
+   "colour": "#3E8E4A",
+   "description": "Dense broadleaf forest of Umbrellawood and Chalkbirch, with berries, foxes and old ruins.",
+   "height": {
+    "base": 70,
+    "amplitude": 14,
+    "roughness": 0.55
+   },
+   "temperature": 0.55,
+   "moisture": 0.6,
+   "season_shift": 0.18,
+   "surface": {
+    "top": "mossturf",
+    "filler": "loam",
+    "stone": "slate",
+    "deep": "deeprock"
+   },
+   "trees": [
+    "umbrellawood",
+    "chalkbirch",
+    "fenwillow"
+   ],
+   "plants": [
+    "tall_grass",
+    "emberbell",
+    "glowcap",
+    "amberberry_bush",
+    "hanging_vines"
+   ],
+   "features": [
+    "mossy_pebblebed_boulders",
+    "wild_beehives",
+    "amberberry_bushes",
+    "forest_floor_loam"
+   ],
+   "structures": [
+    "forest_ruin",
+    "dungeon",
+    "village"
+   ],
+   "spawns": {
+    "passive": [
+     "amberhart",
+     "fenfox",
+     "sunfowl",
+     "puffram",
+     "lanternfly",
+     "gloom_moth"
+    ],
+    "hostile": [
+     "hollowling",
+     "webfang",
+     "rattlebone"
+    ],
+    "water": [
+     "glimmerfin"
+    ],
+    "boss": [
+     "rootwarden"
+    ]
+   },
+   "music": {
+    "day": "forest_day",
+    "night": "forest_night",
+    "cave": "cave_calm"
+   },
+   "fog": {
+    "day": "#C8E6D2",
+    "night": "#0C1B16"
+   }
+  },
+  {
+   "key": "glass_dunes",
+   "name": "Glass Dunes",
+   "prompt_biome": "desert",
+   "colour": "#E7D39A",
+   "description": "Warm dunes of Pale Sand and Rust Sand, glass palms, Emberthorn and buried ruins.",
+   "height": {
+    "base": 68,
+    "amplitude": 16,
+    "roughness": 0.4
+   },
+   "temperature": 0.95,
+   "moisture": 0.1,
+   "season_shift": 0.08,
+   "surface": {
+    "top": "pale_sand",
+    "filler": "pale_sand",
+    "stone": "pale_sandstone",
+    "deep": "slate"
+   },
+   "trees": [
+    "glasspalm"
+   ],
+   "plants": [
+    "emberthorn",
+    "reedstalk"
+   ],
+   "features": [
+    "oases",
+    "pale_sandstone_outcrops",
+    "buried_ruins",
+    "glass_palm_groves"
+   ],
+   "structures": [
+    "dungeon",
+    "shipwreck",
+    "ruin"
+   ],
+   "spawns": {
+    "passive": [
+     "puffram",
+     "sunfowl",
+     "lanternfly"
+    ],
+    "hostile": [
+     "hollowling",
+     "rattlebone"
+    ],
+    "water": [
+     "glimmerfin"
+    ],
+    "boss": []
+   },
+   "music": {
+    "day": "desert_day",
+    "night": "desert_night",
+    "cave": "cave_calm"
+   },
+   "fog": {
+    "day": "#F3E6C0",
+    "night": "#1B1A2E"
+   }
+  },
+  {
+   "key": "frostspine",
+   "name": "Frostspine",
+   "prompt_biome": "snow",
+   "colour": "#DDEFF7",
+   "description": "Steep snowy peaks of Snowpack and Rime Ice, Frostpine woods and the frozen arena of the Rimewarden.",
+   "height": {
+    "base": 78,
+    "amplitude": 28,
+    "roughness": 0.7
+   },
+   "temperature": 0.05,
+   "moisture": 0.5,
+   "season_shift": 0.25,
+   "surface": {
+    "top": "snowpack",
+    "filler": "snowpack",
+    "stone": "slate",
+    "deep": "deeprock"
+   },
+   "trees": [
+    "frostpine"
+   ],
+   "plants": [
+    "tall_grass"
+   ],
+   "features": [
+    "ice_caves",
+    "frozen_ponds",
+    "rime_ice_patches",
+    "snowfall"
+   ],
+   "structures": [
+    "frozen_arena",
+    "village",
+    "dungeon"
+   ],
+   "spawns": {
+    "passive": [
+     "puffram",
+     "rimecat"
+    ],
+    "hostile": [
+     "rattlebone",
+     "webfang",
+     "hollowling"
+    ],
+    "water": [
+     "glimmerfin"
+    ],
+    "boss": [
+     "rimewarden"
+    ]
+   },
+   "music": {
+    "day": "snow_day",
+    "night": "snow_night",
+    "boss": "boss_frost",
+    "cave": "cave_calm"
+   },
+   "fog": {
+    "day": "#E8F4FA",
+    "night": "#101B2E"
+   }
+  },
+  {
+   "key": "mistfen",
+   "name": "Mistfen",
+   "prompt_biome": "swamp",
+   "colour": "#6B7F4A",
+   "description": "Misty wetland of Fen Mud and shallow water, Fenwillow trees, glowing fungi and stilt houses.",
+   "height": {
+    "base": 61,
+    "amplitude": 5,
+    "roughness": 0.35
+   },
+   "temperature": 0.7,
+   "moisture": 0.95,
+   "season_shift": 0.1,
+   "surface": {
+    "top": "fen_mud",
+    "filler": "clay",
+    "stone": "slate",
+    "deep": "deeprock"
+   },
+   "trees": [
+    "fenwillow"
+   ],
+   "plants": [
+    "reedstalk",
+    "glowcap",
+    "russcap",
+    "fenlily",
+    "hanging_vines",
+    "tall_grass"
+   ],
+   "features": [
+    "shallow_water",
+    "fungal_patches",
+    "fog_banks",
+    "mossy_pebblebed"
+   ],
+   "structures": [
+    "village",
+    "dungeon"
+   ],
+   "spawns": {
+    "passive": [
+     "boghopper",
+     "puffram",
+     "lanternfly",
+     "gloom_moth"
+    ],
+    "hostile": [
+     "hollowling",
+     "webfang",
+     "rattlebone"
+    ],
+    "water": [
+     "glimmerfin",
+     "lumen_eel"
+    ],
+    "boss": []
+   },
+   "music": {
+    "day": "swamp_day",
+    "night": "swamp_night",
+    "cave": "cave_calm"
+   },
+   "fog": {
+    "day": "#BFD3BE",
+    "night": "#0E1A14"
+   }
+  },
+  {
+   "key": "goldturf_wilds",
+   "name": "Goldturf Wilds",
+   "prompt_biome": "jungle",
+   "colour": "#4FA52E",
+   "description": "Hot, wet jungle of tall Goldgrove trees, hanging vines, Dewmelons and overgrown dungeons.",
+   "height": {
+    "base": 74,
+    "amplitude": 18,
+    "roughness": 0.65
+   },
+   "temperature": 0.85,
+   "moisture": 0.85,
+   "season_shift": 0.06,
+   "surface": {
+    "top": "mossturf",
+    "filler": "loam",
+    "stone": "slate",
+    "deep": "deeprock"
+   },
+   "trees": [
+    "goldgrove",
+    "umbrellawood"
+   ],
+   "plants": [
+    "tall_grass",
+    "hanging_vines",
+    "fern",
+    "amberberry_bush",
+    "reedstalk"
+   ],
+   "features": [
+    "tall_goldgrove_trees",
+    "dewmelons",
+    "amberberry_bushes",
+    "small_waterfalls"
+   ],
+   "structures": [
+    "dungeon",
+    "ruin",
+    "village"
+   ],
+   "spawns": {
+    "passive": [
+     "amberhart",
+     "fenfox",
+     "sunfowl",
+     "boghopper",
+     "lanternfly",
+     "gloom_moth"
+    ],
+    "hostile": [
+     "webfang",
+     "hollowling",
+     "rattlebone"
+    ],
+    "water": [
+     "glimmerfin",
+     "lumen_eel"
+    ],
+    "boss": []
+   },
+   "music": {
+    "day": "jungle_day",
+    "night": "jungle_night",
+    "cave": "cave_calm"
+   },
+   "fog": {
+    "day": "#CDEBC4",
+    "night": "#0B1C13"
+   }
+  },
+  {
+   "key": "tidewake_sea",
+   "name": "Tidewake Sea",
+   "prompt_biome": "ocean",
+   "colour": "#2D7FD1",
+   "description": "Open ocean with sandy shallows, kelp, shipwrecks on the sea floor and small islands.",
+   "height": {
+    "base": 44,
+    "amplitude": 8,
+    "roughness": 0.5
+   },
+   "temperature": 0.6,
+   "moisture": 1.0,
+   "season_shift": 0.05,
+   "surface": {
+    "top": "pale_sand",
+    "filler": "gravelbed",
+    "stone": "slate",
+    "deep": "basalt"
+   },
+   "trees": [
+    "glasspalm"
+   ],
+   "plants": [
+    "reedstalk"
+   ],
+   "features": [
+    "coral_dots",
+    "kelp_forests",
+    "underwater_caves",
+    "small_islands"
+   ],
+   "structures": [
+    "shipwreck",
+    "ruin"
+   ],
+   "spawns": {
+    "passive": [
+     "sunfowl",
+     "puffram"
+    ],
+    "hostile": [
+     "hollowling"
+    ],
+    "water": [
+     "glimmerfin",
+     "lumen_eel"
+    ],
+    "boss": []
+   },
+   "music": {
+    "day": "ocean_day",
+    "night": "ocean_night",
+    "cave": "cave_calm"
+   },
+   "fog": {
+    "day": "#BFE0F2",
+    "night": "#081428"
+   }
+  },
+  {
+   "key": "cinder_reach",
+   "name": "Cinder Reach",
+   "prompt_biome": "volcanic",
+   "colour": "#5A4A44",
+   "description": "Ash plains of Basalt and Cinder Rock with lava pools, Cinderbark trees and fiery foes.",
+   "height": {
+    "base": 68,
+    "amplitude": 22,
+    "roughness": 0.75
+   },
+   "temperature": 1.0,
+   "moisture": 0.0,
+   "season_shift": 0.04,
+   "surface": {
+    "top": "basalt",
+    "filler": "cinder_rock",
+    "stone": "basalt",
+    "deep": "deeprock"
+   },
+   "trees": [
+    "cinderbark"
+   ],
+   "plants": [],
+   "features": [
+    "lava_pools",
+    "lava_falls",
+    "ember_crust_patches",
+    "voidglass_veins",
+    "rust_sand_shores"
+   ],
+   "structures": [
+    "dungeon",
+    "ruin",
+    "village"
+   ],
+   "spawns": {
+    "passive": [],
+    "hostile": [
+     "cinderling",
+     "hollowling",
+     "rattlebone"
+    ],
+    "water": [],
+    "boss": []
+   },
+   "music": {
+    "day": "volcano_day",
+    "night": "volcano_night",
+    "cave": "cave_calm"
+   },
+   "fog": {
+    "day": "#D9B6A6",
+    "night": "#1E0F0C"
+   }
+  }
+ ],
+ "realms": [
+  {
+   "key": "lumen_deeps",
+   "name": "Lumen Deeps",
+   "prompt_name": "Crystal Underworld",
+   "portal": "lumen_portal_core",
+   "unlock_item": "root_sigil",
+   "colour": "#5B3F78",
+   "description": "A vast crystal cavern under the world, lit by Lumen Crystals and Lumen Soil. Always dim, no weather, no day cycle.",
+   "height": {
+    "floor": 24,
+    "ceiling": 120,
+    "cavern_scale": 0.035
+   },
+   "temperature": 0.45,
+   "moisture": 0.3,
+   "ambient_light": 5,
+   "has_sky": false,
+   "has_weather": false,
+   "surface": {
+    "top": "lumen_soil",
+    "filler": "lumenrock",
+    "stone": "deeprock",
+    "deep": "understone"
+   },
+   "features": [
+    "lumen_crystal_clusters",
+    "lumenrock_pillars",
+    "glowing_rivers",
+    "cave_dungeons"
+   ],
+   "structures": [
+    "dungeon",
+    "ruin"
+   ],
+   "spawns": {
+    "passive": [],
+    "hostile": [
+     "lumenling",
+     "rattlebone",
+     "webfang"
+    ],
+    "water": [
+     "glimmerfin"
+    ],
+    "boss": []
+   },
+   "music": {
+    "ambient": "realm_lumen",
+    "cave": "realm_lumen"
+   },
+   "fog": {
+    "ambient": "#22143A"
+   }
+  },
+  {
+   "key": "aether_sky",
+   "name": "Aether Sky",
+   "prompt_name": "Sky Land",
+   "portal": "aether_portal_core",
+   "unlock_item": "frost_sigil",
+   "colour": "#8FD3F0",
+   "description": "Floating sky islands of Aether Turf and Cloudstone above the clouds, with Starstone and the Astral temple.",
+   "height": {
+    "base": 120,
+    "amplitude": 18,
+    "roughness": 0.55,
+    "void_below": 40
+   },
+   "temperature": 0.5,
+   "moisture": 0.4,
+   "ambient_light": 0,
+   "has_sky": true,
+   "has_weather": true,
+   "surface": {
+    "top": "aether_turf",
+    "filler": "cloudstone",
+    "stone": "starstone",
+    "deep": "cloudstone"
+   },
+   "trees": [
+    "skywillow",
+    "cloudwillow"
+   ],
+   "trees_keys": [
+    "skywillow"
+   ],
+   "features": [
+    "floating_islands",
+    "cloudstone_bridges",
+    "starstone_spires",
+    "sky_waterfalls"
+   ],
+   "structures": [
+    "sky_temple",
+    "ruin"
+   ],
+   "spawns": {
+    "passive": [],
+    "hostile": [
+     "aetherwing",
+     "lumenling"
+    ],
+    "water": [],
+    "boss": [
+     "aether_serpent"
+    ]
+   },
+   "music": {
+    "day": "realm_aether",
+    "night": "realm_aether",
+    "boss": "boss_stars"
+   },
+   "fog": {
+    "day": "#D8F0FF",
+    "night": "#141E44"
+   }
+  }
+ ]
+}
