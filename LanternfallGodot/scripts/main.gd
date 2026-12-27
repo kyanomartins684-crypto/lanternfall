@@ -17,6 +17,8 @@ var mobs: Array = []
 var drops: Array = []            # dropped item entities {key,count,node,t,vel,settled}
 var projectiles: Array = []      # ranged mob shots {node,vel,dmg,life}
 var return_from_realm := Vector3.ZERO   # overworld spot to come back to from a realm
+var audio: Node
+var step_audio_t := 0.0
 var seed_value := 1337
 var day_seconds := 150.0
 var weather := "clear"
@@ -89,12 +91,33 @@ func _ready() -> void:
 	ui.name = "UI"
 	add_child(ui)
 	ui.setup(self)
+	audio = preload("res://scripts/audio.gd").new()
+	audio.name = "Audio"
+	add_child(audio)
+	audio.start_music()
 	if not load_game():
 		start_new_world(1337)
+	# The carved-wood title menu opens over the slowly turning world (not under test scripts).
+	if not _is_test_run():
+		ui.open_panel("title")
 	_set_mouse_capture()
 	autosave_enabled = true
 	ui.refresh_hotbar()
 	ui.refresh_bars()
+
+func _is_test_run() -> bool:
+	for a in OS.get_cmdline_args():
+		if "tests/" in a:
+			return true
+	return false
+
+func play_ui_click() -> void:
+	if audio != null:
+		audio.play_click()
+
+func quit_game() -> void:
+	save_game(false)
+	get_tree().quit()
 
 func _set_mouse_capture() -> void:
 	if is_mobile:
@@ -268,6 +291,10 @@ func _saved_pos_valid(pos: Vector3) -> bool:
 func _process(delta: float) -> void:
 	delta = minf(delta, 0.1)
 	fps_smooth = lerpf(fps_smooth, 1.0 / maxf(delta, 0.0001), 0.05)
+	# the title screen slowly turns the camera around the world
+	if ui.current_panel == "title":
+		player.yaw += delta * 0.10
+		player.pitch = -0.05
 	# input to the player
 	var blocked: bool = ui.is_open() or state.dead
 	var move := Vector2.ZERO
@@ -295,6 +322,14 @@ func _process(delta: float) -> void:
 	_prev_space = space
 	player.kb_jump_held = space
 	player.update(delta, move, want_sprint, want_sneak, not blocked)
+	# footstep sounds while walking on the ground
+	if not blocked and player.on_ground and player.move_amount > 0.2:
+		step_audio_t -= delta
+		if step_audio_t <= 0.0:
+			step_audio_t = 0.30 if player.sprinting else 0.42
+			audio.play_step()
+	else:
+		step_audio_t = minf(step_audio_t, 0.12)
 	# touch USE button fires once per press
 	if ui.touch_use and not _prev_touch_use and not blocked:
 		action_use()
@@ -639,8 +674,12 @@ func _on_key(k: int) -> void:
 		return
 	if ui.is_open():
 		if k == KEY_ESCAPE:
+			if ui.current_panel == "title":
+				return
 			if ui.current_panel == "settings":
-				ui.open_panel("pause")
+				ui.open_panel(ui.prev_panel if ui.prev_panel == "title" else "pause")
+			elif ui.current_panel == "multiplayer":
+				ui.open_panel("title")
 			else:
 				ui.close_panel()
 		return
@@ -815,6 +854,7 @@ func _do_mine(dt: float) -> void:
 	_set_crack_overlay(mining_pos, clampi(int(mining_progress * 8.0) + 1, 1, 8))
 	if mining_progress >= 1.0:
 		world.set_block(pos.x, pos.y, pos.z, "air", true)
+		audio.play_break()
 		_spawn_break_particles(Vector3(pos.x + 0.5, pos.y + 0.5, pos.z + 0.5), key)
 		for dtea in def.get("drops", []):
 			if float(dtea.get("chance", 1.0)) >= 1.0 or rng.randf() < float(dtea.get("chance", 1.0)):
@@ -866,6 +906,7 @@ func action_place() -> void:
 		if not world.is_solid_at(prev.x, prev.y - 1, prev.z):
 			return
 	world.set_block(prev.x, prev.y, prev.z, sel, true)
+	audio.play_place()
 	player.swing = 0.25
 	player.arm_r.rotation.x = -1.2
 	if not state.is_creative():
@@ -1116,6 +1157,7 @@ func apply_mob_damage(base: float) -> void:
 	if dmg <= 0.0:
 		return
 	state.damage(dmg)
+	audio.play_hurt()
 	player.hurt_time = 0.25
 	player.shake = 0.7
 	if state.dead and not _death_shown:

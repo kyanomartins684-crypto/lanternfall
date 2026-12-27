@@ -62,6 +62,8 @@ var touch_break := false
 var touch_use := false
 var touch_sprint := false
 var current_panel := ""
+var prev_panel := ""
+var panel_dim: ColorRect
 var inv_selected := -1
 var craft_scroll: ScrollContainer
 var craft_list: VBoxContainer
@@ -792,6 +794,7 @@ func _build_panel_layer() -> void:
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	panel_layer.add_child(dim)
+	panel_dim = dim
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -854,7 +857,12 @@ func open_panel(name: String) -> void:
 	if name == "none" or name == "":
 		close_panel()
 		return
+	if current_panel != "" and current_panel != name and name != "pause":
+		prev_panel = current_panel
 	current_panel = name
+	if panel_dim != null:
+		# the title screen leaves the slowly turning world clearly visible behind the board
+		panel_dim.color.a = 0.16 if name == "title" else 0.72
 	inv_selected = -1
 	panel_layer.visible = true
 	_rebuild_panel()
@@ -874,9 +882,62 @@ func _clear_body() -> void:
 		panel_body.remove_child(c)
 		c.queue_free()
 
+## Original carved-wood title board: pixel-art letters cut into a plank board.
+class TitleArt extends Control:
+	const GLYPHS := {
+		"L": ["X....", "X....", "X....", "X....", "X....", "X....", "XXXXX"],
+		"A": [".XXX.", "X...X", "X...X", "XXXXX", "X...X", "X...X", "X...X"],
+		"N": ["X...X", "XX..X", "X.X.X", "X.X.X", "X..XX", "X...X", "X...X"],
+		"T": ["XXXXX", "..X..", "..X..", "..X..", "..X..", "..X..", "..X.."],
+		"E": ["XXXXX", "X....", "X....", "XXXX.", "X....", "X....", "XXXXX"],
+		"R": ["XXXX.", "X...X", "X...X", "XXXX.", "X.X..", "X..X.", "X...X"],
+		"F": ["XXXXX", "X....", "X....", "XXXX.", "X....", "X....", "X...."],
+	}
+	func _init() -> void:
+		custom_minimum_size = Vector2(660, 150)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+	func _draw() -> void:
+		var w := size.x
+		var h := size.y
+		draw_rect(Rect2(0, 0, w, h), Color(0.17, 0.10, 0.05))
+		draw_rect(Rect2(4, 4, w - 8, h - 8), Color(0.45, 0.29, 0.15))
+		for row in 4:
+			var y := 8.0 + float(row) * (h - 16.0) / 4.0
+			draw_rect(Rect2(4, y, w - 8, 2), Color(0.30, 0.19, 0.10))
+			draw_rect(Rect2(4, y + 2, w - 8, 2), Color(0.55, 0.37, 0.20))
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 77
+		for i in 26:
+			var gx := rng.randf_range(12.0, w - 60.0)
+			var gy := rng.randf_range(10.0, h - 12.0)
+			draw_rect(Rect2(gx, gy, rng.randf_range(18.0, 50.0), 2.0), Color(0.38, 0.24, 0.12, 0.6))
+		var word := "LANTERNFALL"
+		var px := 9.0
+		var letter_w := 5.0 * px + px * 1.2
+		var total := letter_w * float(word.length()) - px * 1.2
+		var x0 := (w - total) * 0.5
+		var y0 := (h - 7.0 * px) * 0.5
+		for li in word.length():
+			var rows: Array = GLYPHS.get(word[li], [])
+			for ry in rows.size():
+				var line: String = rows[ry]
+				for cx in line.length():
+					if line[cx] != "X":
+						continue
+					var rx := x0 + float(li) * letter_w + float(cx) * px
+					var ry2 := y0 + float(ry) * px
+					draw_rect(Rect2(rx, ry2 + 3.0, px, px), Color(0.16, 0.09, 0.04))
+					draw_rect(Rect2(rx, ry2, px, px), Color(0.87, 0.68, 0.37))
+					draw_rect(Rect2(rx, ry2, px, 2.5), Color(0.97, 0.86, 0.62))
+					draw_rect(Rect2(rx, ry2 + px - 2.0, px, 2.0), Color(0.64, 0.43, 0.21))
+
 func _rebuild_panel() -> void:
 	_clear_body()
 	match current_panel:
+		"title":
+			_build_title()
+		"multiplayer":
+			_build_multiplayer()
 		"inventory":
 			_build_inventory()
 		"craft":
@@ -1243,6 +1304,42 @@ func _build_craft() -> void:
 		panel_body.add_child(b)
 	var close := _btn("Close", func(): close_panel(), Vector2(120, 46), 15)
 	panel_body.add_child(close)
+
+func _build_title() -> void:
+	panel_title.text = ""
+	var art := TitleArt.new()
+	art.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	panel_body.add_child(art)
+	var sub := Label.new()
+	sub.text = "A lantern-lit voxel adventure"
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sub.add_theme_font_size_override("font_size", 16)
+	sub.add_theme_color_override("font_color", Color(0.95, 0.86, 0.66))
+	panel_body.add_child(sub)
+	var gap := Control.new()
+	gap.custom_minimum_size = Vector2(0, 8)
+	panel_body.add_child(gap)
+	var items := [
+		["Play", func(): main.play_ui_click(); close_panel()],
+		["Multiplayer", func(): main.play_ui_click(); open_panel("multiplayer")],
+		["Character", func(): main.play_ui_click(); open_panel("inventory")],
+		["Settings", func(): main.play_ui_click(); open_panel("settings")],
+		["Quit", func(): main.play_ui_click(); main.quit_game()],
+	]
+	for it in items:
+		var b := _btn(str(it[0]), it[1], Vector2(320, 52), 20)
+		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		panel_body.add_child(b)
+
+func _build_multiplayer() -> void:
+	panel_title.text = "Multiplayer"
+	var l := Label.new()
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD
+	l.custom_minimum_size = Vector2(700, 0)
+	l.add_theme_font_size_override("font_size", 17)
+	l.text = "Online play and split-screen co-op are not ready in this build.\nThis build is single-player only: your world saves on this device.\nUse Back to return to the title menu."
+	panel_body.add_child(l)
+	panel_body.add_child(_btn("Back", func(): main.play_ui_click(); open_panel("title"), Vector2(160, 48), 16))
 
 func _build_trade() -> void:
 	panel_title.text = "Tinkerfolk trades  (talk to a villager, or press T)"

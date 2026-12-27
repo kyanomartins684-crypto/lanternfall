@@ -748,4 +748,29 @@ func _test_main() -> void:
 	check(cr.visible and cv1 == 24 and cv8 == 192, "crack overlay has 8 stages (stage 1: %d verts, stage 8: %d verts)" % [cv1, cv8])
 	main._set_crack_overlay(Vector3i.ZERO, 0)
 	check(not cr.visible, "crack overlay hides when mining stops")
+	# --- step 14: carved-wood title menu, multiplayer screen and code-made audio ---
+	main.request_panel("title")
+	await process_frame
+	var btn_texts: Array = []
+	var has_board := false
+	for ch in main.ui.panel_body.get_children():
+		if ch is Button:
+			btn_texts.append(str(ch.text))
+		elif ch is Control and ch.custom_minimum_size == Vector2(660, 150):
+			has_board = true
+	check(main.ui.current_panel == "title" and has_board, "title screen shows the carved-wood LANTERNFALL board")
+	check(btn_texts == ["Play", "Multiplayer", "Character", "Settings", "Quit"], "title list has Play, Multiplayer, Character, Settings, Quit (%s)" % str(btn_texts))
+	main.request_panel("multiplayer")
+	var mp_text := ""
+	for ch in main.ui.panel_body.get_children():
+		if ch is Label:
+			mp_text += str(ch.text)
+	check(main.ui.current_panel == "multiplayer" and mp_text.find("single-player") >= 0, "Multiplayer screen says that only single-player is ready")
+	main.ui.open_panel("settings")
+	check(main.ui.prev_panel == "multiplayer", "settings opened from another panel remembers it for Back/Esc")
+	main.ui.close_panel()
+	check(main.audio != null and main.audio.sfx.has("step") and main.audio.sfx.has("break") and main.audio.sfx.has("place") and main.audio.sfx.has("hurt") and main.audio.sfx.has("click"), "five code-made sound effects exist (step, break, place, hurt, click)")
+	check(main.audio.sfx["break"].data.size() > 4000 and main.audio.sfx["step"].get_length() > 0.05, "break and step sounds hold 16-bit samples")
+	var ms: AudioStreamWAV = main.audio.music_stream()
+	check(ms != null and ms.loop_mode == AudioStreamWAV.LOOP_FORWARD and ms.data.size() > 300000, "8 second music loop is built and set to loop")
 	main.queue_free()
