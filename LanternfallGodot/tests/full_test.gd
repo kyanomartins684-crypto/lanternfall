@@ -539,6 +539,60 @@ func _test_main() -> void:
 	check(ok_trade and main.state.count("coal") == coal0 and main.state.count("copper_ingot") == cop0 + 1, "smith trade: 2 coal -> 1 copper ingot")
 	check(not main.state.trade("iron_ingot", 99, "gold_ingot", 1), "trade fails when the goods are missing")
 	check(GState.TRADES.size() == 3 and GState.TRADES["farmer"].size() == 4, "three villager jobs with four trades each")
+	# --- step 12: ranged mobs, projectiles and the three bosses ---
+	p.global_position = Vector3(px + 0.5, gy + 1.0, pz + 0.5)
+	var rb := VoxelMob.new()
+	main.add_child(rb)
+	rb.setup(main.world, "cinderling", Vector3(px + 8.5, gy + 1.0, pz + 0.5))
+	rb.state = "chase"
+	rb.attack_timer = 0.0
+	main.mobs.append(rb)
+	var fired := false
+	for _k in 80:
+		main._tick_mobs(0.05)
+		if main.projectiles.size() > 0:
+			fired = true
+			break
+	check(fired and rb.ranged, "Cinderling fires a projectile from range (8 blocks)")
+	if fired:
+		var prn: MeshInstance3D = main.projectiles[0]["node"]
+		p.global_position = prn.global_position - Vector3(0, 0.9, 0)
+		var hp_before: float = main.state.health
+		main._tick_projectiles(0.01)
+		check(main.projectiles.is_empty() and main.state.health < hp_before, "ranged projectile hurts the player on contact")
+	for pr in main.projectiles:
+		pr["node"].queue_free()
+	main.projectiles.clear()
+	main.mobs.erase(rb)
+	rb.queue_free()
+	p.global_position = Vector3(px + 0.5, gy + 1.0, pz + 0.5)
+	var boss: VoxelMob = main.spawn_boss("rootwarden", Vector3(px + 4.5, gy + 1.0, pz + 0.5))
+	check(boss.is_boss() and boss.max_health == 300.0 and boss.persistent, "Rootwarden spawns as a persistent boss with 300 health")
+	boss.take_damage(110.0, p.global_position)
+	boss.tick(0.05, p.global_position, true)
+	check(boss.boss_phase == 1, "Rootwarden enters phase 2 below 66% health")
+	boss.take_damage(110.0, p.global_position)
+	boss.tick(0.05, p.global_position, true)
+	check(boss.boss_phase == 2, "Rootwarden enters phase 3 below 33% health")
+	var hp2: float = main.state.health
+	boss.boss_timer = 0.0
+	boss.tick(0.05, p.global_position, true)
+	check(main.state.health < hp2, "Rootwarden root pulse hurts a nearby player")
+	var drops_b: Array = boss.take_damage(500.0, p.global_position)
+	check(boss.dead and drops_b.size() == 1 and drops_b[0]["key"] == "root_sigil", "Rootwarden drops the Root Sigil")
+	main.mobs.erase(boss)
+	boss.queue_free()
+	var rw: VoxelMob = main.spawn_boss("rimewarden", Vector3(px + 4.5, gy + 1.0, pz + 3.5))
+	check(rw.max_health == 450.0 and rw.ranged, "Rimewarden has 450 health and a ranged attack")
+	rw.boss_timer = 0.0
+	rw.tick(0.05, p.global_position, true)
+	check(rw.boss_special, "Rimewarden asks for a shard fan in its special")
+	main.mobs.erase(rw)
+	rw.queue_free()
+	var asn: VoxelMob = main.spawn_boss("aether_serpent", Vector3(px + 4.5, gy + 1.0, pz - 3.5))
+	check(asn.is_boss() and asn.max_health == 600.0 and asn.ranged, "Aether Serpent has 600 health and a ranged attack")
+	main.mobs.erase(asn)
+	asn.queue_free()
 	# --- save and load ---
 	main.world.set_block(px, gy + 2, pz - 2, "torch", true)
 	main.state.add_item("cinderite", 5)

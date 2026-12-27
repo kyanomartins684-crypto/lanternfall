@@ -33,6 +33,14 @@ var persistent := false
 var phase := 0.0
 var move_speed_now := 0.0
 var job := ""              # Tinkerfolk job: farmer (straw cape), fisher (net sash), smith (leather bib)
+# Ranged mobs fire a projectile during attack windup instead of only biting.
+const RANGED_KEYS := ["rattlebone", "cinderling", "lumenling", "rimewarden", "aether_serpent"]
+var ranged := false
+var ranged_max := 13.0
+var pending_shot := false
+var boss_special := false
+var boss_phase := 0
+var boss_timer := 4.0
 
 func setup(w: VWorld, mob_key: String, pos: Vector3) -> void:
 	world = w
@@ -49,6 +57,10 @@ func setup(w: VWorld, mob_key: String, pos: Vector3) -> void:
 	sight = float(def.get("sight_range", 10.0))
 	attack_cooldown = float(def.get("attack_cooldown", 1.5))
 	persistent = bool(def.get("boss", false)) or bool(def.get("despawn", true)) == false
+	ranged = mob_key in RANGED_KEYS
+	if is_boss():
+		sight = maxf(sight, 22.0)
+		attack_cooldown = maxf(attack_cooldown, 2.2)
 	if str(def.get("category", "")) == "trader":
 		job = GState.TRADE_JOBS[(absi(int(round(pos.x * 3.0))) + absi(int(round(pos.z * 5.0)))) % GState.TRADE_JOBS.size()]
 	_build()
@@ -175,6 +187,32 @@ func center() -> Vector3:
 func is_hostile() -> bool:
 	return str(def.get("category", "")) in ["hostile", "boss"] and not tamed
 
+func is_boss() -> bool:
+	return bool(def.get("boss", false))
+
+## Boss phases: 0 (above 66% health), 1 (above 33%), 2 (below 33%). Each phase is faster and
+## uses its special more often. Rootwarden pulses roots around itself; the others fire a fan.
+func _boss_tick(dt: float, _player_pos: Vector3, player_alive: bool, dist: float) -> void:
+	if not player_alive:
+		return
+	var ratio := health / maxf(1.0, max_health)
+	var ph := 0 if ratio > 0.66 else (1 if ratio > 0.33 else 2)
+	if ph != boss_phase:
+		boss_phase = ph
+		speed *= 1.15
+		attack_cooldown = maxf(0.8, attack_cooldown * 0.82)
+		boss_timer = 1.5
+	if dist > 28.0:
+		return
+	boss_timer -= dt
+	if boss_timer <= 0.0:
+		boss_timer = 6.5 - float(boss_phase) * 1.3
+		if key == "rootwarden":
+			if dist < 7.0 and damage > 0.0:
+				_hit_player(dist)
+		else:
+			boss_special = true
+
 func _set_state(s: String) -> void:
 	if state != s:
 		state = s
@@ -195,10 +233,14 @@ func tick(dt: float, player_pos: Vector3, player_alive: bool) -> void:
 	if windup > 0.0:
 		windup -= dt
 		phase += dt * 14.0
-		if windup <= 0.0 and dist < attack_range + 0.5 and player_alive:
-			state_time = 0.0
-			if damage > 0.0:
-				_hit_player(dist)
+		if windup <= 0.0 and player_alive:
+			if ranged and dist >= attack_range and dist <= ranged_max + 2.0:
+				pending_shot = true
+				state_time = 0.0
+			elif dist < attack_range + 0.5:
+				state_time = 0.0
+				if damage > 0.0:
+					_hit_player(dist)
 		_animate(dt, 0.0)
 		return
 	match state:
@@ -225,6 +267,12 @@ func tick(dt: float, player_pos: Vector3, player_alive: bool) -> void:
 		"chase":
 			if not can_see:
 				_set_state("return")
+			elif ranged and dist > attack_range and dist <= ranged_max:
+				if attack_timer <= 0.0 and damage > 0.0:
+					windup = 0.45
+					attack_timer = attack_cooldown
+				if dist > ranged_max * 0.75:
+					_move_toward(player_pos, speed * 0.6, dt)
 			elif dist < attack_range:
 				if attack_timer <= 0.0 and damage > 0.0:
 					windup = 0.35
@@ -233,6 +281,8 @@ func tick(dt: float, player_pos: Vector3, player_alive: bool) -> void:
 				_move_toward(player_pos, speed, dt)
 		"attack":
 			_set_state("chase")
+	if is_boss():
+		_boss_tick(dt, player_pos, player_alive, dist)
 	# despawn if very far (not bosses or tamed)
 	if not persistent and dist > 128.0 and state != "chase":
 		queue_free()

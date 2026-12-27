@@ -15,6 +15,7 @@ var env_node: WorldEnvironment
 var env: Environment
 var mobs: Array = []
 var drops: Array = []            # dropped item entities {key,count,node,t,vel,settled}
+var projectiles: Array = []      # ranged mob shots {node,vel,dmg,life}
 var seed_value := 1337
 var day_seconds := 150.0
 var weather := "clear"
@@ -319,6 +320,7 @@ func _process(delta: float) -> void:
 	# world streaming
 	world.update_around(player.global_position, 1 if is_mobile else 2)
 	_tick_mobs(delta)
+	_tick_projectiles(delta)
 	_tick_drops(delta)
 	_tick_grave(delta)
 	_tick_clock_and_weather(delta)
@@ -982,6 +984,16 @@ func _tick_mobs(delta: float) -> void:
 				mobs.remove_at(i)
 			continue
 		m.tick(delta, player.global_position, not state.dead)
+		if m.pending_shot:
+			m.pending_shot = false
+			_spawn_projectile(m.center(), player.global_position + Vector3(0, 0.9, 0), m.damage, _projectile_colour(m.key), 16.0)
+		if m.boss_special:
+			m.boss_special = false
+			var base_dir: Vector3 = (player.global_position + Vector3(0, 0.9, 0) - m.center()).normalized()
+			var col: Color = _projectile_colour(m.key)
+			for k in [-1, 0, 1]:
+				var dir: Vector3 = base_dir.rotated(Vector3.UP, float(k) * 0.22)
+				_spawn_projectile(m.center(), m.center() + dir * 8.0, m.damage * 0.6, col, 13.0)
 		if m.global_position.distance_to(player.global_position) > 140.0 and not m.persistent:
 			m.queue_free()
 			mobs.remove_at(i)
@@ -1027,9 +1039,15 @@ func _tick_mobs(delta: float) -> void:
 		return
 
 func on_mob_hit_player(mob) -> void:
+	apply_mob_damage(float(mob.damage))
+
+## Applies a mob hit (melee, boss pulse or projectile) with the difficulty and stoneskin rules.
+func apply_mob_damage(base: float) -> void:
 	if state.dead or state.is_creative():
 		return
-	var dmg := float(mob.damage) * float(state.diff().get("mob_damage", 1.0))
+	var dmg := base * float(state.diff().get("mob_damage", 1.0))
+	if state.effects.has("stoneskin"):
+		dmg *= 0.6
 	if dmg <= 0.0:
 		return
 	state.damage(dmg)
@@ -1037,6 +1055,76 @@ func on_mob_hit_player(mob) -> void:
 	player.shake = 0.7
 	if state.dead and not _death_shown:
 		_on_player_death()
+
+func _projectile_colour(key: String) -> Color:
+	match key:
+		"cinderling":
+			return Color(1.0, 0.45, 0.12)
+		"lumenling":
+			return Color(0.55, 0.85, 1.0)
+		"rimewarden":
+			return Color(0.60, 0.90, 1.0)
+		"aether_serpent":
+			return Color(0.85, 0.70, 1.0)
+	return Color(0.92, 0.88, 0.75)
+
+## Spawns a hostile projectile that flies from `from` toward `to` and hurts the player on contact.
+func _spawn_projectile(from: Vector3, to: Vector3, dmg: float, col: Color, speed := 16.0) -> Dictionary:
+	var dir := to - from
+	if dir.length() < 0.01:
+		return {}
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.24, 0.24, 0.24)
+	mi.mesh = bm
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = col
+	mat.emission_enabled = true
+	mat.emission = col
+	mat.emission_energy_multiplier = 1.6
+	mi.material_override = mat
+	add_child(mi)
+	mi.global_position = from
+	var rec := {"node": mi, "vel": dir.normalized() * speed, "dmg": dmg, "life": 4.0}
+	projectiles.append(rec)
+	return rec
+
+func _tick_projectiles(delta: float) -> void:
+	for i in range(projectiles.size() - 1, -1, -1):
+		var pr = projectiles[i]
+		var n: MeshInstance3D = pr["node"]
+		if not is_instance_valid(n):
+			projectiles.remove_at(i)
+			continue
+		pr["life"] = float(pr["life"]) - delta
+		n.global_position += (pr["vel"] as Vector3) * delta
+		n.rotate_y(delta * 6.0)
+		var p := n.global_position
+		if float(pr["life"]) <= 0.0:
+			n.queue_free()
+			projectiles.remove_at(i)
+			continue
+		if not state.dead and p.distance_to(player.global_position + Vector3(0, 0.9, 0)) < 0.8:
+			apply_mob_damage(float(pr["dmg"]))
+			n.queue_free()
+			projectiles.remove_at(i)
+			continue
+		var bx := int(floor(p.x))
+		var by := int(floor(p.y))
+		var bz := int(floor(p.z))
+		var bk: String = world.get_block_key(bx, by, bz)
+		if bk != "air" and bk != "" and world.is_liquid_at(bx, by, bz) == "" and not bk.ends_with("_portal_core"):
+			n.queue_free()
+			projectiles.remove_at(i)
+
+## Spawns a persistent boss with its data health and sigil drop (used by arenas and tests).
+func spawn_boss(key: String, at: Vector3) -> VoxelMob:
+	var mob := VoxelMob.new()
+	add_child(mob)
+	mob.setup(world, key, at)
+	mobs.append(mob)
+	show_toast(GData.name_of(key) + " awakens!")
+	return mob
 
 # --- debug / test helpers ------------------------------------------------
 

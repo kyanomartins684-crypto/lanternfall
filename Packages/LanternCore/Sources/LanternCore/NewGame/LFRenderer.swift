@@ -544,6 +544,10 @@ public final class LFRenderer: NSObject, MTKViewDelegate {
             appendCube(center: p.pos, size: 0.17 * k + 0.01, color: p.color, uv: white, spin: p.age * 5, light: light)
         }
         let skyLight = SIMD2<Float>(1.0, 1.0)
+        // Ranged mob and boss shots: glowing cubes that tumble in flight.
+        for pr in g.projectiles {
+            appendCube(center: pr.pos, size: 0.24, color: pr.color, uv: white, spin: pr.life * 2, light: skyLight)
+        }
         // Square sun: bright, flat and unlit, high in the sky along the daytime arc.
         if g.dayTime < 0.52 {
             let a = Float.pi * (g.dayTime / 0.5)

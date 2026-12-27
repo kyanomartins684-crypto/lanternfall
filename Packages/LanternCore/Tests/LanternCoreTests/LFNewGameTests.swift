@@ -248,6 +248,49 @@ final class LFNewGameTests: XCTestCase {
         XCTAssertLessThan(g.health, 100)
     }
 
+    func testRangedMobsProjectilesAndBosses() {
+        let g = LFGame(seed: 4242, avatar: LFAvatar(), fresh: true)
+        let input = LFInput()
+        for _ in 0..<120 { g.update(dt: 1.0 / 60.0, input: input) }
+        // Rattlebone fires a projectile from range.
+        let rb = LFData.shared.mob("rattlebone")!
+        let rbm = LFMob(def: rb, pos: g.pos + SIMD3(8, 0, 0))
+        rbm.state = "chase"
+        g.mobs.append(rbm)
+        g.health = 100
+        var fired = false
+        for _ in 0..<180 {
+            g.update(dt: 1.0 / 60.0, input: input)
+            if !g.projectiles.isEmpty { fired = true; break }
+        }
+        XCTAssertTrue(fired, "Rattlebone fires a projectile from range")
+        // Projectile hurts the player on contact.
+        g.projectiles = [LFProjectile(pos: g.pos + SIMD3(0.1, 1.0, 0), vel: .zero, dmg: 4, color: LFGame.projectileColour("rattlebone"), life: 2)]
+        let hp0 = g.health
+        g.update(dt: 1.0 / 60.0, input: input)
+        XCTAssertLessThan(g.health, hp0, "a projectile hurts the player on contact")
+        g.mobs.removeAll(); g.projectiles.removeAll()
+        // Bosses: data health, phases and ranged attacks.
+        for (key, hp) in [("rootwarden", 300), ("rimewarden", 450), ("aether_serpent", 600)] {
+            let b = g.spawnBoss(key, at: g.pos + SIMD3(6, 0, 0))
+            XCTAssertNotNil(b)
+            XCTAssertTrue(b!.isBoss)
+            XCTAssertEqual(b!.ranged, key != "rootwarden", "\(key) ranged attack")
+            XCTAssertEqual(b!.health, Float(hp))
+            b!.attackCooldown = 0
+            let ph = b!.bossPhase
+            b!.health = Float(hp) * 0.3
+            g.update(dt: 1.0 / 60.0, input: input)
+            XCTAssertGreaterThan(b!.bossPhase, ph, "\(key) changes phase as health falls")
+            g.mobs.removeAll()
+            g.projectiles.removeAll()
+        }
+        // Sigil drops come from the shared data tables.
+        XCTAssertEqual(LFData.shared.mob("rootwarden")?.drops.first?.item, "root_sigil")
+        XCTAssertEqual(LFData.shared.mob("rimewarden")?.drops.first?.item, "frost_sigil")
+        XCTAssertEqual(LFData.shared.mob("aether_serpent")?.drops.first?.item, "star_sigil")
+    }
+
     func testTinkerfolkJobsAndTrading() {
         let g = LFGame(seed: 4242, avatar: LFAvatar.load(), fresh: true)
         XCTAssertEqual(LFGame.tradeJobs, ["farmer", "fisher", "smith"])

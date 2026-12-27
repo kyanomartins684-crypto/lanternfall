@@ -27,6 +27,11 @@ public final class LFMob {
     public var walkPhase: Float = 0
     public var moving: Bool = false
     public var job: String = ""          // Tinkerfolk job: farmer, fisher, smith
+    public var bossPhase = 0
+    public var bossTimer: Float = 4
+    /// Ranged mobs fire a projectile during attack windup instead of only biting.
+    public var ranged: Bool { LFGame.rangedKeys.contains(def.key) }
+    public var isBoss: Bool { def.category == "boss" }
     public init(def: LFMobDef, pos: SIMD3<Float>) {
         self.def = def
         self.pos = pos
@@ -35,6 +40,15 @@ public final class LFMob {
         self.wanderTarget = pos
     }
     public var center: SIMD3<Float> { pos + SIMD3(0, max(0.4, def.heightPx / 32), 0) }
+}
+
+/// A shot from a ranged mob or a boss; hurts the player on contact and breaks on solid blocks.
+public struct LFProjectile {
+    public var pos: SIMD3<Float>
+    public var vel: SIMD3<Float>
+    public var dmg: Float
+    public var color: LFColor
+    public var life: Float
 }
 
 public struct LFDropItem {
@@ -150,6 +164,8 @@ public final class LFGame {
 
     // Entities
     public var mobs: [LFMob] = []
+    public var projectiles: [LFProjectile] = []
+    public static let rangedKeys: Set<String> = ["rattlebone", "cinderling", "lumenling", "rimewarden", "aether_serpent"]
     public var drops: [LFDropItem] = []
     private var spawnTimer: Float = 0
     public var toasts: [LFToast] = []
@@ -423,6 +439,17 @@ public final class LFGame {
         guard data.isKnown(key) else { return }
         let v = SIMD3<Float>(Float.random(in: -1.6...1.6), Float.random(in: 2.0...3.6), Float.random(in: -1.6...1.6))
         drops.append(LFDropItem(key: key, count: amount, pos: p, vel: v))
+    }
+
+    /// Spawns a persistent boss with its data health and sigil drop (arenas, tests).
+    @discardableResult
+    public func spawnBoss(_ key: String, at p: SIMD3<Float>? = nil) -> LFMob? {
+        guard let def = data.mob(key) else { return nil }
+        let place = p ?? (pos + SIMD3(6, 0, 0))
+        let m = spawnMob(def: def, at: place)
+        m.state = "chase"
+        mobs.append(m)
+        return m
     }
 
     private func spawnMob(def: LFMobDef, at p: SIMD3<Float>) -> LFMob {
@@ -922,8 +949,11 @@ public final class LFGame {
             switch m.state {
             case "chase":
                 let chaseSpeed = speed
-                if dist > 1.25 {
+                let isRangedMob = m.ranged
+                let rangedMax: Float = 13
+                if dist > 1.25 && (!isRangedMob || dist > rangedMax * 0.75) {
                     moveDir = SIMD3(toPlayer.x, 0, toPlayer.z) / max(dist, 0.001)
+                    if isRangedMob { moveDir *= 0.6 }
                     m.yaw = atan2(-moveDir.x, -moveDir.z)
                     m.moving = true
                 } else {
@@ -932,13 +962,22 @@ public final class LFGame {
                 if m.windup > 0 {
                     m.windup -= dt
                     m.moving = false
-                    if m.windup <= 0 && dist < 2.3 && playerAlive {
-                        let arm: Float = effects["stoneskin"] != nil ? 0.4 : 1.0
-                        damage(m.def.damage * arm)
-                        m.attackCooldown = 0.9
+                    if m.windup <= 0 {
+                        if isRangedMob && dist >= 1.7 && dist <= rangedMax + 2.0 {
+                            // Fire a projectile at the player's eye instead of biting.
+                            let origin = m.center
+                            let dir = (playerFeet + SIMD3(0, 1.1, 0)) - origin
+                            let l = max(sqrt(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z), 0.001)
+                            projectiles.append(LFProjectile(pos: origin, vel: dir / l * 16, dmg: m.def.damage, color: LFGame.projectileColour(m.def.key), life: 4))
+                        } else if dist < 2.3 && playerAlive {
+                            let arm: Float = effects["stoneskin"] != nil ? 0.4 : 1.0
+                            damage(m.def.damage * arm)
+                            m.attackCooldown = 0.9
+                        }
                     }
-                } else if dist < 1.7 && m.attackCooldown <= 0 && m.def.damage > 0 {
-                    m.windup = 0.35
+                } else if m.attackCooldown <= 0 && m.def.damage > 0 && (dist < 1.7 || (isRangedMob && dist <= rangedMax)) {
+                    m.windup = (isRangedMob && dist >= 1.7) ? 0.45 : 0.35
+                    if isRangedMob && dist >= 1.7 { m.attackCooldown = 1.6 }
                 }
                 speed = chaseSpeed
             case "flee":
@@ -983,6 +1022,34 @@ public final class LFGame {
                 }
             }
 
+            // Boss phases and specials: faster and more frequent as health falls.
+            if m.isBoss && playerAlive {
+                let ratio = m.health / max(1, Float(m.def.health))
+                let ph = ratio > 0.66 ? 0 : (ratio > 0.33 ? 1 : 2)
+                if ph != m.bossPhase { m.bossPhase = ph; speed *= 1.15; m.bossTimer = 1.5 }
+                if dist < 28 {
+                    m.bossTimer -= dt
+                    if m.bossTimer <= 0 {
+                        m.bossTimer = 6.5 - Float(m.bossPhase) * 1.3
+                        let arm: Float = effects["stoneskin"] != nil ? 0.4 : 1.0
+                        if m.def.key == "rootwarden" {
+                            m.bossTimer = 6.5 - Float(m.bossPhase) * 1.3
+                            if dist < 7 { damage(m.def.damage * arm) }
+                        } else {
+                            let origin = m.center
+                            let base = (playerFeet + SIMD3(0, 1.1, 0)) - origin
+                            let a0 = atan2(base.z, base.x)
+                            let flat = max(0.001, sqrt(base.x * base.x + base.z * base.z))
+                            for k in [-1, 0, 1] as [Float] {
+                                let a = a0 + k * 0.22
+                                let dir = SIMD3<Float>(cos(a), base.y / flat, sin(a))
+                                projectiles.append(LFProjectile(pos: origin, vel: dir * 13, dmg: m.def.damage * 0.6, color: LFGame.projectileColour(m.def.key), life: 4))
+                            }
+                        }
+                    }
+                }
+            }
+
             if m.moving && !moveDir.x.isNaN {
                 let nx = m.pos.x + moveDir.x * speed * dt
                 let nz = m.pos.z + moveDir.z * speed * dt
@@ -1012,6 +1079,34 @@ public final class LFGame {
             if simd_distance(m.pos, pos) > 70 { m.health = -1 }
         }
         mobs.removeAll { $0.health <= 0 }
+        // Hostile projectiles fly toward where they were aimed and hurt the player on contact.
+        if !projectiles.isEmpty {
+            let eye = playerFeet + SIMD3<Float>(0, 1.0, 0)
+            for i in stride(from: projectiles.count - 1, through: 0, by: -1) {
+                projectiles[i].pos += projectiles[i].vel * dt
+                projectiles[i].life -= dt
+                let pp = projectiles[i].pos
+                if projectiles[i].life <= 0 || world.isSolid(Int(floor(pp.x)), Int(floor(pp.y)), Int(floor(pp.z))) {
+                    projectiles.remove(at: i); continue
+                }
+                if playerAlive && simd_distance(pp, eye) < 0.8 {
+                    let arm: Float = effects["stoneskin"] != nil ? 0.4 : 1.0
+                    damage(projectiles[i].dmg * arm)
+                    projectiles.remove(at: i)
+                }
+            }
+        }
+    }
+
+    /// Projectile colour per ranged mob key (same colours as Godot).
+    public static func projectileColour(_ key: String) -> LFColor {
+        switch key {
+        case "cinderling": return LFColor(r: 1.0, g: 0.45, b: 0.12)
+        case "lumenling": return LFColor(r: 0.55, g: 0.85, b: 1.0)
+        case "rimewarden": return LFColor(r: 0.60, g: 0.90, b: 1.0)
+        case "aether_serpent": return LFColor(r: 0.85, g: 0.70, b: 1.0)
+        default: return LFColor(r: 0.92, g: 0.88, b: 0.75)
+        }
     }
 
     // MARK: Save and load
