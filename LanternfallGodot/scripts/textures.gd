@@ -38,7 +38,8 @@ static func ensure_built() -> void:
 				_paint_block(base + face, b["key"], b["colors"], mode, face)
 		tiles[b["key"]] = [base, base + 1, base + 2]
 	for it in GData.items:
-		_paint_item(idx, it["key"], it["colors"])
+		if shared == null:
+			_paint_item(idx, it["key"], it["colors"])
 		tiles[it["key"]] = idx
 		idx += 1
 	tex = ImageTexture.create_from_image(image)

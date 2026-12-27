@@ -45,8 +45,8 @@ public final class LFTextures: @unchecked Sendable {
                 paintBlock(tile: sideTile[b.key]!, block: b, face: 1)
                 paintBlock(tile: bottomTile[b.key]!, block: b, face: 2)
             }
+            for i in data.items { paintItem(tile: itemTile[i.key]!, item: i) }
         }
-        for i in data.items { paintItem(tile: itemTile[i.key]!, item: i) }
         rgba = buf
     }
 
@@ -67,7 +67,8 @@ public final class LFTextures: @unchecked Sendable {
             return true
         }
         guard ok else { return false }
-        let tiles = data.blocks.count * 3
+        // The shared atlas holds the block tiles (3 per block) and then the item icon tiles.
+        let tiles = data.blocks.count * 3 + data.items.count
         for ti in 0..<tiles {
             let sx = (ti % LFTextures.columns) * 16
             let sy = (ti / LFTextures.columns) * 16
