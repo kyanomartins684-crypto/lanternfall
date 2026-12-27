@@ -2,6 +2,35 @@ class_name GUI
 extends CanvasLayer
 ## HUD, touch controls, inventory, recipe book, pause/settings and defeat screens.
 
+## Top-left vital dial: a round health ring, an outer stamina arc and a lantern-shaped food meter.
+class VitalDial extends Control:
+	var hp := 1.0
+	var st := 1.0
+	var hg := 1.0
+
+	func _draw() -> void:
+		var c := Vector2(32, 34)
+		draw_arc(c, 24.0, 0.0, TAU, 40, Color(0.10, 0.08, 0.06, 0.80), 9.0, true)
+		draw_arc(c, 24.0, -PI * 0.5, -PI * 0.5 + TAU * clampf(hp, 0.0, 1.0), 40, Color(0.88, 0.24, 0.24), 7.0, true)
+		draw_arc(c, 31.0, 0.0, TAU, 40, Color(0.10, 0.10, 0.10, 0.45), 2.5, true)
+		draw_arc(c, 31.0, PI * 0.6, PI * 0.6 + PI * 1.8 * clampf(st, 0.0, 1.0), 40, Color(0.58, 0.88, 0.20), 4.0, true)
+		# small heart in the centre of the ring
+		var red := Color(0.95, 0.32, 0.32)
+		draw_circle(c + Vector2(-4, -2), 4.6, red)
+		draw_circle(c + Vector2(4, -2), 4.6, red)
+		draw_colored_polygon(PackedVector2Array([c + Vector2(-8.2, 0.6), c + Vector2(8.2, 0.6), c + Vector2(0.0, 10.5)]), red)
+		# lantern food meter: golden fill rises from the bottom
+		var lp := Vector2(84, 14)
+		var metal := Color(0.26, 0.19, 0.10)
+		draw_arc(lp + Vector2(11, 1), 8.0, PI, TAU, 14, metal, 2.5, true)
+		draw_rect(Rect2(lp + Vector2(-1, 1), Vector2(24, 5)), metal)
+		draw_rect(Rect2(lp + Vector2(-4, 34), Vector2(30, 4)), metal)
+		draw_rect(Rect2(lp + Vector2(0, 6), Vector2(22, 28)), Color(0.16, 0.12, 0.07, 0.85))
+		var fh: float = 24.0 * clampf(hg, 0.0, 1.0)
+		draw_rect(Rect2(lp + Vector2(2, 32 - fh), Vector2(18, fh)), Color(0.98, 0.74, 0.28))
+		draw_rect(Rect2(lp + Vector2(2, 32 - fh), Vector2(5, fh)), Color(1.0, 0.88, 0.50))
+		draw_rect(Rect2(lp + Vector2(1, 7), Vector2(20, 2)), Color(0.34, 0.25, 0.13))
+
 var main
 var state: GState
 var hud: Control
@@ -22,6 +51,7 @@ var heart_nodes: Array = []
 var hunger_nodes: Array = []
 var air_nodes: Array = []
 var stamina_bar: ProgressBar
+var vital_dial: VitalDial
 var crosshair_box: Control
 var top_right: HBoxContainer
 var joy_pad: Control
@@ -391,6 +421,15 @@ func _build_hud() -> void:
 	stamina_bar.add_theme_stylebox_override("background", sb_bg)
 	stamina_bar.add_theme_stylebox_override("fill", sb_fill)
 	hud.add_child(stamina_bar)
+	# top-left vital dial replaces the old bottom bars: health ring, stamina arc, lantern food meter
+	heart_row.visible = false
+	hunger_row.visible = false
+	stamina_bar.visible = false
+	vital_dial = VitalDial.new()
+	vital_dial.position = Vector2(8, 26)
+	vital_dial.size = Vector2(128, 60)
+	vital_dial.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(vital_dial)
 	# quick belt: a curved row of 7 slots, bottom centre
 	hotbar_box = Control.new()
 	hotbar_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -431,6 +470,8 @@ func _layout_hud() -> void:
 	target_label.position = Vector2((w - 480.0) * 0.5, hb_y - 60.0)
 	crosshair_box.position = Vector2(w * 0.5 - 9.0, h * 0.5 - 9.0)
 	info_label.position = Vector2(10, 8)
+	vital_dial.position = Vector2(8, 26)
+	air_row.position = Vector2(144, 36)
 
 func _make_hotbar_slot(i: int) -> PanelContainer:
 	var pc := PanelContainer.new()
@@ -512,6 +553,11 @@ func set_info_text(t: String) -> void:
 	info_label.text = t
 
 func refresh_bars() -> void:
+	if vital_dial != null:
+		vital_dial.hp = state.health / GState.MAX_HEALTH
+		vital_dial.st = state.stamina / GState.MAX_STAMINA
+		vital_dial.hg = state.hunger / GState.MAX_HUNGER
+		vital_dial.queue_redraw()
 	var hp := clampf(state.health / 2.0, 0.0, 10.0)
 	var hg := clampf(state.hunger / 2.0, 0.0, 10.0)
 	for i in 10:

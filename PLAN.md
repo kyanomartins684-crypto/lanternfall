@@ -104,7 +104,7 @@ Status notes show where the existing Lanternfall build already stands. Each step
 - Health 20, hunger 20, stamina 100; round health ring with stamina arc; lantern food meter; air bubbles and armor only when needed; hunger drain, regen above 16 hunger, starvation, drowning after 15 s, defeat drop for 10 min, difficulty settings.
 - Day 20 minutes with sunrise peach, noon blue, sunset orange/pink, night navy with stars and two moons; fog; weather (rain, storm, snow) and seasons.
 - Test: survival numbers table checked in both versions.
-- Status: numbers exist in the core; the new HUD ring, lantern meter and paper-note tips are not built yet.
+- Status: partly done in this turn. Health 20, hunger 20, stamina 100, regen above 16 hunger, starvation, drowning after 15 s, fall damage, defeat drop for 10 min, difficulty multipliers, 20-minute day clock and weather were already in the cores and tested (Godot `full_test.gd`, Swift `LFGame`). New: Godot top-left `VitalDial` (round health ring, outer stamina arc, lantern-shaped food meter that fills from the bottom; air bubbles sit beside it and show only when needed) replaces the old bottom bars. Swift HUD still shows the older bar style. Still open: carved paper-note tips, sunrise/sunset sky colours, stars and two moons, seasons, snow cover, weather particles.
 
 ### Step 11: Passive mobs and villagers
 - Puffram, Mosshog, Sunfowl, Amberhart, Fenfox, Rimecat, Boghopper, Glimmerfin, Lumen Eel and the two native mobs: models at 16 px = 1 block, idle/walk/hurt/defeat, special motions, states idle/wander/flee/chase/attack/return, spawn rules by biome and light.
