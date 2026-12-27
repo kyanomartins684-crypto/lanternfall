@@ -142,3 +142,12 @@ Status notes show where the existing Lanternfall build already stands. Each step
 ## Running the existing Lanternfall build
 
 The existing build already has work from earlier runs (see `TODO.md`). Those pieces stay and are re-checked in the step where they belong. Nothing is deleted.
+
+## Run 8 status (December 27, steps 11-15 follow-up)
+
+- Step 11: done in Godot and Swift (villager jobs, job clothes, 3x4 trades, trade panel; Swift vital dial). Tests: full_test 118 -> 144 total, Swift 43 tests.
+- Step 12: done in Godot and Swift (5 ranged mobs, projectiles, 3 bosses with 600/450/300 health, 3 phases, specials, sigils).
+- Step 13: Godot complete (villages, ruins, one mountain fortress, Lumen Deeps / Aether Sky with return cores, lever + copper wire + lumen lamp); Swift has structures and realms; Swift wiring, portal-core use and realm rendering/UI are still open.
+- Step 14: Godot has the carved-wood title over the turning world (Play/Multiplayer/Character/Settings/Quit), code-made WAV sounds and an 8 s music loop; the Multiplayer screen says only single-player is ready (online/split-screen co-op not built). Swift carved-wood menu and audio hookup are still open.
+- Step 15: Godot full_test 144/144, ui_smoke, core_test, spawn_check OK; Swift 43/43; debug APK exported (29.4 MB). Phone not connected (adb shows no device), so no device install/play. CHECKLIST ticks unchanged (46 ticked / 355 open): only tick entries truly checked on both versions.
+
