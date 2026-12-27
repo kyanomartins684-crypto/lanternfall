@@ -1,5 +1,7 @@
 import Foundation
 import simd
+import CoreGraphics
+import ImageIO
 
 /// Procedural 16x16 texture atlas for the new Lanternfall game, painted only from the colours in
 /// LanternfallShared/data. Layout: 32 columns x 24 rows of 16 px tiles = 512 x 384 px.
@@ -37,13 +39,60 @@ public final class LFTextures: @unchecked Sendable {
             itemTile[i.key] = next; next += 1
         }
         tileCount = next
-        for b in data.blocks {
-            paintBlock(tile: topTile[b.key]!, block: b, face: 0)
-            paintBlock(tile: sideTile[b.key]!, block: b, face: 1)
-            paintBlock(tile: bottomTile[b.key]!, block: b, face: 2)
+        if !blitSharedAtlas(startTile: 1) {
+            for b in data.blocks {
+                paintBlock(tile: topTile[b.key]!, block: b, face: 0)
+                paintBlock(tile: sideTile[b.key]!, block: b, face: 1)
+                paintBlock(tile: bottomTile[b.key]!, block: b, face: 2)
+            }
         }
         for i in data.items { paintItem(tile: itemTile[i.key]!, item: i) }
         rgba = buf
+    }
+
+    /// Blit the shared Minecraft-style pixel-art atlas made by tools/make_pixel_textures.py, so the
+    /// Apple and Godot versions show the same block textures. Godot tile = (id-1)*3 + face;
+    /// here each block tile is shifted by +1 because tile 0 is the white entity tile.
+    private func blitSharedAtlas(startTile: Int) -> Bool {
+        guard let url = Bundle.module.url(forResource: "blocks_atlas", withExtension: "png"),
+              let src = CGImageSourceCreateWithURL(url as CFURL, nil),
+              let img = CGImageSourceCreateImageAtIndex(src, 0, nil) else { return false }
+        let w = img.width, h = img.height
+        var px = [UInt8](repeating: 0, count: w * h * 4)
+        let cs = CGColorSpaceCreateDeviceRGB()
+        let ok: Bool = px.withUnsafeMutableBytes { raw in
+            guard let ctx = CGContext(data: raw.baseAddress, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+                                      space: cs, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+            ctx.draw(img, in: CGRect(x: 0, y: 0, width: w, height: h))
+            return true
+        }
+        guard ok else { return false }
+        let tiles = data.blocks.count * 3
+        for ti in 0..<tiles {
+            let sx = (ti % LFTextures.columns) * 16
+            let sy = (ti / LFTextures.columns) * 16
+            if sy + 16 > h || sx + 16 > w { return false }
+            let dst = startTile + ti
+            let dx0 = (dst % LFTextures.columns) * 16
+            let dy0 = (dst / LFTextures.columns) * 16
+            for y in 0..<16 {
+                for x in 0..<16 {
+                    let so = ((sy + y) * w + sx + x) * 4
+                    let doff = ((dy0 + y) * LFTextures.width + dx0 + x) * 4
+                    let a = Float(px[so + 3])
+                    if a > 0 && a < 255 {
+                        let k = 255.0 / a
+                        buf[doff] = UInt8(min(255, Float(px[so]) * k))
+                        buf[doff + 1] = UInt8(min(255, Float(px[so + 1]) * k))
+                        buf[doff + 2] = UInt8(min(255, Float(px[so + 2]) * k))
+                    } else {
+                        buf[doff] = px[so]; buf[doff + 1] = px[so + 1]; buf[doff + 2] = px[so + 2]
+                    }
+                    buf[doff + 3] = px[so + 3]
+                }
+            }
+        }
+        return true
     }
 
     // MARK: UV lookups (normalised atlas coordinates, already inset by half a texel)

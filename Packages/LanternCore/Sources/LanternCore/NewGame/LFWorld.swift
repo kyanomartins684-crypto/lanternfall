@@ -382,13 +382,13 @@ public final class LFWorld: @unchecked Sendable {
         if logID == 0 || leafID == 0 { return }
         for ty in 1...th { chunk.blocks[idx(lx, h + ty, lz)] = logID }
         let top = h + th
-        for dy in -1...2 {
-            let rad = dy <= 1 ? 2 : 1
+        for dy in -2...2 {
+            // Minecraft-style oak crown: two wide leafy layers, two 3x3 plus layers, one plus-shaped cap.
+            let rad = dy <= -1 ? 2 : 1
             for dx in -rad...rad {
                 for dz in -rad...rad {
-                    if dx == 0 && dz == 0 && dy < 2 { continue }
-                    if abs(dx) == rad && abs(dz) == rad && dy == 1 { continue }
-                    if dy == 2 && (dx != 0 || dz != 0) { continue }
+                    if rad == 2 && abs(dx) == 2 && abs(dz) == 2 { continue }
+                    if rad == 1 && abs(dx) == 1 && abs(dz) == 1 { continue }
                     let tx = lx + dx; let tz = lz + dz; let yy = top + dy
                     if tx < 0 || tx >= 16 || tz < 0 || tz >= 16 || yy < 0 || yy >= LFWorld.height { continue }
                     let i = idx(tx, yy, tz)

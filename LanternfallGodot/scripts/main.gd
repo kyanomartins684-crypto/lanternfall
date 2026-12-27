@@ -40,6 +40,10 @@ var is_mobile := false
 var rng := RandomNumberGenerator.new()
 var autosave_enabled := true
 var _death_shown := false
+var sun_mesh: MeshInstance3D = null
+var cloud_root: Node3D = null
+var cloud_time := 0.0
+var particles: Array = []        # block break particles {node,t,life,vel}
 
 func _ready() -> void:
 	is_mobile = OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()
@@ -65,6 +69,7 @@ func _ready() -> void:
 	env_node = WorldEnvironment.new()
 	env_node.environment = env
 	add_child(env_node)
+	_build_sky()
 	# state, player, UI
 	state = GState.new()
 	player = GPlayer.new()
@@ -309,6 +314,7 @@ func _process(delta: float) -> void:
 	_tick_drops(delta)
 	_tick_grave(delta)
 	_tick_clock_and_weather(delta)
+	_tick_sky(delta)
 	save_timer += delta
 	if save_timer >= 60.0 and autosave_enabled:
 		save_timer = 0.0
@@ -372,6 +378,100 @@ func _tick_grave(delta: float) -> void:
 			_spawn_drop(str(s["key"]), int(s["count"]), gp)
 		on_inventory_changed()
 
+func _build_sky() -> void:
+	# Square sun: bright, unshaded, no fog; placed in the sky along the daytime arc.
+	sun_mesh = MeshInstance3D.new()
+	var sb := BoxMesh.new()
+	sb.size = Vector3(26, 26, 1.2)
+	sun_mesh.mesh = sb
+	var sm := StandardMaterial3D.new()
+	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	sm.albedo_color = Color(1.0, 0.96, 0.62)
+	sm.disable_fog = true
+	sm.cull_mode = BaseMaterial3D.CULL_DISABLED
+	sun_mesh.material_override = sm
+	sun_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(sun_mesh)
+	# Flat white cloud blocks drifting slowly across the sky.
+	cloud_root = Node3D.new()
+	cloud_root.name = "Clouds"
+	var cm := StandardMaterial3D.new()
+	cm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	cm.albedo_color = Color(1.0, 1.0, 1.0)
+	cm.disable_fog = true
+	for i in 24:
+		var ci := MeshInstance3D.new()
+		var cb := BoxMesh.new()
+		cb.size = Vector3(12.0 + fmod(float(i * 31), 14.0), 2.4, 6.0 + fmod(float(i * 17), 8.0))
+		ci.mesh = cb
+		ci.material_override = cm
+		ci.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		ci.position = Vector3(fmod(float(i * 7919 + 13), 320.0), 98.0 + fmod(float(i * 5), 5.0), fmod(float(i * 104729 + 41), 140.0) - 70.0)
+		cloud_root.add_child(ci)
+	add_child(cloud_root)
+
+func _tick_sky(delta: float) -> void:
+	if sun_mesh != null:
+		var t := day_seconds / DAY_LEN
+		sun_mesh.visible = t < 0.52
+		if sun_mesh.visible:
+			var a := PI * (t / 0.5)
+			var dir := Vector3(cos(a), sin(a) * 0.62 + 0.06, 0.35).normalized()
+			sun_mesh.global_position = player.global_position + dir * 240.0 + Vector3(0, 0.6, 0)
+			sun_mesh.look_at(player.global_position + Vector3(0, 1.6, 0), Vector3.UP)
+	if cloud_root != null:
+		cloud_time += delta * 1.4
+		cloud_root.position = Vector3(player.global_position.x - fposmod(cloud_time, 320.0), 0.0, player.global_position.z)
+	for i in range(particles.size() - 1, -1, -1):
+		var p: Dictionary = particles[i]
+		var node: MeshInstance3D = p["node"]
+		var vel: Vector3 = p["vel"]
+		vel.y -= 14.0 * delta
+		p["vel"] = vel
+		var age: float = float(p["t"]) + delta
+		p["t"] = age
+		var life: float = float(p["life"])
+		if age >= life or not is_instance_valid(node):
+			if is_instance_valid(node):
+				node.queue_free()
+			particles.remove_at(i)
+			continue
+		node.global_position += vel * delta
+		node.rotation += Vector3(2.0, 3.0, 1.5) * delta
+		var k: float = maxf(0.05, 1.0 - age / life)
+		node.scale = Vector3(k, k, k)
+
+func _spawn_break_particles(pos: Vector3, key: String) -> void:
+	var cols: Dictionary = GData.entry.get(key, {}).get("colors", {})
+	if cols.is_empty():
+		return
+	var picks: Array = [cols.get("main", "#888888"), cols.get("light", "#AAAAAA"), cols.get("shadow", "#555555"),
+		cols.get("main", "#888888"), cols.get("highlight", "#CCCCCC"), cols.get("deep_shadow", "#333333")]
+	for i in 10:
+		var mi := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		var sz := rng.randf_range(0.10, 0.17)
+		bm.size = Vector3(sz, sz, sz)
+		mi.mesh = bm
+		var mat := StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.albedo_color = Color(str(picks[i % picks.size()]))
+		mat.disable_fog = true
+		mi.material_override = mat
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mi)
+		mi.global_position = pos + Vector3(rng.randf_range(-0.3, 0.3), rng.randf_range(-0.3, 0.3), rng.randf_range(-0.3, 0.3))
+		particles.append({
+			"node": mi, "t": 0.0, "life": rng.randf_range(0.5, 0.75),
+			"vel": Vector3(rng.randf_range(-2.6, 2.6), rng.randf_range(1.8, 3.8), rng.randf_range(-2.6, 2.6)),
+		})
+	if particles.size() > 160:
+		for j in range(particles.size() - 160):
+			var n0: MeshInstance3D = particles[j]["node"]
+			if is_instance_valid(n0):
+				n0.queue_free()
+		particles = particles.slice(particles.size() - 160)
+
 func _tick_clock_and_weather(delta: float) -> void:
 	if not ui.is_open() and not state.dead:
 		day_seconds = fmod(day_seconds + delta, DAY_LEN)
@@ -415,6 +515,9 @@ func _tick_clock_and_weather(delta: float) -> void:
 			weather_dark = 0.60
 		"snow":
 			weather_dark = 0.92
+	# blue daytime sky, fading to the biome fog at dawn and dusk
+	var day_amt := clampf((daylight - 0.35) / 0.5, 0.0, 1.0)
+	fogc = fogc.lerp(Color("#5E9BE6"), day_amt * 0.75)
 	env.background_color = fogc * weather_dark
 	env.ambient_light_color = Color(0.72, 0.80, 0.95) * weather_dark
 	env.ambient_light_energy = lerpf(0.25, 0.7, daylight) * weather_dark
@@ -629,6 +732,7 @@ func _do_mine(dt: float) -> void:
 		player.swing = 0.2
 	if mining_progress >= 1.0:
 		world.set_block(pos.x, pos.y, pos.z, "air", true)
+		_spawn_break_particles(Vector3(pos.x + 0.5, pos.y + 0.5, pos.z + 0.5), key)
 		for dtea in def.get("drops", []):
 			if float(dtea.get("chance", 1.0)) >= 1.0 or rng.randf() < float(dtea.get("chance", 1.0)):
 				add_or_drop(str(dtea["item"]), int(dtea.get("count", 1)), Vector3(pos) + Vector3(0.5, 0.6, 0.5))

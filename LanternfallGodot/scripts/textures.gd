@@ -26,18 +26,41 @@ static func ensure_built() -> void:
 	image = Image.create(atlas_w, atlas_h, false, Image.FORMAT_RGBA8)
 	image.fill(Color(0, 0, 0, 0))
 	var idx := 0
+	var shared := _shared_block_atlas()
+	if shared != null:
+		image.blit_rect(shared, Rect2i(0, 0, mini(shared.get_width(), atlas_w), mini(shared.get_height(), atlas_h)), Vector2i(0, 0))
 	for b in GData.blocks:
 		var base := idx
 		idx += 3
-		var mode := _block_mode(b)
-		for face in 3:
-			_paint_block(base + face, b["key"], b["colors"], mode, face)
+		if shared == null:
+			var mode := _block_mode(b)
+			for face in 3:
+				_paint_block(base + face, b["key"], b["colors"], mode, face)
 		tiles[b["key"]] = [base, base + 1, base + 2]
 	for it in GData.items:
 		_paint_item(idx, it["key"], it["colors"])
 		tiles[it["key"]] = idx
 		idx += 1
 	tex = ImageTexture.create_from_image(image)
+
+# Shared Minecraft-style pixel-art atlas from tools/make_pixel_textures.py (same output as the Swift atlas).
+static func _shared_block_atlas() -> Image:
+	var p := "res://assets/blocks_atlas.png"
+	var im := Image.new()
+	var err := ERR_FILE_NOT_FOUND
+	if FileAccess.file_exists(p):
+		var raw := ProjectSettings.globalize_path(p)
+		if FileAccess.file_exists(raw):
+			err = im.load(raw)
+		else:
+			var f := FileAccess.open(p, FileAccess.READ)
+			if f != null:
+				err = im.load_png_from_buffer(f.get_buffer(f.get_length()))
+	if err != OK:
+		return null
+	if im.get_format() != Image.FORMAT_RGBA8:
+		im.convert(Image.FORMAT_RGBA8)
+	return im
 
 static func tile_of(key: String, face := 1) -> int:
 	ensure_built()

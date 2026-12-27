@@ -1,0 +1,997 @@
+{
+ "tile": 16,
+ "cols": 32,
+ "rows": 19,
+ "tiles": {
+  "mossturf": [
+   0,
+   1,
+   2
+  ],
+  "loam": [
+   3,
+   4,
+   5
+  ],
+  "tilled_loam": [
+   6,
+   7,
+   8
+  ],
+  "trail_earth": [
+   9,
+   10,
+   11
+  ],
+  "slate": [
+   12,
+   13,
+   14
+  ],
+  "pebblebed": [
+   15,
+   16,
+   17
+  ],
+  "mossy_pebblebed": [
+   18,
+   19,
+   20
+  ],
+  "deeprock": [
+   21,
+   22,
+   23
+  ],
+  "understone": [
+   24,
+   25,
+   26
+  ],
+  "pale_sand": [
+   27,
+   28,
+   29
+  ],
+  "rust_sand": [
+   30,
+   31,
+   32
+  ],
+  "gravelbed": [
+   33,
+   34,
+   35
+  ],
+  "clay": [
+   36,
+   37,
+   38
+  ],
+  "fen_mud": [
+   39,
+   40,
+   41
+  ],
+  "snowpack": [
+   42,
+   43,
+   44
+  ],
+  "rime_ice": [
+   45,
+   46,
+   47
+  ],
+  "water": [
+   48,
+   49,
+   50
+  ],
+  "lava": [
+   51,
+   52,
+   53
+  ],
+  "voidglass": [
+   54,
+   55,
+   56
+  ],
+  "basalt": [
+   57,
+   58,
+   59
+  ],
+  "cinder_rock": [
+   60,
+   61,
+   62
+  ],
+  "emberthorn": [
+   63,
+   64,
+   65
+  ],
+  "reedstalk": [
+   66,
+   67,
+   68
+  ],
+  "tall_grass": [
+   69,
+   70,
+   71
+  ],
+  "sunbloom": [
+   72,
+   73,
+   74
+  ],
+  "emberbell": [
+   75,
+   76,
+   77
+  ],
+  "skybell": [
+   78,
+   79,
+   80
+  ],
+  "glowcap": [
+   81,
+   82,
+   83
+  ],
+  "russcap": [
+   84,
+   85,
+   86
+  ],
+  "fenlily": [
+   87,
+   88,
+   89
+  ],
+  "hanging_vines": [
+   90,
+   91,
+   92
+  ],
+  "silkweb": [
+   93,
+   94,
+   95
+  ],
+  "lumen_soil": [
+   96,
+   97,
+   98
+  ],
+  "lumen_crystal": [
+   99,
+   100,
+   101
+  ],
+  "cloudstone": [
+   102,
+   103,
+   104
+  ],
+  "aether_turf": [
+   105,
+   106,
+   107
+  ],
+  "starstone": [
+   108,
+   109,
+   110
+  ],
+  "umbrellawood_log": [
+   111,
+   112,
+   113
+  ],
+  "umbrellawood_planks": [
+   114,
+   115,
+   116
+  ],
+  "umbrellawood_leaves": [
+   117,
+   118,
+   119
+  ],
+  "umbrellawood_sapling": [
+   120,
+   121,
+   122
+  ],
+  "umbrellawood_stairs": [
+   123,
+   124,
+   125
+  ],
+  "umbrellawood_slab": [
+   126,
+   127,
+   128
+  ],
+  "umbrellawood_door": [
+   129,
+   130,
+   131
+  ],
+  "umbrellawood_fence": [
+   132,
+   133,
+   134
+  ],
+  "chalkbirch_log": [
+   135,
+   136,
+   137
+  ],
+  "chalkbirch_planks": [
+   138,
+   139,
+   140
+  ],
+  "chalkbirch_leaves": [
+   141,
+   142,
+   143
+  ],
+  "chalkbirch_sapling": [
+   144,
+   145,
+   146
+  ],
+  "chalkbirch_stairs": [
+   147,
+   148,
+   149
+  ],
+  "chalkbirch_slab": [
+   150,
+   151,
+   152
+  ],
+  "chalkbirch_door": [
+   153,
+   154,
+   155
+  ],
+  "chalkbirch_fence": [
+   156,
+   157,
+   158
+  ],
+  "frostpine_log": [
+   159,
+   160,
+   161
+  ],
+  "frostpine_planks": [
+   162,
+   163,
+   164
+  ],
+  "frostpine_leaves": [
+   165,
+   166,
+   167
+  ],
+  "frostpine_sapling": [
+   168,
+   169,
+   170
+  ],
+  "frostpine_stairs": [
+   171,
+   172,
+   173
+  ],
+  "frostpine_slab": [
+   174,
+   175,
+   176
+  ],
+  "frostpine_door": [
+   177,
+   178,
+   179
+  ],
+  "frostpine_fence": [
+   180,
+   181,
+   182
+  ],
+  "goldgrove_log": [
+   183,
+   184,
+   185
+  ],
+  "goldgrove_planks": [
+   186,
+   187,
+   188
+  ],
+  "goldgrove_leaves": [
+   189,
+   190,
+   191
+  ],
+  "goldgrove_sapling": [
+   192,
+   193,
+   194
+  ],
+  "goldgrove_stairs": [
+   195,
+   196,
+   197
+  ],
+  "goldgrove_slab": [
+   198,
+   199,
+   200
+  ],
+  "goldgrove_door": [
+   201,
+   202,
+   203
+  ],
+  "goldgrove_fence": [
+   204,
+   205,
+   206
+  ],
+  "fenwillow_log": [
+   207,
+   208,
+   209
+  ],
+  "fenwillow_planks": [
+   210,
+   211,
+   212
+  ],
+  "fenwillow_leaves": [
+   213,
+   214,
+   215
+  ],
+  "fenwillow_sapling": [
+   216,
+   217,
+   218
+  ],
+  "fenwillow_stairs": [
+   219,
+   220,
+   221
+  ],
+  "fenwillow_slab": [
+   222,
+   223,
+   224
+  ],
+  "fenwillow_door": [
+   225,
+   226,
+   227
+  ],
+  "fenwillow_fence": [
+   228,
+   229,
+   230
+  ],
+  "glasspalm_log": [
+   231,
+   232,
+   233
+  ],
+  "glasspalm_planks": [
+   234,
+   235,
+   236
+  ],
+  "glasspalm_leaves": [
+   237,
+   238,
+   239
+  ],
+  "glasspalm_sapling": [
+   240,
+   241,
+   242
+  ],
+  "glasspalm_stairs": [
+   243,
+   244,
+   245
+  ],
+  "glasspalm_slab": [
+   246,
+   247,
+   248
+  ],
+  "glasspalm_door": [
+   249,
+   250,
+   251
+  ],
+  "glasspalm_fence": [
+   252,
+   253,
+   254
+  ],
+  "cinderbark_log": [
+   255,
+   256,
+   257
+  ],
+  "cinderbark_planks": [
+   258,
+   259,
+   260
+  ],
+  "cinderbark_leaves": [
+   261,
+   262,
+   263
+  ],
+  "cinderbark_sapling": [
+   264,
+   265,
+   266
+  ],
+  "cinderbark_stairs": [
+   267,
+   268,
+   269
+  ],
+  "cinderbark_slab": [
+   270,
+   271,
+   272
+  ],
+  "cinderbark_door": [
+   273,
+   274,
+   275
+  ],
+  "cinderbark_fence": [
+   276,
+   277,
+   278
+  ],
+  "skywillow_log": [
+   279,
+   280,
+   281
+  ],
+  "skywillow_planks": [
+   282,
+   283,
+   284
+  ],
+  "skywillow_leaves": [
+   285,
+   286,
+   287
+  ],
+  "skywillow_sapling": [
+   288,
+   289,
+   290
+  ],
+  "skywillow_stairs": [
+   291,
+   292,
+   293
+  ],
+  "skywillow_slab": [
+   294,
+   295,
+   296
+  ],
+  "skywillow_door": [
+   297,
+   298,
+   299
+  ],
+  "skywillow_fence": [
+   300,
+   301,
+   302
+  ],
+  "cut_slate": [
+   303,
+   304,
+   305
+  ],
+  "slate_bricks": [
+   306,
+   307,
+   308
+  ],
+  "slate_stairs": [
+   309,
+   310,
+   311
+  ],
+  "slate_slab": [
+   312,
+   313,
+   314
+  ],
+  "slate_wall": [
+   315,
+   316,
+   317
+  ],
+  "cut_deeprock": [
+   318,
+   319,
+   320
+  ],
+  "deeprock_bricks": [
+   321,
+   322,
+   323
+  ],
+  "deeprock_stairs": [
+   324,
+   325,
+   326
+  ],
+  "deeprock_slab": [
+   327,
+   328,
+   329
+  ],
+  "deeprock_wall": [
+   330,
+   331,
+   332
+  ],
+  "cut_pale_sandstone": [
+   333,
+   334,
+   335
+  ],
+  "pale_sandstone_bricks": [
+   336,
+   337,
+   338
+  ],
+  "pale_sandstone_stairs": [
+   339,
+   340,
+   341
+  ],
+  "pale_sandstone_slab": [
+   342,
+   343,
+   344
+  ],
+  "pale_sandstone_wall": [
+   345,
+   346,
+   347
+  ],
+  "cut_chalkstone": [
+   348,
+   349,
+   350
+  ],
+  "chalkstone_bricks": [
+   351,
+   352,
+   353
+  ],
+  "chalkstone_stairs": [
+   354,
+   355,
+   356
+  ],
+  "chalkstone_slab": [
+   357,
+   358,
+   359
+  ],
+  "chalkstone_wall": [
+   360,
+   361,
+   362
+  ],
+  "cut_basalt": [
+   363,
+   364,
+   365
+  ],
+  "basalt_bricks": [
+   366,
+   367,
+   368
+  ],
+  "basalt_stairs": [
+   369,
+   370,
+   371
+  ],
+  "basalt_slab": [
+   372,
+   373,
+   374
+  ],
+  "basalt_wall": [
+   375,
+   376,
+   377
+  ],
+  "cut_lumenrock": [
+   378,
+   379,
+   380
+  ],
+  "lumenrock_bricks": [
+   381,
+   382,
+   383
+  ],
+  "lumenrock_stairs": [
+   384,
+   385,
+   386
+  ],
+  "lumenrock_slab": [
+   387,
+   388,
+   389
+  ],
+  "lumenrock_wall": [
+   390,
+   391,
+   392
+  ],
+  "coal_ore": [
+   393,
+   394,
+   395
+  ],
+  "copper_ore": [
+   396,
+   397,
+   398
+  ],
+  "iron_ore": [
+   399,
+   400,
+   401
+  ],
+  "silver_ore": [
+   402,
+   403,
+   404
+  ],
+  "gold_ore": [
+   405,
+   406,
+   407
+  ],
+  "azurite_ore": [
+   408,
+   409,
+   410
+  ],
+  "garnet_ore": [
+   411,
+   412,
+   413
+  ],
+  "cinderite_ore": [
+   414,
+   415,
+   416
+  ],
+  "lumen_ore": [
+   417,
+   418,
+   419
+  ],
+  "copper_block": [
+   420,
+   421,
+   422
+  ],
+  "iron_block": [
+   423,
+   424,
+   425
+  ],
+  "silver_block": [
+   426,
+   427,
+   428
+  ],
+  "gold_block": [
+   429,
+   430,
+   431
+  ],
+  "azurite_block": [
+   432,
+   433,
+   434
+  ],
+  "garnet_block": [
+   435,
+   436,
+   437
+  ],
+  "workbench": [
+   438,
+   439,
+   440
+  ],
+  "kiln": [
+   441,
+   442,
+   443
+  ],
+  "anvil": [
+   444,
+   445,
+   446
+  ],
+  "storage_crate": [
+   447,
+   448,
+   449
+  ],
+  "bedroll": [
+   450,
+   451,
+   452
+  ],
+  "stew_cauldron": [
+   453,
+   454,
+   455
+  ],
+  "flask_stand": [
+   456,
+   457,
+   458
+  ],
+  "rune_altar": [
+   459,
+   460,
+   461
+  ],
+  "loom": [
+   462,
+   463,
+   464
+  ],
+  "torch": [
+   465,
+   466,
+   467
+  ],
+  "lantern": [
+   468,
+   469,
+   470
+  ],
+  "ladder": [
+   471,
+   472,
+   473
+  ],
+  "sign": [
+   474,
+   475,
+   476
+  ],
+  "bookcase": [
+   477,
+   478,
+   479
+  ],
+  "glass": [
+   480,
+   481,
+   482
+  ],
+  "hay_bale": [
+   483,
+   484,
+   485
+  ],
+  "blast_keg": [
+   486,
+   487,
+   488
+  ],
+  "rail": [
+   489,
+   490,
+   491
+  ],
+  "booster_rail": [
+   492,
+   493,
+   494
+  ],
+  "copper_wire": [
+   495,
+   496,
+   497
+  ],
+  "lever": [
+   498,
+   499,
+   500
+  ],
+  "push_button": [
+   501,
+   502,
+   503
+  ],
+  "pressure_plate": [
+   504,
+   505,
+   506
+  ],
+  "piston": [
+   507,
+   508,
+   509
+  ],
+  "lumen_lamp": [
+   510,
+   511,
+   512
+  ],
+  "timer_box": [
+   513,
+   514,
+   515
+  ],
+  "aether_portal_core": [
+   516,
+   517,
+   518
+  ],
+  "lumen_portal_core": [
+   519,
+   520,
+   521
+  ],
+  "white_cloth": [
+   522,
+   523,
+   524
+  ],
+  "white_glass": [
+   525,
+   526,
+   527
+  ],
+  "slate_cloth": [
+   528,
+   529,
+   530
+  ],
+  "slate_glass": [
+   531,
+   532,
+   533
+  ],
+  "rose_cloth": [
+   534,
+   535,
+   536
+  ],
+  "rose_glass": [
+   537,
+   538,
+   539
+  ],
+  "amber_cloth": [
+   540,
+   541,
+   542
+  ],
+  "amber_glass": [
+   543,
+   544,
+   545
+  ],
+  "gold_cloth": [
+   546,
+   547,
+   548
+  ],
+  "gold_glass": [
+   549,
+   550,
+   551
+  ],
+  "moss_cloth": [
+   552,
+   553,
+   554
+  ],
+  "moss_glass": [
+   555,
+   556,
+   557
+  ],
+  "fern_cloth": [
+   558,
+   559,
+   560
+  ],
+  "fern_glass": [
+   561,
+   562,
+   563
+  ],
+  "teal_cloth": [
+   564,
+   565,
+   566
+  ],
+  "teal_glass": [
+   567,
+   568,
+   569
+  ],
+  "tide_cloth": [
+   570,
+   571,
+   572
+  ],
+  "tide_glass": [
+   573,
+   574,
+   575
+  ],
+  "violet_cloth": [
+   576,
+   577,
+   578
+  ],
+  "violet_glass": [
+   579,
+   580,
+   581
+  ],
+  "blossom_cloth": [
+   582,
+   583,
+   584
+  ],
+  "blossom_glass": [
+   585,
+   586,
+   587
+  ],
+  "sand_cloth": [
+   588,
+   589,
+   590
+  ],
+  "sand_glass": [
+   591,
+   592,
+   593
+  ]
+ }
+}

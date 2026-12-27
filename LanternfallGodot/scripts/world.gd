@@ -73,7 +73,9 @@ func _init_materials() -> void:
 			var key: String = str(b["key"])
 			var faces: Array = []
 			for f in 6:
-				faces.append(GTextures.uv_rect(key, f))
+				# FACE_DATA order is +X, -X, +Y, -Y, +Z, -Z; textures are top (0), side (1), bottom (2).
+				var tf := 0 if f == 2 else (2 if f == 3 else 1)
+				faces.append(GTextures.uv_rect(key, tf))
 			uv_lut.append(faces)
 			trans_lut.append(bool(b.get("transparent", false)))
 			solid_lut.append(bool(b.get("solid", true)))
@@ -575,13 +577,14 @@ func _place_tree(arr: PackedByteArray, lx: int, h: int, lz: int, species: String
 	for ty in range(1, th + 1):
 		arr[_idx(lx, h + ty, lz)] = log_id
 	var top := h + th
-	for dy in range(-1, 3):
-		var rad := 2 if dy <= 1 else 1
+	for dy in range(-2, 3):
+		# Minecraft-style oak crown: two wide leafy layers, two 3x3 plus layers, one plus-shaped cap.
+		var rad := 2 if dy <= -1 else 1
 		for dx in range(-rad, rad + 1):
 			for dz in range(-rad, rad + 1):
-				if dx * dx + dz * dz > rad * rad + 1:
+				if rad == 2 and absi(dx) == 2 and absi(dz) == 2:
 					continue
-				if dy < 0 and absi(dx) <= 1 and absi(dz) <= 1 and (dx != 0 or dz != 0):
+				if rad == 1 and absi(dx) == 1 and absi(dz) == 1:
 					continue
 				var tx := lx + dx
 				var tz := lz + dz

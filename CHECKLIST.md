@@ -6,15 +6,19 @@ Data source: `LanternfallShared/data/` (blocks, items, recipes, mobs, biomes). B
 ## Summary: blocks 198 | items 167 | mobs 21 | biomes 8 | recipes 260
 
 <!-- STATUS:BEGIN -->
-## Status after run 4 (December 26, 2026)
+## Status after run 5 (December 27, 2026)
 
-Ticked and tested: 0 blocks, 0 items, 0 mobs (Puffram and Hollowling AI and drops; 3D models for all 21 mobs checked in tests), 7 recipe groups (all 260 recipes), 7 phase cores in the Godot version. No new boxes were ticked in run 4.
-- Godot tests (run 4): `core_test.gd` OK, `full_test.gd` 100 checks OK, `ui_smoke.gd` OK, new `spawn_check.gd` OK (seeds 1337, 4242, 7, 99, 123456 spawn on dry grass land with a tree 7..14 blocks away).
-- Android (Godot) run 4: spawn fixed (dry grass biome with trees in front, saved positions over water rejected, foreign save ignored), hotbar starter kit, Minecraft-style HUD (pixel font, hearts, drumsticks, stamina bar, 9-slot hotbar with item textures, round translucent touch buttons, thumbstick, small top-right menu). APK exported, installed on the Pixel 7 and seen running: `screenshots/phone_world.png` shows grass, trees, plants, sky, hearts, drumsticks, hotbar items and the round buttons (Kyano's YouTube picture-in-picture window is over the left side). `screenshots/godot_newgame_mac.png` is the same build rendered on the Mac.
-- Android open: the look is Minecraft-style, not identical (shared data has wood-coloured leaf colours; textures are code-drawn); the phone's Digital Wellbeing app timer pauses Lanternfall again at times (needs Kyano to remove the timer); touch controls were not pressed by hand on the phone.
+Ticked and tested: 0 blocks, 0 items, 0 mobs (Puffram and Hollowling AI and drops; 3D models for all 21 mobs checked in tests), 7 recipe groups (all 260 recipes), 7 phase cores in the Godot version. No new boxes were ticked in run 5.
+- Shared data (run 5): the 8 leaf blocks have their own green palettes (umbrellawood, chalkbirch, frostpine, goldgrove, fenwillow, glasspalm, cinderbark, skywillow leaves) in `blocks.json`, ids and names unchanged; rebuilt with `tools/build_shared_data.py` and copied to Godot and LanternCore (`tools/sync_data.sh`).
+- Pixel-art textures (run 5): `tools/make_pixel_textures.py` paints 16x16 tiles for all 198 blocks (594 tiles: top, side, bottom) from the block's five colours: grass top with blades and a light rim, grass side with a dirt band, dirt specks, stone cracks, separate cobble stones, sand specks, bark lines, log rings, clumped leaves with gaps, water streaks, planks, bricks, ores, cloth, glass, plants, lamps, metal and panels. Output `LanternfallShared/textures/blocks_atlas.png` (+ `.json`) is used by both Godot (`GTextures`) and Swift (`LFTextures`). Godot face lookup fixed (top, side and bottom tiles were swapped).
+- Sky and particles (run 5): square sun on the daytime arc, 24 flat white cloud blocks drifting slowly, blue daytime sky; block-break particles (10 small cubes in the block colours, gravity, shrink and fade) in both Godot and Swift; Minecraft-style tree crown (trunk 4..6, two 5x5 leaf layers with cut corners, two 3x3 plus layers, plus-shaped cap) in `world.gd` and `LFWorld.swift`.
+- Tests (run 5): Godot `core_test.gd` OK, `full_test.gd` 100 checks OK, `ui_smoke.gd` OK, `spawn_check.gd` OK; Swift `swift test` 39 tests, 0 failures; `xcodebuild` macOS and iOS Simulator builds succeeded.
+- Android (Godot) run 5: APK exported (`LanternfallGodot/build/android/Lanternfall.apk`), installed on the Pixel 7, new world started. `screenshots/phone_world.png` is the 22:48 phone capture of this build (pixel-art planks, bark, green leaf blocks, green grass, blue sky, hotbar, round touch buttons; Kyano's YouTube picture-in-picture window is over the left side; the camera faced a block at close range). A clean view of the same run at 22:52 showed the square sun, white flat clouds, green trees, green grass, hotbar and buttons, but that capture file was overwritten before it was copied. `screenshots/godot_newgame_mac.png` is the same build on the Mac.
+- Android open: Digital Wellbeing suspended Lanternfall again at 22:55 (`SuspendedAppActivity`), so no later phone capture was possible (Kyano must remove the timer); touch controls were not pressed by hand; break particles and trees were checked in code and tests, not by eye on the phone.
 - Not ticked: anything not exercised by the tests above, structures, realms, audio, the Godot iOS export, real iPhone/iPad devices and the other gaps listed in `TODO.md`.
 
 <!-- STATUS:END -->
+
 
 
 

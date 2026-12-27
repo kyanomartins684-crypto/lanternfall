@@ -454,8 +454,12 @@ public final class LFRenderer: NSObject, MTKViewDelegate {
     }
 
     private func appendCube(center: SIMD3<Float>, size: Float, color: LFColor, uv: (SIMD2<Float>, SIMD2<Float>), spin: Float, light: SIMD2<Float>) {
+        appendBox(center: center, size: SIMD3<Float>(size, size, size), color: color, uv: uv, spin: spin, light: light)
+    }
+
+    private func appendBox(center: SIMD3<Float>, size: SIMD3<Float>, color: LFColor, uv: (SIMD2<Float>, SIMD2<Float>), spin: Float, light: SIMD2<Float>) {
         let linC = LFRenderer.lin(color.simd)
-        let half = SIMD3<Float>(size, size, size) * 0.5
+        let half = size * 0.5
         let pivot = center
         for f in 0..<6 {
             let shade = LFRenderer.faceShade[f]
@@ -533,6 +537,34 @@ public final class LFRenderer: NSObject, MTKViewDelegate {
             let uv = textures.uvForItem(d.key)
             let bob = sin(d.age * 3) * 0.06
             appendCube(center: d.pos + SIMD3(0, bob, 0), size: 0.3, color: LFColor(r: 1, g: 1, b: 1, a: 1), uv: uv, spin: d.age * 1.8, light: light)
+        }
+        // Block break particles: small cube pieces in the block's colours that shrink away.
+        for p in g.particles {
+            let k = max(0, 1 - p.age / p.life)
+            appendCube(center: p.pos, size: 0.17 * k + 0.01, color: p.color, uv: white, spin: p.age * 5, light: light)
+        }
+        let skyLight = SIMD2<Float>(1.0, 1.0)
+        // Square sun: bright, flat and unlit, high in the sky along the daytime arc.
+        if g.dayTime < 0.52 {
+            let a = Float.pi * (g.dayTime / 0.5)
+            var d = SIMD3<Float>(cos(a), sin(a) * 0.62 + 0.06, 0.35)
+            d /= simd_length(d)
+            appendBox(center: g.pos + d * 240 + SIMD3<Float>(0, 0.6, 0), size: SIMD3<Float>(26, 26, 1.2),
+                      color: LFColor(r: 1.0, g: 0.96, b: 0.62, a: 1), uv: white, spin: 0, light: skyLight)
+        }
+        // Flat white cloud blocks drifting slowly across the sky around the player.
+        let drift = (g.playTime * 1.4).truncatingRemainder(dividingBy: 320)
+        for i in 0..<24 {
+            var cx = Float((i * 7919 + 13) % 320) - drift
+            cx = cx.truncatingRemainder(dividingBy: 320)
+            if cx < 0 { cx += 320 }
+            let wx = g.pos.x + cx
+            let wz = g.pos.z + Float((i * 104729 + 41) % 140) - 70
+            let wy: Float = 98 + Float((i * 5) % 5)
+            let w = 12 + Float((i * 31) % 14)
+            let dd = 6 + Float((i * 17) % 8)
+            appendBox(center: SIMD3(wx, wy, wz), size: SIMD3<Float>(w, 2.4, dd),
+                      color: LFColor(r: 1, g: 1, b: 1, a: 1), uv: white, spin: 0, light: skyLight)
         }
         if let hit = g.target, g.mineProgress > 0 {
             appendWireBox(min: SIMD3(Float(hit.x), Float(hit.y), Float(hit.z)), light: light)

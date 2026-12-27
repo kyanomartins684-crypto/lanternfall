@@ -1352,11 +1352,11 @@
    "category": "plant",
    "use": "foliage; drops Sapling.",
    "colors": {
-    "main": "#B08A55",
-    "shadow": "#84673F",
-    "deep_shadow": "#604B2E",
-    "light": "#CA9E61",
-    "highlight": "#E4B36E"
+    "main": "#3E8F2E",
+    "shadow": "#2A6B20",
+    "deep_shadow": "#1F4A18",
+    "light": "#57B33C",
+    "highlight": "#7AD150"
    },
    "texture": "leaf clusters with gaps, biome tint; 16x16 pixels, light from the top left.",
    "hardness": 0.3,
@@ -1623,11 +1623,11 @@
    "category": "plant",
    "use": "foliage; drops Sapling.",
    "colors": {
-    "main": "#D8CC9A",
-    "shadow": "#A29973",
-    "deep_shadow": "#767054",
-    "light": "#F8EAB1",
-    "highlight": "#FFFFC8"
+    "main": "#6FA83C",
+    "shadow": "#57852E",
+    "deep_shadow": "#3F6422",
+    "light": "#8CC44E",
+    "highlight": "#AEDB6B"
    },
    "texture": "leaf clusters with gaps, biome tint; 16x16 pixels, light from the top left.",
    "hardness": 0.3,
@@ -1889,11 +1889,11 @@
    "category": "plant",
    "use": "foliage; drops Sapling.",
    "colors": {
-    "main": "#6E5236",
-    "shadow": "#523D28",
-    "deep_shadow": "#3C2D1D",
-    "light": "#7E5E3E",
-    "highlight": "#8F6A46"
+    "main": "#2F5D3A",
+    "shadow": "#23492E",
+    "deep_shadow": "#183322",
+    "light": "#3F744B",
+    "highlight": "#5A9263"
    },
    "texture": "leaf clusters with gaps, biome tint; 16x16 pixels, light from the top left.",
    "hardness": 0.3,
@@ -2155,11 +2155,11 @@
    "category": "plant",
    "use": "foliage; drops Sapling.",
    "colors": {
-    "main": "#B5704A",
-    "shadow": "#875437",
-    "deep_shadow": "#633D28",
-    "light": "#D08055",
-    "highlight": "#EB9160"
+    "main": "#2E8B2A",
+    "shadow": "#236F21",
+    "deep_shadow": "#194F18",
+    "light": "#44A93C",
+    "highlight": "#63C455"
    },
    "texture": "leaf clusters with gaps, biome tint; 16x16 pixels, light from the top left.",
    "hardness": 0.3,
@@ -2426,11 +2426,11 @@
    "category": "plant",
    "use": "foliage; drops Sapling.",
    "colors": {
-    "main": "#5C4A3A",
-    "shadow": "#45372B",
-    "deep_shadow": "#32281F",
-    "light": "#695542",
-    "highlight": "#77604B"
+    "main": "#5B7A37",
+    "shadow": "#48622C",
+    "deep_shadow": "#344920",
+    "light": "#6F9046",
+    "highlight": "#88A95A"
    },
    "texture": "leaf clusters with gaps, biome tint; 16x16 pixels, light from the top left.",
    "hardness": 0.3,
@@ -2692,11 +2692,11 @@
    "category": "plant",
    "use": "foliage; drops Sapling.",
    "colors": {
-    "main": "#C99A52",
-    "shadow": "#96733D",
-    "deep_shadow": "#6E542D",
-    "light": "#E7B15E",
-    "highlight": "#FFC86A"
+    "main": "#7FA43F",
+    "shadow": "#648432",
+    "deep_shadow": "#4A6325",
+    "light": "#9BC257",
+    "highlight": "#B8DA73"
    },
    "texture": "leaf clusters with gaps, biome tint; 16x16 pixels, light from the top left.",
    "hardness": 0.3,
@@ -2958,11 +2958,11 @@
    "category": "plant",
    "use": "foliage; drops Sapling.",
    "colors": {
-    "main": "#7A3B32",
-    "shadow": "#5B2C25",
-    "deep_shadow": "#43201B",
-    "light": "#8C4339",
-    "highlight": "#9E4C41"
+    "main": "#4F5F35",
+    "shadow": "#3E4B2A",
+    "deep_shadow": "#2D3720",
+    "light": "#617442",
+    "highlight": "#748A50"
    },
    "texture": "leaf clusters with gaps, biome tint; 16x16 pixels, light from the top left.",
    "hardness": 0.3,
@@ -3224,11 +3224,11 @@
    "category": "plant",
    "use": "foliage; drops Sapling.",
    "colors": {
-    "main": "#9FB8C8",
-    "shadow": "#778A96",
-    "deep_shadow": "#57656E",
-    "light": "#B6D3E5",
-    "highlight": "#CEEFFF"
+    "main": "#7FA68F",
+    "shadow": "#678A76",
+    "deep_shadow": "#4E6C5C",
+    "light": "#98C0A8",
+    "highlight": "#B4D9C2"
    },
    "texture": "leaf clusters with gaps, biome tint; 16x16 pixels, light from the top left.",
    "hardness": 0.3,

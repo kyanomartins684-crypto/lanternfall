@@ -70,6 +70,15 @@ public struct LFSaveFile: Codable {
     public var effects: [String: Float]
 }
 
+/// A small block-coloured cube that flies out of a broken block and fades (shrinks) away.
+public struct LFBreakParticle: Sendable {
+    public var pos: SIMD3<Float>
+    public var vel: SIMD3<Float>
+    public var color: LFColor
+    public var age: Float
+    public var life: Float
+}
+
 public final class LFGame {
     public static let maxHealth: Float = 100
     public static let maxHunger: Float = 100
@@ -123,6 +132,7 @@ public final class LFGame {
     public var dayTime: Float = 0.35
     public var day = 1
     public var playTime: Float = 0
+    public var particles: [LFBreakParticle] = []
     private var regenTimer: Float = 0
     private var starveTimer: Float = 0
     private var drownTimer: Float = 0
@@ -446,6 +456,7 @@ public final class LFGame {
         updateAction(dt, input: input)
 
         // Entities
+        updateParticles(dt)
         updateDrops(dt)
         updateMobs(dt)
         spawnTimer -= dt
@@ -718,6 +729,19 @@ public final class LFGame {
         // Liquids next to the hole flow in as a simple top fill (one block).
         let above = world.getKey(hit.x, hit.y + 1, hit.z)
         if data.block(above)?.liquid ?? false { world.setBlock(hit.x, hit.y, hit.z, above, record: false) }
+        // Block break particles in the block's own colours.
+        let pal = b.palette
+        let cols = [pal.main, pal.light, pal.shadow, pal.main, pal.highlight, pal.deepShadow]
+        for i in 0..<10 {
+            let rx = Float.random(in: -0.5...0.5)
+            let ry = Float.random(in: -0.5...0.5)
+            let rz = Float.random(in: -0.5...0.5)
+            particles.append(LFBreakParticle(
+                pos: SIMD3(Float(hit.x) + 0.5 + rx * 0.6, Float(hit.y) + 0.5 + ry * 0.6, Float(hit.z) + 0.5 + rz * 0.6),
+                vel: SIMD3(rx * 5.2, Float.random(in: 1.8...3.8), rz * 5.2),
+                color: cols[i % cols.count], age: 0, life: Float.random(in: 0.5...0.75)))
+        }
+        if particles.count > 160 { particles.removeFirst(particles.count - 160) }
         for d in b.drops {
             if d.chance >= 1 || Float.random(in: 0...1) <= d.chance {
                 spawnDrop(d.item, d.count, at: SIMD3(Float(hit.x) + 0.5, Float(hit.y) + 0.5, Float(hit.z) + 0.5))
@@ -777,6 +801,16 @@ public final class LFGame {
     }
 
     // MARK: Drops and mobs
+
+    private func updateParticles(_ dt: Float) {
+        if particles.isEmpty { return }
+        for i in (0..<particles.count).reversed() {
+            particles[i].age += dt
+            particles[i].vel.y -= 14 * dt
+            particles[i].pos += particles[i].vel * dt
+            if particles[i].age >= particles[i].life { particles.remove(at: i) }
+        }
+    }
 
     private func updateDrops(_ dt: Float) {
         var i = drops.count - 1
