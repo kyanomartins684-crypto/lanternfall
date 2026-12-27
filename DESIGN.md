@@ -1,6 +1,6 @@
 # Lanternfall design document
 
-Version 1.0 (reboot from the new brief, December 2026).
+Version 1.1 (updated for the December 27 brief: original interface layout, satchel inventory, carved-wood main menu, building and village showcase, 15-step plan, starter file structure).
 
 Lanternfall is an original 3D voxel sandbox survival game. This document is the single source of truth for both versions. The data files in `LanternfallShared/data/` hold the exact numbers for every block, item, recipe, mob and biome. This document holds the rules and the system numbers that the data files cannot hold.
 
@@ -99,7 +99,7 @@ Realms (portal dimensions, listed under `realms` in `biomes.json`): Crystal Unde
 - Two realms reached by portals: Lumen Deeps (Lumen Portal Core, needs the Root Sigil) and Aether Sky (Aether Portal Core, needs the Frost Sigil). The Star Sigil makes the Starfall Blade.
 - Day and night, weather (clear, rain, storm, snowfall), seasons, flowing water and lava.
 - Modes: survival, creative, peaceful.
-- Health, hunger, stamina; hotbar and inventory.
+- Health, hunger, stamina; quick belt (7 slots) and satchel inventory.
 - Crafting, smelting, cooking, brewing, enchanting (Rune Altar), recipe book, farming, fishing, taming, breeding, trading.
 - Mounts, boats, rail carts, wiring machines (Copper Wire, Lever, Push Button, Pressure Plate, Piston, Lumen Lamp, Timer Box, Blast Keg), quests, achievements.
 - Input: touch, keyboard, mouse and controller. Settings, save slots, autosave, local multiplayer (split screen on TV/Mac/iPad and two-player same-network world join on Android where possible).
@@ -190,10 +190,10 @@ Boss arenas lock while the boss is alive and reopen on defeat or player defeat. 
 
 ## 10. Controls and camera
 
-- Keyboard: WASD move, Space jump, Shift sneak, Control sprint, E inventory, Q drop, 1-9 hotbar, F5 change camera (first person, third person back, third person front).
+- Keyboard: WASD move, Space jump, Shift sneak, Control sprint, E inventory, Q drop, 1-7 quick belt, F5 change camera (first person, third person back, third person front).
 - Mouse: left mine or attack, right place or use.
 - Touch: joystick on the left, drag on the right to look, tap to place, hold to mine, large Jump and Sneak buttons. Players can move and resize every button in settings (drag to move, corner drag to resize). Tap a mob to attack, hold the attack button to keep hitting.
-- Controller: left stick move, right stick look, A jump, B sneak, X mine/attack, Y place/use, shoulders switch hotbar slot, Start pause.
+- Controller: left stick move, right stick look, A jump, B sneak, X mine/attack, Y place/use, shoulders switch belt slot, Start pause.
 - Options: sensitivity, field of view (60-110 degrees, default 75), invert Y and X.
 - Camera: never clips through blocks. Shrink the camera distance to the first solid block hit. First person hides the head and shows arms and held item.
 - Godot touch layout must keep the existing joystick + JUMP/BREAK/PLACE controls as the base and add the full set.
@@ -234,7 +234,7 @@ Falling blocks: Pale Sand, Rust Sand and Gravelbed fall into air and liquids bel
 | Drowning | After 15 s underwater, then 2 damage every 1 s until air returns; bubbles show the 15 s |
 | Fall damage | Above 3 blocks |
 | Fire / lava | Lava 4 damage per 0.5 s; fire 1 per 0.5 s for 5 s; Fireward Potion blocks it 3 min |
-| Defeat | Drops the whole inventory and hotbar at a marked spot (beacon column visible through blocks), despawns after 10 min (real time); the spot is shown on the Map. Experience is not used. |
+| Defeat | Drops the whole inventory and belt at a marked spot (beacon column visible through blocks), despawns after 10 min (real time); the spot is shown on the Map. Experience is not used. |
 | Respawn | At the Bedroll (or world spawn); bedroll also skips night |
 | Difficulty | Peaceful: no hostile spawns, hunger never hurts, health regens to full fast. Easy: mob damage x0.5, starvation stops at 1, hunger drain x0.75. Normal: base numbers. Hard: mob damage x1.5, starvation to 0, hunger drain x1.25 |
 | Effects | Potions give 3 min (Healing: +6 health instantly, Swiftness +20% speed, Leaping jump +0.5 blocks, Strength +3 damage, Night Sight, Water Breath 3 min, Fireward, Stoneskin -30% damage, Feather slow falling, Poison 1 damage/s for 8 s to the target, Stamina Tonic refills stamina and halves drain for 2 min) |
@@ -272,13 +272,43 @@ Modes: Survival uses all of the above. Creative flies, has no damage or hunger, 
 - Ruins (small): pillars and walls above ground, 3+ layouts.
 - Structure loot uses a per-structure loot table: dungeon chests (bone, iron ingot, gold ingot, paper, map, apple, dewmelon slice, arrow, thread, hide, golden carrots = sunroot), village chests (apple, bread, moonwheat, meadow seeds, iron ingot, iron pickaxe), shipwreck chests (map, paper, gold ingot, azurite, garnet, empty flask).
 
+### 15.1 Building and village showcase
+
+- Blocks must be good enough to build castles: towers, arched bridges, walls, banners designed at the Loom (12 cloth colours, banner recipes in `recipes.json`), fire barrels (Blast Keg + Fire Striker), scaffolding, hanging lanterns (Lumen Lamp on chains) and waterfalls (Water source blocks that fall at a drop). Stairs, slabs and walls for all stone and wood families give the shapes for arches, parapets and ledges.
+- World generation adds one **Mountain Fortress** structure: a walled keep on a hill or mountain edge, with towers, an arched gate bridge, a courtyard, banners and hanging lanterns. Three or more layouts (keep-and-bailey, twin-tower gate, cliff terrace). Loot in its Storage Crates uses the village chest table plus iron and gold ingots.
+- Villagers (Lanternfall **Tinkerfolk**) have normal friendly faces, round hoods and aprons. The job is shown by clothes: farmer (straw cape), fisher (net sash), smith (leather bib). Each job sells and buys its own goods in the trade screen.
+- Night monsters are only the original ones in the Mobs list: Hollowling, Rattlebone, Webfang, Cinderling, Lumenling, Aetherwing (and the three bosses in their arenas). No other hostile spawns at night.
+
 ## 16. Interface
 
-- HUD: crosshair, hotbar (9 slots), health, hunger and stamina bars, breath bubbles, selected item name, boss bar, off-hand slot, status effect icons, subtitles strip, touch controls.
-- Inventory: 27 slots + 9 hotbar slots + 4 armor slots + 1 off-hand slot. Drag to move or swap, split half (right-click or long-press), quick move (shift-click or double-tap), search field, sorting not required. Storage Crate shows its own 27 slots beside the inventory.
+The interface uses an original layout, not a copy of any other game's screens. Lanternfall title lettering and icons are our own art.
+
+### 16.1 HUD
+
+- Top left: a round health ring (health 20 = full ring) with a stamina arc on its outer edge (stamina 100 = full arc), and a food meter shaped like a lantern filling up (hunger 20 = full lantern).
+- Air bubbles appear only when the player is underwater or has less than full air; the armor level appears only when armor is worn or damaged.
+- Bottom centre: a curved belt of 7 quick slots (items, counts, selection frame, selected item name above the belt). Keys 1-7 select a slot; tap selects on touch.
+- Centre: a small dot aiming point (not a cross).
+- Tips slide in from the left like paper notes, for example "Chop a tree: hold to mine". One tip at a time, 4 s, then slides out. Tips are stored in a short list and shown once per save.
+- Also shown when needed: boss bar, status effect icons, subtitles strip, touch controls (left joystick, right drag to look, Jump, Sneak, Break, Place, Bag buttons that the player can move and resize).
+- Colour-blind friendly icons use shape + colour. Text size (small, medium, large), reduced camera shake and subtitles on/off are in Settings.
+
+### 16.2 Satchel inventory screen
+
+- Styled as leather and parchment: tooltip labels from the data, item icons 16x16, slot grid from the same atlas.
+- Right side: the player's own Explorer character, slowly rotating, with gear slots around it (Hood, Coat, Leggings, Boots, off-hand, held item). Armor appears on the body.
+- Left/main area: a 6x5 bag grid (30 slots) with category tabs (All, Blocks, Items, Food, Tools, Armor, Materials).
+- Small 2x2 craft area beside the bag (hand recipes); the Workbench screen gives a 3x3 craft area.
+- Belt row (7 slots) shown with the bag so items can be moved between them.
+- Support drag (move or swap), split half (right-click or long-press), quick move (shift-click or double-tap), search field, sorting not required. Storage Crate shows its own 6x5 storage grid beside the satchel.
 - Recipe book: lists recipes from `recipes.json`; shows craftable-now first, greys missing inputs with counts, filters by station, searches by name; one tap fills the grid if ingredients are in the inventory (craft from inventory without a workbench for hand recipes).
-- Screens: main menu, world list (create, play, rename, duplicate, delete, seed shown), new world (name, seed, mode, difficulty), pause, settings, defeat, respawn, credits.
-- Settings: sensitivity, FOV, invert axes, movement stick/button size and positions, text size (small, medium, large), colour-blind friendly icons (shape + colour), subtitles on/off, reduced camera shake (on/off), master/music/sound/voice sliders, render distance, language (English first, text in simple English).
+
+### 16.3 Main menu
+
+- The Lanternfall title (brief working name: Cubewild) in our own carved wood lettering, over a slowly turning view of a generated world (the real world renderer, not a still image).
+- Vertical list on the left: Play, Multiplayer, Character, Settings, Quit. Play opens the world list; Character opens the Explorer customiser; Settings opens the settings screen.
+- Screens that follow: world list (create, play, rename, duplicate, delete, seed shown), new world (name, seed, mode, difficulty), pause, settings, defeat, respawn, credits.
+- Settings: sensitivity, FOV, invert axes, movement stick/button size and positions, text size (small, medium, large), colour-blind friendly icons, subtitles on/off, reduced camera shake, master/music/sound/voice sliders, render distance, language (English first, simple English).
 - Text: simple English (ASD-STE100 style), short sentences.
 
 ## 17. Sound and music
@@ -293,7 +323,7 @@ Modes: Survival uses all of the above. Creative flies, has no damage or hunger, 
 
 - Automated tests in both versions:
   - Crafting: every recipe can be crafted when inputs are present; every recipe output key exists; a few full chains (log -> planks -> workbench -> wooden pickaxe; ore -> ingot -> tool; fleece -> cloth -> bedroll).
-  - Inventory: 27 + 9 + 4 + 1 slots, stacking to `stack`, split, quick move, drop, armor slots accept armor only, off-hand slot accepts any item.
+  - Inventory: 7 belt + 30 bag (6x5) + gear slots (4 armor + off-hand + held) + 2x2 craft area (3x3 at the Workbench), stacking to `stack`, split, quick move, drop, category tabs, search, armor slots accept armor only, off-hand slot accepts any item.
   - Saving: save, load, chunk edits kept, player position and inventory kept, autosave every 60 s, defeated-inventory spot restored after load.
   - World seeds: same seed -> same height/biome samples; test vector of 16 sample points must match between Godot and Swift.
   - Content coverage: every block can be placed, broken and obtained; every item can be spawned, held and used (or the test reports which have no use action yet). Ticked in `CHECKLIST.md`.
@@ -306,3 +336,52 @@ Modes: Survival uses all of the above. Creative flies, has no damage or hunger, 
 - Lumen Crystal is the Prism Cluster block; Lumen Shards come from Lumen Ore; Lumen Prisms come from Lumen Crystal and Lumenling/Lanternfly.
 - Two native mobs (Lanternfly, Gloom Moth) join the 19 brief mobs to keep the count at 21 and keep earlier Lanternfall creatures.
 - Potion strengths and all other non-data numbers live in this document and in each version's constants file; if a number changes, change it here first. The Rune Altar currently has one recipe (Starfall Blade) and is ready for more.
+- The game keeps the Lanternfall name and original Lanternfall names (section 3); `prompt_name` in the data keeps the link to the brief names. The main menu title is "Lanternfall" in carved wood lettering.
+- The quick belt has 7 slots (brief, section 16.1). The 9-slot hotbar from the earlier brief is replaced by the 7-slot belt; the satchel has a 6x5 bag grid (section 16.2).
+- Villager Folk are the Lanternfall Tinkerfolk. Farmer, fisher and smith are Tinkerfolk jobs, shown by a straw cape, net sash and leather bib.
+
+## 20. File structure
+
+### 20.1 Starter files (exact paths from the brief)
+
+The brief says to create the starter files below with exactly these names and paths, build and run them, fix errors, then continue with the steps. They sit at the repository root and are created in step 2.
+
+| Path | Language | What it holds |
+| --- | --- | --- |
+| `godot/project.godot` | Godot 4 | Starter project settings (name, main scene, touch mouse emulation off) |
+| `godot/main.tscn` | Godot 4 | Starter main scene |
+| `godot/main.gd` | GDScript | Starter main loop: light, sky, world, player, HUD, mobs, autosave |
+| `godot/hud.gd` | GDScript | Starter touch HUD: info line, crosshair, Jump/Mine/Place/Next/Craft buttons |
+| `godot/mob.gd` | GDScript | Starter Puffram mob: body parts, box collision, wander and hop |
+| `godot/world.gd` | GDScript | Starter world: blocks, chunks, visible faces, save, edits |
+| `godot/player.gd` | GDScript | Starter player: camera, movement, gravity, collision, mining and placing |
+| `swift/Block.swift` | Swift | Starter block enum |
+| `swift/Chunk.swift` | Swift | Starter 16 x 16 x 32 chunk storage |
+| `swift/Terrain.swift` | Swift | Starter chunk terrain function |
+
+The starter files are the base of both versions. The full Lanternfall versions grow from them in the `LanternfallGodot/` and Swift folders below.
+
+### 20.2 Lanternfall project folders
+
+| Path | Role |
+| --- | --- |
+| `godot/`, `swift/` | Starter files from the brief (section 20.1) |
+| `LanternfallGodot/` | Godot 4 lead version for Android: `project.godot`, `scenes/main.tscn`, `scripts/` (`main.gd`, `world.gd`, `player.gd`, `ui.gd`, `textures.gd`, `data.gd`, `mobs.gd`, `audio.gd`, ...), `assets/` (atlas, sounds, fonts), `data/` (copy of the shared JSON), `tests/`, `export_presets.cfg` |
+| `LanternfallShared/data/` | Shared JSON read by both versions: `blocks.json`, `items.json`, `recipes.json`, `mobs.json`, `biomes.json` |
+| `LanternfallShared/textures/` | Pixel-art atlas build output: `blocks_atlas.png` + `blocks_atlas.json` |
+| `Packages/LanternCore/` | Swift package: shared data loader, engine, world, mesher, renderer, persistence, `Resources/` (atlas + JSON copy), tests |
+| `Sources/Lanternfall/` | Swift app (SwiftUI + Metal): `LanternfallApp`, `GameModel`, `Renderer`, `HUDUI`, `PanelsUI`, `TitleUI`, ... |
+| `Lanternfall.xcodeproj`, `project.yml` | Xcode project (generated by XcodeGen) for iPhone, iPad and Mac |
+| `tools/` | `build_shared_data.py` (data builder), `make_pixel_textures.py` (atlas painter), `sync_data.sh`, `tick_checklist.py` |
+| `Tests/`, `Packages/LanternCore/Tests/`, `LanternfallGodot/tests/` | Automated tests for both versions |
+| `CHECKLIST.md`, `TODO.md`, `DESIGN.md`, `PLAN.md`, `DECISIONS.md` | Checklist, open work, this design document, step plan, decisions |
+| `screenshots/`, `build/`, `android/`, `IconDesign/` | Proof screenshots, build output, old Android folder (kept), icon design (kept) |
+
+## 21. Step by step workflow
+
+The brief gives 15 steps (in `PLAN.md`). Rules:
+
+- Do one step, show it working, and wait for Kyano's OK before the next step.
+- In each step: do it in Godot first, then match it in Swift, test both and commit.
+- Godot is the reference; both versions read the same JSON data.
+- Keep `CHECKLIST.md` truthful: tick a box only when that entry works and was checked in both versions.
