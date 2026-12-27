@@ -60,6 +60,11 @@ public final class LFWorld: @unchecked Sendable {
     public private(set) var changes: [LFPosKey: String] = [:]
     private var lights: [LFChunkCoord: [LFLight]] = [:]
     private var biomeCache: [Int64: String] = [:]
+    /// "" overworld, "lumen_deeps", "aether_sky". Same structures and realm layout as Godot `world.gd`.
+    public var realm = ""
+    private var structCache: [Int: (kind: String, base: Int)] = [:]
+    private var fortressRegion: LFChunkCoord?
+    private var fortressScanned = false
 
     public let airID: UInt8 = 0
     public let understoneID: UInt8
@@ -270,6 +275,10 @@ public final class LFWorld: @unchecked Sendable {
 
     public func generateChunk(_ c: LFChunkCoord) -> LFChunk {
         let chunk = LFChunk(coord: c)
+        if !realm.isEmpty {
+            generateRealmChunk(chunk)
+            return chunk
+        }
         let ox = c.x * 16; let oz = c.z * 16
         var bcol = [String](repeating: "", count: 256)
         var topY = 0
@@ -369,9 +378,262 @@ public final class LFWorld: @unchecked Sendable {
                 }
             }
         }
+        stampStructures(chunk)
         chunk.tops = min(topY + 1, LFWorld.height)
         lights[c] = []
         return chunk
+    }
+
+    // MARK: Structures (villages, ruins and one mountain fortress)
+
+    static let houses: [(x0: Int, z0: Int, w: Int, d: Int, doorX: Int, doorZ: Int, plank: String, log: String)] = [
+        (-13, -12, 7, 6, -10, -7, "umbrellawood_planks", "umbrellawood_log"),
+        (4, -12, 6, 6, 6, -7, "chalkbirch_planks", "chalkbirch_log"),
+        (-12, 4, 6, 6, -10, 4, "goldgrove_planks", "goldgrove_log"),
+    ]
+    static let ruinPillars: [(Int, Int)] = [(5, 0), (4, 4), (0, 5), (-4, 4), (-5, 0), (-4, -4), (0, -5), (4, -4)]
+
+    private func put(_ chunk: LFChunk, _ lx: Int, _ y: Int, _ lz: Int, _ key: String) {
+        guard y >= 0 && y < LFWorld.height, lx >= 0, lx < 16, lz >= 0, lz < 16 else { return }
+        chunk.blocks[idx(lx, y, lz)] = key == "air" ? 0 : data.blockID(key)
+    }
+
+    /// The single mountain fortress sits on the nearest high frostspine hill to spawn.
+    private func findFortressCell() -> LFChunkCoord? {
+        if fortressScanned { return fortressRegion }
+        fortressScanned = true
+        for ring in 0..<9 {
+            for rx in -ring...ring {
+                for rz in -ring...ring where max(abs(rx), abs(rz)) == ring {
+                    let cx = rx * 96 + 48, cz = rz * 96 + 48
+                    if biomeAt(cx, cz) == "frostspine" && heightAt(cx, cz) >= 74 {
+                        fortressRegion = LFChunkCoord(x: rx, z: rz)
+                        return fortressRegion
+                    }
+                }
+            }
+        }
+        return nil
+    }
+
+    func regionKind(_ rx: Int, _ rz: Int) -> (kind: String, base: Int) {
+        let key = rx &* 100003 &+ rz
+        if let v = structCache[key] { return v }
+        let cx = rx * 96 + 48, cz = rz * 96 + 48
+        var out = (kind: "", base: 0)
+        let bkey = biomeAt(cx, cz)
+        let hc = heightAt(cx, cz)
+        if bkey != "tidewake_sea" && bkey != "cinder_reach" && hc >= LFWorld.sea + 2 && hc < LFWorld.height - 30 {
+            if let fc = findFortressCell(), fc.x == rx, fc.z == rz {
+                out.kind = "fortress"
+            } else {
+                let h = LFWorld.h2(seed + 501, Int64(rx), Int64(rz))
+                if h < 0.42 { out.kind = "village" } else if h < 0.58 { out.kind = "ruin" }
+            }
+            out.base = hc
+        }
+        structCache[key] = out
+        return out
+    }
+
+    private func stampStructures(_ chunk: LFChunk) {
+        let ox = chunk.coord.x * 16, oz = chunk.coord.z * 16
+        for lz in 0..<16 { for lx in 0..<16 {
+            let wx = ox + lx, wz = oz + lz
+            let rx = Int(floor(Float(wx) / 96.0)), rz = Int(floor(Float(wz) / 96.0))
+            let info = regionKind(rx, rz)
+            if info.kind.isEmpty { continue }
+            let dx = wx - (rx * 96 + 48), dz = wz - (rz * 96 + 48)
+            if abs(dx) > 19 || abs(dz) > 19 { continue }
+            let base = info.base
+            let h = heightAt(wx, wz)
+            if info.kind == "village" { villageColumn(chunk, lx, lz, dx, dz, h, base) }
+            else if info.kind == "ruin" { ruinColumn(chunk, lx, lz, dx, dz, h, base) }
+            else { fortressColumn(chunk, lx, lz, dx, dz, h, base) }
+        } }
+    }
+
+    private func villageColumn(_ chunk: LFChunk, _ lx: Int, _ lz: Int, _ dx: Int, _ dz: Int, _ h: Int, _ base: Int) {
+        let inWell = dx >= 7 && dx <= 11 && dz >= -3 && dz <= 1
+        if ((abs(dz) <= 1 && abs(dx) <= 16) || (abs(dx) <= 1 && abs(dz) <= 16)) && !inWell {
+            if abs(h - base) <= 2 {
+                put(chunk, lx, h, lz, "trail_earth")
+                for y in (h + 1)..<min(h + 5, LFWorld.height) { put(chunk, lx, y, lz, "air") }
+            }
+            return
+        }
+        if inWell {
+            let wx0 = dx - 7, wz0 = dz + 3
+            if h < base { for y in (h + 1)...base { put(chunk, lx, y, lz, "loam") } }
+            else if h > base + 1 { for y in (base + 2)..<min(h + 1, LFWorld.height) { put(chunk, lx, y, lz, "air") } }
+            for y in (base + 1)..<(base + 4) { put(chunk, lx, y, lz, "air") }
+            put(chunk, lx, base + 1, lz, "slate_bricks")
+            if wx0 == 2 && wz0 == 2 { put(chunk, lx, base + 1, lz, "water") }
+            if (wx0 == 0 || wx0 == 4) && (wz0 == 0 || wz0 == 4) {
+                put(chunk, lx, base + 2, lz, "umbrellawood_log")
+                put(chunk, lx, base + 3, lz, "umbrellawood_log")
+            }
+            put(chunk, lx, base + 4, lz, "umbrellawood_planks")
+            return
+        }
+        if dx >= -17 && dx <= -14 && dz >= 4 && dz <= 11 {
+            if abs(h - base) <= 2 {
+                for y in (h + 1)..<min(h + 4, LFWorld.height) { put(chunk, lx, y, lz, "air") }
+                put(chunk, lx, h, lz, "loam")
+            }
+            return
+        }
+        for hd in LFWorld.houses {
+            if houseColumn(chunk, lx, lz, dx, dz, h, base, hd) { return }
+        }
+    }
+
+    private func houseColumn(_ chunk: LFChunk, _ lx: Int, _ lz: Int, _ dx: Int, _ dz: Int, _ h: Int, _ base: Int,
+                             _ hd: (x0: Int, z0: Int, w: Int, d: Int, doorX: Int, doorZ: Int, plank: String, log: String)) -> Bool {
+        let x0 = hd.x0, z0 = hd.z0, x1 = hd.x0 + hd.w - 1, z1 = hd.z0 + hd.d - 1
+        if dx < x0 - 1 || dx > x1 + 1 || dz < z0 - 1 || dz > z1 + 1 { return false }
+        if h > base + 1 { for y in (base + 2)..<min(h + 1, LFWorld.height) { put(chunk, lx, y, lz, "air") } }
+        else if h < base { for y in (h + 1)..<base { put(chunk, lx, y, lz, "loam") } }
+        let inside = dx >= x0 && dx <= x1 && dz >= z0 && dz <= z1
+        if inside {
+            for y in (base + 2)..<(base + 6) { put(chunk, lx, y, lz, "air") }
+            put(chunk, lx, base + 1, lz, hd.plank)
+            let edgeX = dx == x0 || dx == x1, edgeZ = dz == z0 || dz == z1
+            if edgeX || edgeZ {
+                let corner = edgeX && edgeZ
+                if dx == hd.doorX && dz == hd.doorZ {
+                    put(chunk, lx, base + 4, lz, hd.plank)
+                    put(chunk, lx, base + 5, lz, hd.log)
+                } else {
+                    for y in (base + 2)..<(base + 6) {
+                        var wk = corner ? hd.log : hd.plank
+                        if !corner && y == base + 5 { wk = hd.log }
+                        else if !corner && y == base + 4 && ((edgeX && dz == (z0 + z1) / 2) || (edgeZ && dx == (x0 + x1) / 2)) { wk = "glass" }
+                        put(chunk, lx, y, lz, wk)
+                    }
+                }
+            }
+            if dx == (x0 + x1) / 2 && dz == (z0 + z1) / 2 { put(chunk, lx, base + 5, lz, "lantern") }
+        }
+        put(chunk, lx, base + 6, lz, (abs(dx) + abs(dz)) % 2 == 0 ? hd.plank : hd.log)
+        return true
+    }
+
+    private func ruinColumn(_ chunk: LFChunk, _ lx: Int, _ lz: Int, _ dx: Int, _ dz: Int, _ h: Int, _ base: Int) {
+        if abs(dx) > 6 || abs(dz) > 6 { return }
+        if h > base + 1 { for y in (base + 2)..<min(h + 1, LFWorld.height) { put(chunk, lx, y, lz, "air") } }
+        else if h < base { for y in (h + 1)..<base { put(chunk, lx, y, lz, "loam") } }
+        if abs(dx) <= 3 && abs(dz) <= 3 {
+            for y in (base + 2)..<(base + 4) { put(chunk, lx, y, lz, "air") }
+            put(chunk, lx, base + 1, lz, (dx + dz) % 2 == 0 ? "deeprock_bricks" : "slate_bricks")
+        }
+        for p in LFWorld.ruinPillars where p.0 == dx && p.1 == dz {
+            let tall = 3 + Int(LFWorld.h2(seed + 521, Int64(dx), Int64(dz)) * 2.99)
+            for y in (base + 2)..<(base + 2 + tall) { put(chunk, lx, y, lz, y % 2 == 0 ? "slate_bricks" : "deeprock_bricks") }
+        }
+    }
+
+    private func fortressColumn(_ chunk: LFChunk, _ lx: Int, _ lz: Int, _ dx: Int, _ dz: Int, _ h: Int, _ base: Int) {
+        let adx = abs(dx), adz = abs(dz)
+        if adx > 15 || adz > 15 { return }
+        if h > base + 1 { for y in (base + 2)..<min(h + 1, LFWorld.height) { put(chunk, lx, y, lz, "air") } }
+        else if h < base + 1 { for y in (h + 1)..<(base + 2) { put(chunk, lx, y, lz, "slate_bricks") } }
+        let brick = (dx + dz) % 2 == 0 ? "slate_bricks" : "deeprock_bricks"
+        put(chunk, lx, base + 1, lz, brick)
+        if adx == 15 || adz == 15 {
+            let gate = dz == 15 && adx <= 1
+            for y in (base + 2)..<(base + 8) {
+                if gate && y <= base + 4 { put(chunk, lx, y, lz, "air") } else { put(chunk, lx, y, lz, brick) }
+            }
+            if !gate && (dx + dz) % 2 == 0 { put(chunk, lx, base + 8, lz, "deeprock_bricks") }
+            if dz == 15 && adx == 2 { put(chunk, lx, base + 5, lz, "lumen_lamp") }
+        }
+        if adx >= 11 && adz >= 11 {
+            let edge = adx == 11 || adx == 15 || adz == 11 || adz == 15
+            for y in (base + 2)..<(base + 13) { put(chunk, lx, y, lz, edge ? brick : "air") }
+            put(chunk, lx, base + 13, lz, "deeprock_bricks")
+            if edge && (dx + dz) % 2 == 0 { put(chunk, lx, base + 14, lz, "slate_bricks") }
+            if dx == (dx > 0 ? 13 : -13) && dz == (dz > 0 ? 13 : -13) { put(chunk, lx, base + 11, lz, "lantern") }
+        }
+        if adx <= 5 && adz <= 5 {
+            for y in (base + 2)..<(base + 9) { put(chunk, lx, y, lz, "air") }
+            put(chunk, lx, base + 2, lz, "slate_bricks")
+            if adx == 5 || adz == 5 {
+                let kdoor = dz == 5 && adx <= 1
+                for y in (base + 3)..<(base + 9) {
+                    if kdoor && y <= base + 4 { put(chunk, lx, y, lz, "air") } else { put(chunk, lx, y, lz, brick) }
+                }
+            }
+        }
+        if adx <= 6 && adz <= 6 { put(chunk, lx, base + 9, lz, brick) }
+        if dx == 0 && dz == 0 { put(chunk, lx, base + 7, lz, "lantern") }
+    }
+
+    // MARK: Realms (Lumen Deeps and Aether Sky)
+
+    public func enterRealm(_ newRealm: String) {
+        chunks.removeAll()
+        dirty.removeAll()
+        lights.removeAll()
+        structCache.removeAll()
+        realm = newRealm
+    }
+
+    private func generateRealmChunk(_ chunk: LFChunk) {
+        let c = chunk.coord
+        let ox = c.x * 16, oz = c.z * 16
+        var topY = 0
+        for lz in 0..<16 { for lx in 0..<16 {
+            let wx = ox + lx, wz = oz + lz
+            var ground = 0
+            if realm == "lumen_deeps" {
+                ground = 26 + Int((LFWorld.n2(seed + 601, Float(wx) * 0.035, Float(wz) * 0.035) * 0.5 + 0.5) * 10.0)
+                let ceilY = 92 + Int((LFWorld.n2(seed + 603, Float(wx) * 0.05, Float(wz) * 0.05) * 0.5 + 0.5) * 16.0)
+                for y in 0...ground { put(chunk, lx, y, lz, y == ground ? "lumen_soil" : (y >= ground - 3 ? "lumenrock" : "deeprock")) }
+                for y in ceilY..<LFWorld.height { put(chunk, lx, y, lz, "deeprock") }
+                let px = Int(floor(Float(wx) / 3.0)) * 3, pz = Int(floor(Float(wz) / 3.0)) * 3
+                if ceilY - 1 > ground + 1 && LFWorld.n2(seed + 613, Float(px) * 0.07, Float(pz) * 0.07) > 0.52 {
+                    for y in (ground + 1)..<ceilY { put(chunk, lx, y, lz, "lumenrock") }
+                }
+                if LFWorld.h2(seed + 619, Int64(wx), Int64(wz)) < 0.012 && chunk.blocks[idx(lx, ground + 1, lz)] == 0 { put(chunk, lx, ground + 1, lz, "lumen_crystal") }
+                if ceilY - 1 > ground + 2 && LFWorld.h2(seed + 621, Int64(wx), Int64(wz)) < 0.02 { put(chunk, lx, ceilY - 1, lz, "lumen_crystal") }
+            } else {
+                let d0 = sqrt(Float(wx * wx + wz * wz))
+                let n = LFWorld.n2(seed + 631, Float(wx) * 0.03, Float(wz) * 0.03)
+                if n > 0.18 || d0 < 10 {
+                    ground = 100 + Int((LFWorld.n2(seed + 633, Float(wx) * 0.05, Float(wz) * 0.05) * 0.5 + 0.5) * 5.0)
+                    var thick = 5 + Int((LFWorld.n2(seed + 637, Float(wx) * 0.08, Float(wz) * 0.08) * 0.5 + 0.5) * 6.0)
+                    if d0 < 10 { thick = max(thick, 8) }
+                    for y in max(0, ground - thick)...ground { put(chunk, lx, y, lz, "cloudstone") }
+                    put(chunk, lx, ground, lz, "aether_turf")
+                    if LFWorld.h2(seed + 641, Int64(wx), Int64(wz)) < 0.01 && d0 > 6 { put(chunk, lx, ground + 1, lz, "lumen_crystal") }
+                }
+            }
+            chunk.hmap[lz * 16 + lx] = Int16(ground)
+            if ground > topY { topY = ground }
+        } }
+        chunk.tops = min(topY + 1, LFWorld.height)
+        lights[c] = []
+    }
+
+    /// Safe standing spot in the current realm (loads the chunk around the origin first).
+    public func realmSpawn() -> SIMD3<Float> {
+        let start = realm == "lumen_deeps" ? 70 : 120
+        for r in 0..<9 {
+            for dx in -r...r { for dz in -r...r {
+                let c = LFChunkCoord(x: dx >> 4, z: dz >> 4)
+                if chunks[c] == nil { chunks[c] = generateChunk(c); dirty.insert(c) }
+                guard let ch = chunks[c] else { continue }
+                let lx = dx & 15, lz = dz & 15
+                for y in stride(from: start, through: 1, by: -1) {
+                    let id = ch.blocks[idx(lx, y, lz)]
+                    if id != 0 && !(data.block(id)?.liquid ?? false) {
+                        return SIMD3(Float(dx) + 0.5, Float(y + 1), Float(dz) + 0.5)
+                    }
+                }
+            } }
+        }
+        return SIMD3(0.5, realm == "aether_sky" ? 110 : 40, 0.5)
     }
 
     private func placeTree(_ chunk: LFChunk, _ lx: Int, _ h: Int, _ lz: Int, _ species: String, _ wx: Int, _ wz: Int) {

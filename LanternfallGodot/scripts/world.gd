@@ -43,6 +43,12 @@ var liquid_lut: Array = []
 var _id_air := 0
 var render_radius := 3
 var daylight_tint := Color(1, 1, 1)
+var realm := ""                 # "" overworld, "lumen_deeps", "aether_sky"
+var power_sources := {}        # Vector3i lever -> bool (on/off); drives lamps through copper_wire
+const REGION := 96
+var _struct_cache := {}
+var _fortress_region := Vector2i(2147483647, 2147483647)
+var _fortress_found := false
 
 func _ready() -> void:
 	_init_materials()
@@ -359,6 +365,11 @@ func reset(new_seed: int) -> void:
 	_light_count = 0
 	changes.clear()
 	_bcache.clear()
+	_struct_cache.clear()
+	_fortress_found = false
+	_fortress_region = Vector2i(2147483647, 2147483647)
+	power_sources.clear()
+	realm = ""
 	seed_value = new_seed
 
 func key_id(key: String) -> int:
@@ -404,6 +415,8 @@ func set_block(wx: int, wy: int, wz: int, key: String, record := true) -> void:
 
 func _update_light_list(c: Vector2i, wx: int, wy: int, wz: int, key: String) -> void:
 	var lvl := int(GData.blocks_by_key.get(key, {}).get("light", 0))
+	if key == "lumen_lamp" and not is_powered(wx, wy, wz):
+		lvl = 0
 	var arr: Array = lights.get(c, [])
 	# remove old entry at this position
 	for i in range(arr.size() - 1, -1, -1):
@@ -456,6 +469,9 @@ func generate_chunk(c: Vector2i) -> void:
 	var arr := PackedByteArray()
 	arr.resize(CHUNK * CHUNK * HEIGHT)
 	arr.fill(0)
+	if realm != "":
+		_generate_realm_chunk(c, arr)
+		return
 	var ox := c.x * CHUNK
 	var oz := c.y * CHUNK
 	var hcol := PackedInt32Array()
@@ -561,10 +577,25 @@ func generate_chunk(c: Vector2i) -> void:
 							if h + 1 > top_y:
 								top_y = h + 1
 						break
+	# structures (villages, ruins and the one mountain fortress): overworld only
+	_stamp_structures(arr, c)
 	chunks[c] = arr
 	tops[c] = top_y + 1
 	_hmap[c] = hcol
 	lights[c] = []
+	# add the light sources that structures placed (lanterns in houses, keeps and well rows)
+	for lz in CHUNK:
+		for lx in CHUNK:
+			var wx := ox + lx
+			var wz := oz + lz
+			var hc: int = hcol[lz * CHUNK + lx]
+			for y in range(maxi(0, hc + 1), mini(HEIGHT, hc + 12)):
+				var sid := arr[_idx(lx, y, lz)]
+				if sid != 0:
+					var sk: String = id_key(sid)
+					if int(GData.blocks_by_key.get(sk, {}).get("light", 0)) > 0:
+						_update_light_list(c, wx, y, wz, sk)
+	_light_count = _count_lights()
 
 func _place_tree(arr: PackedByteArray, lx: int, h: int, lz: int, species: String, wx: int, wz: int) -> void:
 	var th := 4 + int(_h2(seed_value + 233, wx, wz) * 3.99)
@@ -611,6 +642,8 @@ func light_at(wx: int, wy: int, wz: int) -> int:
 	var sky := 15
 	if wy < h:
 		sky = maxi(2, 15 - (h - wy) * 4)
+	if realm == "lumen_deeps":
+		sky = 4
 	var best := 0
 	if _light_count > 0:
 		for dx in range(-1, 2):
@@ -882,3 +915,375 @@ func apply_changes(list: Array) -> void:
 
 func set_block_no_record(wx: int, wy: int, wz: int, key: String) -> void:
 	set_block(wx, wy, wz, key, false)
+
+# --- structures: villages, ruins and the one mountain fortress ------------
+
+const HOUSES := [
+	{"x0": -13, "z0": -12, "w": 7, "d": 6, "door_x": -10, "door_z": -7, "plank": "umbrellawood_planks", "log": "umbrellawood_log"},
+	{"x0": 4, "z0": -12, "w": 6, "d": 6, "door_x": 6, "door_z": -7, "plank": "chalkbirch_planks", "log": "chalkbirch_log"},
+	{"x0": -12, "z0": 4, "w": 6, "d": 6, "door_x": -10, "door_z": 4, "plank": "goldgrove_planks", "log": "goldgrove_log"},
+]
+const RUIN_PILLARS := [Vector2i(5, 0), Vector2i(4, 4), Vector2i(0, 5), Vector2i(-4, 4), Vector2i(-5, 0), Vector2i(-4, -4), Vector2i(0, -5), Vector2i(4, -4)]
+
+func _put_key(arr: PackedByteArray, lx: int, y: int, lz: int, key: String) -> void:
+	if y < 0 or y >= HEIGHT:
+		return
+	arr[_idx(lx, y, lz)] = 0 if key == "air" else key_id(key)
+
+## The single mountain fortress sits on the nearest high frostspine hill to spawn.
+func _fortress_cell() -> Vector2i:
+	if _fortress_found:
+		return _fortress_region
+	_fortress_found = true
+	for ring in range(0, 9):
+		for rx in range(-ring, ring + 1):
+			for rz in range(-ring, ring + 1):
+				if maxi(absi(rx), absi(rz)) != ring:
+					continue
+				var cx := rx * REGION + REGION / 2
+				var cz := rz * REGION + REGION / 2
+				if biome_at(cx, cz) == "frostspine" and height_at(cx, cz) >= 74:
+					_fortress_region = Vector2i(rx, rz)
+					return _fortress_region
+	return _fortress_region
+
+func _region_info(rx: int, rz: int) -> Dictionary:
+	var rk := Vector2i(rx, rz)
+	if _struct_cache.has(rk):
+		return _struct_cache[rk]
+	var cx := rx * REGION + REGION / 2
+	var cz := rz * REGION + REGION / 2
+	var info := {"kind": "", "base": 0, "cx": cx, "cz": cz}
+	var bkey := biome_at(cx, cz)
+	var hc := height_at(cx, cz)
+	if bkey != "tidewake_sea" and bkey != "cinder_reach" and hc >= SEA + 2 and hc < HEIGHT - 30:
+		if rk == _fortress_cell():
+			info["kind"] = "fortress"
+		else:
+			var hsh := _h2(seed_value + 501, rx, rz)
+			if hsh < 0.42:
+				info["kind"] = "village"
+			elif hsh < 0.58:
+				info["kind"] = "ruin"
+		info["base"] = hc
+	_struct_cache[rk] = info
+	return info
+
+func _stamp_structures(arr: PackedByteArray, c: Vector2i) -> void:
+	var ox := c.x * CHUNK
+	var oz := c.y * CHUNK
+	for lz in CHUNK:
+		for lx in CHUNK:
+			var wx := ox + lx
+			var wz := oz + lz
+			var rx := int(floor(float(wx) / float(REGION)))
+			var rz := int(floor(float(wz) / float(REGION)))
+			var info := _region_info(rx, rz)
+			var kind: String = info["kind"]
+			if kind == "":
+				continue
+			var dx: int = wx - int(info["cx"])
+			var dz: int = wz - int(info["cz"])
+			if absi(dx) > 19 or absi(dz) > 19:
+				continue
+			var base: int = int(info["base"])
+			var h := height_at(wx, wz)
+			if kind == "village":
+				_village_column(arr, lx, lz, dx, dz, h, base)
+			elif kind == "ruin":
+				_ruin_column(arr, lx, lz, dx, dz, h, base)
+			else:
+				_fortress_column(arr, lx, lz, dx, dz, h, base)
+
+func _village_column(arr: PackedByteArray, lx: int, lz: int, dx: int, dz: int, h: int, base: int) -> void:
+	# path cross through the square, plants cleared from it
+	if ((absi(dz) <= 1 and absi(dx) <= 16) or (absi(dx) <= 1 and absi(dz) <= 16)) and not (dx >= 7 and dx <= 11 and dz >= -3 and dz <= 1):
+		if absi(h - base) <= 2:
+			_put_key(arr, lx, h, lz, "trail_earth")
+			for y in range(h + 1, mini(h + 5, HEIGHT)):
+				_put_key(arr, lx, y, lz, "air")
+		return
+	# well: 5x5 brick floor, water in the middle, four log posts and a plank roof
+	if dx >= 7 and dx <= 11 and dz >= -3 and dz <= 1:
+		var wx0 := dx - 7
+		var wz0 := dz + 3
+		if h < base:
+			for y in range(h + 1, base + 1):
+				_put_key(arr, lx, y, lz, "loam")
+		elif h > base + 1:
+			for y in range(base + 2, mini(h + 1, HEIGHT)):
+				_put_key(arr, lx, y, lz, "air")
+		for y in range(base + 1, base + 4):
+			_put_key(arr, lx, y, lz, "air")
+		_put_key(arr, lx, base + 1, lz, "slate_bricks")
+		if wx0 == 2 and wz0 == 2:
+			_put_key(arr, lx, base + 1, lz, "water")
+		if (wx0 == 0 or wx0 == 4) and (wz0 == 0 or wz0 == 4):
+			_put_key(arr, lx, base + 2, lz, "umbrellawood_log")
+			_put_key(arr, lx, base + 3, lz, "umbrellawood_log")
+		_put_key(arr, lx, base + 4, lz, "umbrellawood_planks")
+		return
+	# loam field rows east of the square
+	if dx >= -17 and dx <= -14 and dz >= 4 and dz <= 11:
+		if absi(h - base) <= 2:
+			for y in range(h + 1, mini(h + 4, HEIGHT)):
+				_put_key(arr, lx, y, lz, "air")
+			_put_key(arr, lx, h, lz, "loam")
+		return
+	for hd in HOUSES:
+		if _house_column(arr, lx, lz, dx, dz, h, base, hd):
+			return
+
+func _house_column(arr: PackedByteArray, lx: int, lz: int, dx: int, dz: int, h: int, base: int, hd: Dictionary) -> bool:
+	var x0: int = int(hd["x0"])
+	var z0: int = int(hd["z0"])
+	var w: int = int(hd["w"])
+	var d: int = int(hd["d"])
+	var x1 := x0 + w - 1
+	var z1 := z0 + d - 1
+	if dx < x0 - 1 or dx > x1 + 1 or dz < z0 - 1 or dz > z1 + 1:
+		return false
+	var plank: String = str(hd["plank"])
+	var logk: String = str(hd["log"])
+	if h > base + 1:
+		for y in range(base + 2, mini(h + 1, HEIGHT)):
+			_put_key(arr, lx, y, lz, "air")
+	elif h < base:
+		for y in range(h + 1, base + 1):
+			_put_key(arr, lx, y, lz, "loam")
+	var inside := dx >= x0 and dx <= x1 and dz >= z0 and dz <= z1
+	if inside:
+		for y in range(base + 2, base + 6):
+			_put_key(arr, lx, y, lz, "air")
+		_put_key(arr, lx, base + 1, lz, plank)
+		var edge_x := dx == x0 or dx == x1
+		var edge_z := dz == z0 or dz == z1
+		if edge_x or edge_z:
+			var corner := edge_x and edge_z
+			if dx == int(hd["door_x"]) and dz == int(hd["door_z"]):
+				_put_key(arr, lx, base + 4, lz, plank)
+				_put_key(arr, lx, base + 5, lz, logk)
+			else:
+				for y in range(base + 2, base + 6):
+					var wk := logk if corner else plank
+					if not corner and y == base + 5:
+						wk = logk
+					elif not corner and y == base + 4 and ((edge_x and dz == (z0 + z1) / 2) or (edge_z and dx == (x0 + x1) / 2)):
+						wk = "glass"
+					_put_key(arr, lx, y, lz, wk)
+		# hanging lantern in the middle of the room
+		if dx == (x0 + x1) / 2 and dz == (z0 + z1) / 2:
+			_put_key(arr, lx, base + 5, lz, "lantern")
+	_put_key(arr, lx, base + 6, lz, plank if (absi(dx) + absi(dz)) % 2 == 0 else logk)
+	return true
+
+func _ruin_column(arr: PackedByteArray, lx: int, lz: int, dx: int, dz: int, h: int, base: int) -> void:
+	if absi(dx) > 6 or absi(dz) > 6:
+		return
+	if h > base + 1:
+		for y in range(base + 2, mini(h + 1, HEIGHT)):
+			_put_key(arr, lx, y, lz, "air")
+	elif h < base:
+		for y in range(h + 1, base + 1):
+			_put_key(arr, lx, y, lz, "loam")
+	if absi(dx) <= 3 and absi(dz) <= 3:
+		for y in range(base + 2, base + 4):
+			_put_key(arr, lx, y, lz, "air")
+		_put_key(arr, lx, base + 1, lz, "deeprock_bricks" if (dx + dz) % 2 == 0 else "slate_bricks")
+	for p in RUIN_PILLARS:
+		if p.x == dx and p.y == dz:
+			var tall := 3 + int(_h2(seed_value + 521, dx, dz) * 2.99)
+			for y in range(base + 2, base + 2 + tall):
+				_put_key(arr, lx, y, lz, "slate_bricks" if y % 2 == 0 else "deeprock_bricks")
+
+func _fortress_column(arr: PackedByteArray, lx: int, lz: int, dx: int, dz: int, h: int, base: int) -> void:
+	var adx := absi(dx)
+	var adz := absi(dz)
+	if adx > 15 or adz > 15:
+		return
+	# cut the hill top above the courtyard and fill any dip up to the floor
+	if h > base + 1:
+		for y in range(base + 2, mini(h + 1, HEIGHT)):
+			_put_key(arr, lx, y, lz, "air")
+	elif h < base + 1:
+		for y in range(h + 1, base + 2):
+			_put_key(arr, lx, y, lz, "slate_bricks")
+	var brick := "slate_bricks" if (dx + dz) % 2 == 0 else "deeprock_bricks"
+	_put_key(arr, lx, base + 1, lz, brick)
+	# outer wall with crenellations and the gate on the south side (dz = +15)
+	if adx == 15 or adz == 15:
+		var gate := dz == 15 and adx <= 1
+		for y in range(base + 2, base + 8):
+			if gate and y <= base + 4:
+				_put_key(arr, lx, y, lz, "air")
+			else:
+				_put_key(arr, lx, y, lz, brick)
+		if not gate and (dx + dz) % 2 == 0:
+			_put_key(arr, lx, base + 8, lz, "deeprock_bricks")
+		if dz == 15 and adx == 2:
+			_put_key(arr, lx, base + 5, lz, "lumen_lamp")
+	# four corner towers with lantern beacons
+	if adx >= 11 and adz >= 11:
+		var tower_edge := adx == 11 or adx == 15 or adz == 11 or adz == 15
+		for y in range(base + 2, base + 13):
+			_put_key(arr, lx, y, lz, brick if tower_edge else "air")
+		_put_key(arr, lx, base + 13, lz, "deeprock_bricks")
+		if tower_edge and (dx + dz) % 2 == 0:
+			_put_key(arr, lx, base + 14, lz, "slate_bricks")
+		if dx == (13 if dx > 0 else -13) and dz == (13 if dz > 0 else -13):
+			_put_key(arr, lx, base + 11, lz, "lantern")
+	# central keep with a door on the south side
+	if adx <= 5 and adz <= 5:
+		for y in range(base + 2, base + 9):
+			_put_key(arr, lx, y, lz, "air")
+		_put_key(arr, lx, base + 2, lz, "slate_bricks")
+		if adx == 5 or adz == 5:
+			var kdoor := dz == 5 and adx <= 1
+			for y in range(base + 3, base + 9):
+				if kdoor and y <= base + 4:
+					_put_key(arr, lx, y, lz, "air")
+				else:
+					_put_key(arr, lx, y, lz, brick)
+	if adx <= 6 and adz <= 6:
+		_put_key(arr, lx, base + 9, lz, brick)
+	if dx == 0 and dz == 0:
+		_put_key(arr, lx, base + 7, lz, "lantern")
+
+# --- realms: Lumen Deeps and Aether Sky ------------------------------------
+
+func enter_realm(new_realm: String) -> void:
+	for m in meshes.values():
+		if is_instance_valid(m):
+			m.queue_free()
+	meshes.clear()
+	chunks.clear()
+	tops.clear()
+	dirty.clear()
+	lights.clear()
+	_hmap.clear()
+	_light_count = 0
+	_bcache.clear()
+	power_sources.clear()
+	realm = new_realm
+
+func _generate_realm_chunk(c: Vector2i, arr: PackedByteArray) -> void:
+	var ox := c.x * CHUNK
+	var oz := c.y * CHUNK
+	var hcol := PackedInt32Array()
+	hcol.resize(CHUNK * CHUNK)
+	var top_y := 0
+	for lz in CHUNK:
+		for lx in CHUNK:
+			var wx := ox + lx
+			var wz := oz + lz
+			var ground := 0
+			if realm == "lumen_deeps":
+				# crystal cavern: uneven floor, rock ceiling, pillars, crystals
+				ground = 26 + int((_n2(seed_value + 601, wx * 0.035, wz * 0.035) * 0.5 + 0.5) * 10.0)
+				var ceil_y := 92 + int((_n2(seed_value + 603, wx * 0.05, wz * 0.05) * 0.5 + 0.5) * 16.0)
+				for y in range(0, ground + 1):
+					_put_key(arr, lx, y, lz, "lumen_soil" if y == ground else ("lumenrock" if y >= ground - 3 else "deeprock"))
+				for y in range(ceil_y, HEIGHT):
+					_put_key(arr, lx, y, lz, "deeprock")
+				var px := int(floor(float(wx) / 3.0)) * 3
+				var pz := int(floor(float(wz) / 3.0)) * 3
+				if _n2(seed_value + 613, px * 0.07, pz * 0.07) > 0.52:
+					for y in range(ground + 1, ceil_y):
+						_put_key(arr, lx, y, lz, "lumenrock")
+				if _h2(seed_value + 619, wx, wz) < 0.012 and arr[_idx(lx, ground + 1, lz)] == 0:
+					_put_key(arr, lx, ground + 1, lz, "lumen_crystal")
+				if _h2(seed_value + 621, wx, wz) < 0.02 and ceil_y - 1 > ground + 2:
+					_put_key(arr, lx, ceil_y - 1, lz, "lumen_crystal")
+			else:
+				# aether_sky: cloudstone islands with aether turf; a safe island at spawn
+				var d0 := sqrt(float(wx * wx + wz * wz))
+				var n := _n2(seed_value + 631, wx * 0.03, wz * 0.03)
+				if n > 0.18 or d0 < 10.0:
+					ground = 100 + int((_n2(seed_value + 633, wx * 0.05, wz * 0.05) * 0.5 + 0.5) * 5.0)
+					var thick := 5 + int((_n2(seed_value + 637, wx * 0.08, wz * 0.08) * 0.5 + 0.5) * 6.0)
+					if d0 < 10.0:
+						thick = maxi(thick, 8)
+					for y in range(maxi(0, ground - thick), ground + 1):
+						_put_key(arr, lx, y, lz, "cloudstone")
+					_put_key(arr, lx, ground, lz, "aether_turf")
+					if _h2(seed_value + 641, wx, wz) < 0.01 and d0 > 6.0:
+						_put_key(arr, lx, ground + 1, lz, "lumen_crystal")
+			hcol[lz * CHUNK + lx] = ground
+			if ground > top_y:
+				top_y = ground
+	chunks[c] = arr
+	tops[c] = top_y + 1
+	_hmap[c] = hcol
+	lights[c] = []
+	for lz in CHUNK:
+		for lx in CHUNK:
+			var wx := ox + lx
+			var wz := oz + lz
+			var gy: int = hcol[lz * CHUNK + lx]
+			for y in range(maxi(0, gy - 1), mini(HEIGHT, gy + 3)):
+				var id := arr[_idx(lx, y, lz)]
+				if id != 0:
+					var k: String = id_key(id)
+					if int(GData.blocks_by_key.get(k, {}).get("light", 0)) > 0:
+						_update_light_list(c, wx, y, wz, k)
+	_light_count = _count_lights()
+
+## Safe standing spot in the current realm (loads the chunk around the origin first).
+func realm_spawn() -> Vector3:
+	for r in range(0, 9):
+		for dx in range(-r, r + 1):
+			for dz in range(-r, r + 1):
+				var c := Vector2i(dx >> 4, dz >> 4)
+				ensure_chunk(c)
+				var y := top_solid_y(dx, dz)
+				if y > (2 if realm == "aether_sky" else 4) and is_liquid_at(dx, y, dz) == "":
+					return Vector3(dx + 0.5, float(y + 1), dz + 0.5)
+	return Vector3(0.5, 110.0 if realm == "aether_sky" else 40.0, 0.5)
+
+# --- wiring: lever + copper wire -> lumen lamp -----------------------------
+
+## A lamp is powered when copper wire links it (up to 64 wire blocks) to a lever that is on.
+func is_powered(wx: int, wy: int, wz: int) -> bool:
+	if power_sources.is_empty():
+		return false
+	var dirs := [Vector3i(1, 0, 0), Vector3i(-1, 0, 0), Vector3i(0, 1, 0), Vector3i(0, -1, 0), Vector3i(0, 0, 1), Vector3i(0, 0, -1)]
+	var start := Vector3i(wx, wy, wz)
+	for d in dirs:
+		if bool(power_sources.get(start + d, false)):
+			return true
+	var seen := {start: true}
+	var queue: Array = []
+	for d in dirs:
+		var nb: Vector3i = start + d
+		if get_block_key(nb.x, nb.y, nb.z) == "copper_wire":
+			seen[nb] = true
+			queue.append(nb)
+	var steps := 0
+	while not queue.is_empty() and steps < 64:
+		steps += 1
+		var cell: Vector3i = queue.pop_front()
+		for d in dirs:
+			var n: Vector3i = cell + d
+			if bool(power_sources.get(n, false)):
+				return true
+			if not seen.has(n) and get_block_key(n.x, n.y, n.z) == "copper_wire":
+				seen[n] = true
+				queue.append(n)
+	return false
+
+## Flips a lever and refreshes lamps near it. Returns the new lever state.
+func toggle_lever(at: Vector3i) -> bool:
+	var on := not bool(power_sources.get(at, false))
+	if on:
+		power_sources[at] = true
+	else:
+		power_sources.erase(at)
+	for x in range(at.x - 14, at.x + 15):
+		for y in range(maxi(0, at.y - 6), mini(HEIGHT, at.y + 7)):
+			for z in range(at.z - 14, at.z + 15):
+				if get_block_key(x, y, z) == "lumen_lamp":
+					var c := Vector2i(x >> 4, z >> 4)
+					_update_light_list(c, x, y, z, "lumen_lamp")
+					_mark_dirty(c, x, y, z)
+	_light_count = _count_lights()
+	return on

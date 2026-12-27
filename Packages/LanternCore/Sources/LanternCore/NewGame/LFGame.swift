@@ -276,6 +276,29 @@ public final class LFGame {
         return true
     }
 
+    // MARK: Realms
+
+    public var realm: String { world.realm }
+    public var overworldReturn: SIMD3<Float> = .zero
+
+    /// Enters a realm ("lumen_deeps", "aether_sky") or returns to the overworld with "".
+    /// A return portal core is placed next to the realm spawn, as in Godot `_change_realm`.
+    public func enterRealm(_ name: String) {
+        if name.isEmpty {
+            world.enterRealm("")
+            mobs.removeAll(); projectiles.removeAll(); drops.removeAll()
+            pos = overworldReturn; vel = .zero; onGround = false
+            return
+        }
+        overworldReturn = pos
+        world.enterRealm(name)
+        mobs.removeAll(); projectiles.removeAll(); drops.removeAll()
+        pos = world.realmSpawn()
+        vel = .zero; onGround = false
+        let bx = Int(floor(pos.x)) + 2, by = Int(floor(pos.y)), bz = Int(floor(pos.z))
+        world.setBlock(bx, by, bz, name == "lumen_deeps" ? "lumen_portal_core" : "aether_portal_core", record: false)
+    }
+
     // MARK: Tinkerfolk trading
 
     public struct LFTrade: Sendable {

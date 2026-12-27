@@ -619,6 +619,126 @@ func _test_main() -> void:
 	await process_frame
 	await process_frame
 	check(main.ui.info_label.text.find("FPS") >= 0 and main.ui.info_label.text.find("chunks") >= 0, "debug screen shows FPS, position, biome and chunk count")
+	# --- step 13: villages, ruins, the mountain fortress, realms and wiring ---
+	var w: VWorld = main.world
+	w.reset(1337)
+	var village_region := Vector2i(999999, 999999)
+	var ruin_region := Vector2i(999999, 999999)
+	for ring in range(0, 5):
+		for rx in range(-ring, ring + 1):
+			for rz in range(-ring, ring + 1):
+				if maxi(absi(rx), absi(rz)) != ring:
+					continue
+				var inf: Dictionary = w._region_info(rx, rz)
+				if inf["kind"] == "village" and village_region.x == 999999:
+					village_region = Vector2i(rx, rz)
+				elif inf["kind"] == "ruin" and ruin_region.x == 999999:
+					ruin_region = Vector2i(rx, rz)
+	check(village_region.x != 999999, "a village region is found near spawn")
+	if village_region.x != 999999:
+		var vcx := village_region.x * w.REGION + w.REGION / 2
+		var vcz := village_region.y * w.REGION + w.REGION / 2
+		for cdx in [-1, 0]:
+			for cdz in [-1, 0]:
+				w.ensure_chunk(Vector2i((vcx >> 4) + cdx, (vcz >> 4) + cdz))
+		var vbase := w.height_at(vcx, vcz)
+		var planks := 0
+		var lanterns := 0
+		var trails := 0
+		for dx in range(-18, 18):
+			for dz in range(-18, 18):
+				for y in range(vbase, vbase + 8):
+					var k := w.get_block_key(vcx + dx, y, vcz + dz)
+					if k.ends_with("_planks"):
+						planks += 1
+					elif k == "lantern":
+						lanterns += 1
+					elif k == "trail_earth":
+						trails += 1
+		check(planks > 100 and lanterns >= 2, "village has three plank houses with lanterns (%d planks, %d lanterns)" % [planks, lanterns])
+		check(w.get_block_key(vcx + 9, vbase + 1, vcz - 1) == "water", "village well holds water")
+		check(trails > 80, "village has a trail-earth path cross (%d blocks)" % trails)
+	check(ruin_region.x != 999999, "a ruin region is found near spawn")
+	if ruin_region.x != 999999:
+		var rcx := ruin_region.x * w.REGION + w.REGION / 2
+		var rcz := ruin_region.y * w.REGION + w.REGION / 2
+		for cdx in [-1, 0]:
+			for cdz in [-1, 0]:
+				w.ensure_chunk(Vector2i((rcx >> 4) + cdx, (rcz >> 4) + cdz))
+		var rbase := w.height_at(rcx, rcz)
+		var pillars := 0
+		for dx in range(-6, 7):
+			for dz in range(-6, 7):
+				for y in range(rbase + 1, rbase + 7):
+					var k := w.get_block_key(rcx + dx, y, rcz + dz)
+					if k == "slate_bricks" or k == "deeprock_bricks":
+						pillars += 1
+		check(pillars >= 40, "ruin has a brick floor and pillar ring (%d bricks)" % pillars)
+	var fc: Vector2i = w._fortress_cell()
+	check(fc.x != 2147483647, "one mountain fortress region exists on a frostspine hill")
+	if fc.x != 2147483647:
+		var fcx := fc.x * w.REGION + w.REGION / 2
+		var fcz := fc.y * w.REGION + w.REGION / 2
+		for cdx in [-1, 0]:
+			for cdz in [-1, 0]:
+				w.ensure_chunk(Vector2i((fcx >> 4) + cdx, (fcz >> 4) + cdz))
+		var fbase := w.height_at(fcx, fcz)
+		var brick_n := 0
+		for dx in range(-15, 16):
+			for dz in range(-15, 16):
+				for y in range(fbase + 1, fbase + 15):
+					var k := w.get_block_key(fcx + dx, y, fcz + dz)
+					if k == "slate_bricks" or k == "deeprock_bricks":
+						brick_n += 1
+		check(brick_n > 900, "mountain fortress has a platform, walls, four corner towers and a keep (%d bricks)" % brick_n)
+		var gate_k: String = w.get_block_key(fcx, fbase + 3, fcz + 15)
+		var wall_k: String = w.get_block_key(fcx + 14, fbase + 2, fcz + 15)
+		check((gate_k == "air" or gate_k == "") and wall_k != "air" and wall_k != "", "fortress gate is open in the south wall (gate='%s' wall=%s)" % [gate_k, wall_k])
+		check(w.get_block_key(fcx, fbase + 7, fcz) == "lantern", "fortress keep has a lantern inside")
+		# wiring: lever -> seven copper wires -> lumen lamp
+		var ly := fbase + 2
+		var lv := Vector3i(fcx + 2, ly, fcz + 8)
+		w.set_block(lv.x, lv.y, lv.z, "lever")
+		for i in 7:
+			w.set_block(lv.x + 1 + i, ly, lv.z, "copper_wire")
+		var lamp_at := Vector3i(lv.x + 8, ly, lv.z)
+		w.set_block(lamp_at.x, lamp_at.y, lamp_at.z, "lumen_lamp")
+		var lamp_level := func() -> int:
+			for l in w.lights.get(Vector2i(lamp_at.x >> 4, lamp_at.z >> 4), []):
+				if l[0] == lamp_at.x and l[1] == lamp_at.y and l[2] == lamp_at.z:
+					return int(l[3])
+			return 0
+		check(lamp_level.call() == 0, "an unpowered lumen lamp gives no light")
+		check(w.toggle_lever(lv) and lamp_level.call() == 15, "lever ON sends power through copper wire to the lamp (light 15)")
+		check(not w.toggle_lever(lv) and lamp_level.call() == 0, "lever OFF turns the wired lamp off")
+	# realms: the sigil unlocks the portal core, and a realm portal returns to the overworld
+	main.state.remove_item("root_sigil", main.state.count("root_sigil"))
+	main.use_portal_core("lumen_deeps", "root_sigil", Vector3i.ZERO)
+	check(w.realm == "", "a portal core is dark without its sigil")
+	main.return_from_realm = Vector3(px + 0.5, gy + 2.0, pz + 0.5)
+	main.state.add_item("root_sigil", 1)
+	main.use_portal_core("lumen_deeps", "root_sigil", Vector3i.ZERO)
+	var lx0 := int(floor(p.global_position.x))
+	var lz0 := int(floor(p.global_position.z))
+	var lgy := w.top_solid_y(lx0, lz0)
+	check(w.realm == "lumen_deeps" and w.get_block_key(lx0, lgy, lz0) == "lumen_soil", "Root Sigil opens Lumen Deeps and the player stands on lumen soil (y=%d)" % lgy)
+	check(main.state.count("root_sigil") == 0, "entering the realm consumes the sigil")
+	var core_near := 0
+	for ddx in range(-3, 4):
+		for ddz in range(-3, 4):
+			for yy in range(lgy, lgy + 4):
+				if w.get_block_key(lx0 + ddx, yy, lz0 + ddz) == "lumen_portal_core":
+					core_near += 1
+	check(core_near >= 1, "Lumen Deeps spawn has a return portal core")
+	main.use_portal_core("lumen_deeps", "root_sigil", Vector3i.ZERO)
+	await process_frame
+	check(w.realm == "" and absf(p.global_position.x - main.return_from_realm.x) < 0.5 and absf(p.global_position.z - main.return_from_realm.z) < 0.5, "using the realm portal returns to the overworld spot")
+	main._change_realm("aether_sky")
+	var ax0 := int(floor(p.global_position.x))
+	var az0 := int(floor(p.global_position.z))
+	var agy := w.top_solid_y(ax0, az0)
+	check(w.realm == "aether_sky" and w.get_block_key(ax0, agy, az0) == "aether_turf", "Aether Sky spawn island is made of aether turf (y=%d)" % agy)
+	main._change_realm("")
 	# step 6: 8-stage crack overlay (each stage adds 6 faces x 4 vertices = 24)
 	main._set_crack_overlay(Vector3i(2, 2, 2), 1)
 	var cr: MeshInstance3D = main._crack_mi

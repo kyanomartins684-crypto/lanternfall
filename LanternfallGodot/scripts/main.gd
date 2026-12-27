@@ -16,6 +16,7 @@ var env: Environment
 var mobs: Array = []
 var drops: Array = []            # dropped item entities {key,count,node,t,vel,settled}
 var projectiles: Array = []      # ranged mob shots {node,vel,dmg,life}
+var return_from_realm := Vector3.ZERO   # overworld spot to come back to from a realm
 var seed_value := 1337
 var day_seconds := 150.0
 var weather := "clear"
@@ -298,6 +299,13 @@ func _process(delta: float) -> void:
 	if ui.touch_use and not _prev_touch_use and not blocked:
 		action_use()
 	_prev_touch_use = ui.touch_use
+	# falling out of the Aether Sky: put the player back on the spawn island and hurt them
+	if world.realm == "aether_sky" and player.global_position.y < 30.0 and not state.dead:
+		player.global_position = world.realm_spawn()
+		player.vel = Vector3.ZERO
+		player.has_fall_start = false
+		apply_mob_damage(4.0)
+		show_toast("You fell out of the sky.")
 	# survival
 	if not blocked:
 		state.tick(delta, {"sprinting": player.sprinting, "underwater": player.head_underwater})
@@ -872,6 +880,18 @@ func action_use() -> void:
 		if is_instance_valid(m) and not m.dead and m.job != "" and m.global_position.distance_to(player.global_position) < 3.6:
 			ui.open_panel("trade")
 			return
+	# Lever and portal cores are used by looking at the block.
+	var hit: Dictionary = world.raycast(player.eye_position(), player.look_dir(), 6.0)
+	if not hit.is_empty():
+		var hkey := str(hit.get("key", ""))
+		if hkey == "lever":
+			var on: bool = world.toggle_lever(hit["hit"])
+			show_toast("Lever ON: lamps light through copper wire." if on else "Lever OFF.")
+			return
+		for rd in GData.realms:
+			if str(rd.get("portal", "")) == hkey:
+				use_portal_core(str(rd.get("key", "")), str(rd.get("unlock_item", "")), hit["hit"])
+				return
 	var sel: String = state.selected_key()
 	if sel == "":
 		return
@@ -892,6 +912,51 @@ func action_use() -> void:
 		on_inventory_changed()
 		return
 	show_toast(GData.name_of(sel) + ": " + str(GData.entry.get(sel, {}).get("use", "")))
+
+## Using a portal core: with the realm's sigil it enters the realm; inside a realm it returns to the overworld.
+func use_portal_core(realm_key: String, unlock_item: String, _core_cell: Vector3i) -> void:
+	if world.realm != "":
+		_change_realm("")
+		return
+	if not state.is_creative():
+		if unlock_item == "" or state.count(unlock_item) < 1:
+			show_toast("The core is dark. It needs the %s." % GData.name_of(unlock_item))
+			return
+		state.remove_item(unlock_item, 1)
+		on_inventory_changed()
+	return_from_realm = player.global_position
+	_change_realm(realm_key)
+
+## Swaps the world to a realm (or back to the overworld with ""), clears old mobs and shots,
+## and puts the player on safe ground. A return portal core is placed next to the realm spawn.
+func _change_realm(realm_key: String) -> void:
+	world.enter_realm(realm_key)
+	for m in mobs:
+		if is_instance_valid(m):
+			m.queue_free()
+	mobs.clear()
+	for pr in projectiles:
+		if is_instance_valid(pr["node"]):
+			pr["node"].queue_free()
+	projectiles.clear()
+	if realm_key == "":
+		player.global_position = return_from_realm
+		player.vel = Vector3.ZERO
+		player.has_fall_start = false
+		show_toast("Back in the overworld.")
+		return
+	var spawn := world.realm_spawn()
+	player.global_position = spawn
+	player.vel = Vector3.ZERO
+	player.has_fall_start = false
+	var core_key := "lumen_portal_core" if realm_key == "lumen_deeps" else "aether_portal_core"
+	var bp := Vector3i(int(floor(spawn.x)) + 2, int(floor(spawn.y)), int(floor(spawn.z)))
+	world.set_block(bp.x, bp.y, bp.z, core_key, false)
+	var rname := realm_key
+	for rd in GData.realms:
+		if str(rd.get("key", "")) == realm_key:
+			rname = str(rd.get("name", realm_key))
+	show_toast("Entered %s. Use the portal core to return." % rname)
 
 func do_trade(give: String, give_n: int, get_key: String, get_n: int) -> void:
 	if state.trade(give, give_n, get_key, get_n):

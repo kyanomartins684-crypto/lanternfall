@@ -291,6 +291,69 @@ final class LFNewGameTests: XCTestCase {
         XCTAssertEqual(LFData.shared.mob("aether_serpent")?.drops.first?.item, "star_sigil")
     }
 
+    func testStructuresRealmsAndTheMountainFortress() {
+        let w = LFWorld(seed: 1337)
+        var village: (Int, Int)? = nil, ruin: (Int, Int)? = nil, fort: (Int, Int)? = nil
+        for ring in 0..<9 {
+            for rx in -ring...ring { for rz in -ring...ring where max(abs(rx), abs(rz)) == ring {
+                let k = w.regionKind(rx, rz).kind
+                if k == "village" && village == nil { village = (rx, rz) }
+                if k == "ruin" && ruin == nil { ruin = (rx, rz) }
+                if k == "fortress" && fort == nil { fort = (rx, rz) }
+            } }
+        }
+        XCTAssertNotNil(village, "a village region is found near spawn")
+        if let (rx, rz) = village {
+            let cx = rx * 96 + 48, cz = rz * 96 + 48
+            for cdx in [-1, 0] { for cdz in [-1, 0] { w.ensureChunk(LFChunkCoord(x: (cx >> 4) + cdx, z: (cz >> 4) + cdz)) } }
+            let base = w.heightAt(cx, cz)
+            var planks = 0, lanterns = 0, trails = 0
+            for dx in -18..<18 { for dz in -18..<18 { for y in base..<(base + 8) {
+                let k = w.getKey(cx + dx, y, cz + dz)
+                if k.hasSuffix("_planks") { planks += 1 } else if k == "lantern" { lanterns += 1 } else if k == "trail_earth" { trails += 1 }
+            } } }
+            XCTAssertGreaterThan(planks, 100, "village has three plank houses")
+            XCTAssertGreaterThanOrEqual(lanterns, 2, "village houses hold lanterns")
+            XCTAssertGreaterThan(trails, 80, "village has a trail-earth path cross")
+            XCTAssertEqual(w.getKey(cx + 9, base + 1, cz - 1), "water", "village well holds water")
+        }
+        XCTAssertNotNil(ruin, "a ruin region is found near spawn")
+        XCTAssertNotNil(fort, "one mountain fortress region exists on a frostspine hill")
+        if let (rx, rz) = fort {
+            let cx = rx * 96 + 48, cz = rz * 96 + 48
+            for cdx in [-1, 0] { for cdz in [-1, 0] { w.ensureChunk(LFChunkCoord(x: (cx >> 4) + cdx, z: (cz >> 4) + cdz)) } }
+            let base = w.heightAt(cx, cz)
+            var bricks = 0
+            for dx in -15...15 { for dz in -15...15 { for y in (base + 1)..<(base + 15) {
+                let k = w.getKey(cx + dx, y, cz + dz)
+                if k == "slate_bricks" || k == "deeprock_bricks" { bricks += 1 }
+            } } }
+            XCTAssertGreaterThan(bricks, 900, "mountain fortress has a platform, walls, four corner towers and a keep")
+            let gate = w.getKey(cx, base + 3, cz + 15)
+            XCTAssertTrue(gate == "air" || gate.isEmpty, "fortress gate is open in the south wall")
+            XCTAssertEqual(w.getKey(cx + 14, base + 2, cz + 15), "deeprock_bricks")
+            XCTAssertEqual(w.getKey(cx, base + 7, cz), "lantern", "fortress keep has a lantern inside")
+            XCTAssertTrue(w.isLiquid(cx + 9, base + 1, cz - 1) == false)
+        }
+        // Realms: enter Lumen Deeps and Aether Sky, then come back to the overworld spot.
+        let g = LFGame(seed: 1337, avatar: LFAvatar(), fresh: true)
+        let start = g.pos
+        g.enterRealm("lumen_deeps")
+        XCTAssertEqual(g.realm, "lumen_deeps")
+        let lx = Int(floor(g.pos.x)), ly = Int(floor(g.pos.y)), lz = Int(floor(g.pos.z))
+        XCTAssertEqual(g.world.getKey(lx, ly - 1, lz), "lumen_soil", "Lumen Deeps floor is lumen soil")
+        XCTAssertEqual(g.world.getKey(lx + 2, ly, lz), "lumen_portal_core", "Lumen Deeps spawn has a return portal core")
+        g.enterRealm("")
+        XCTAssertEqual(g.pos, start, "the realm portal returns to the overworld spot")
+        g.enterRealm("aether_sky")
+        XCTAssertEqual(g.realm, "aether_sky")
+        let ax = Int(floor(g.pos.x)), ay = Int(floor(g.pos.y)), az = Int(floor(g.pos.z))
+        XCTAssertEqual(g.world.getKey(ax, ay - 1, az), "aether_turf", "Aether Sky spawn island is made of aether turf")
+        g.enterRealm("")
+        XCTAssertEqual(g.pos, start)
+        XCTAssertEqual(g.realm, "")
+    }
+
     func testTinkerfolkJobsAndTrading() {
         let g = LFGame(seed: 4242, avatar: LFAvatar.load(), fresh: true)
         XCTAssertEqual(LFGame.tradeJobs, ["farmer", "fisher", "smith"])
