@@ -13,7 +13,9 @@ import UIKit
 public var lfTraceOn = false
 public func lfLog(_ s: String) {
     guard lfTraceOn else { return }
-    if let h = FileHandle(forWritingAtPath: "/tmp/lf_trace.log") {
+    let path = "/tmp/lf_trace.log"
+    if !FileManager.default.fileExists(atPath: path) { FileManager.default.createFile(atPath: path, contents: nil) }
+    if let h = FileHandle(forWritingAtPath: path) {
         h.seekToEndOfFile(); h.write((s + "\n").data(using: .utf8)!); h.closeFile()
     }
 }
@@ -35,6 +37,8 @@ public final class LFAppModel: ObservableObject {
     @Published public var craftShowAll: Bool = false
 
     public private(set) var game: LFGame?
+    /// World shown behind the title board; its camera turns slowly while the title is open.
+    public private(set) var titleGame: LFGame?
     public private(set) var renderer: LFRenderer?
     public private(set) var rendererError: String?
 
@@ -107,7 +111,27 @@ public final class LFAppModel: ObservableObject {
     public func start() {
         guard !started else { return }
         started = true
+        ensureRenderer()
+        if titleGame == nil {
+            let tg = LFGame(seed: 1337, avatar: avatar)
+            tg.pitch = -0.05
+            titleGame = tg
+        }
+        if screen == .title { renderer?.game = titleGame }
+        lfLog("start titleWorld=\(titleGame != nil) renderer=\(renderer != nil) err=\(rendererError ?? "none")")
+        // The title view is built before the renderer exists: tell it to show the world now.
+        objectWillChange.send()
         applyAudioSettings()
+    }
+
+    private func ensureRenderer() {
+        if renderer == nil {
+            if let dev = MTLCreateSystemDefaultDevice(), let r = LFRenderer(device: dev) {
+                renderer = r
+            } else {
+                rendererError = "Metal is not available on this device."
+            }
+        }
     }
 
     /// Starts or stops the code-made music loop and applies its volume.
@@ -181,13 +205,7 @@ public final class LFAppModel: ObservableObject {
     }
 
     private func beginPlaying() {
-        if renderer == nil {
-            if let dev = MTLCreateSystemDefaultDevice(), let r = LFRenderer(device: dev) {
-                renderer = r
-            } else {
-                rendererError = "Metal is not available on this device."
-            }
-        }
+        ensureRenderer()
         lfLog("beginPlaying renderer=\(renderer != nil) err=\(rendererError ?? "none")")
         renderer?.game = game
         panel = .none
@@ -213,19 +231,29 @@ public final class LFAppModel: ObservableObject {
     public func quitToTitle() {
         saveNow()
         game = nil
-        renderer?.game = nil
+        renderer?.game = titleGame
         touchReset()
         panel = .none
         screen = .title
+        lastTick = CACurrentMediaTime()
     }
 
     // MARK: Tick
 
     private func tick() {
         if refresh < 3 { lfLog("tick refresh=\(refresh) screen=\(screen) game=\(game != nil)") }
-        guard screen == .playing, let g = game else { return }
         let now = CACurrentMediaTime()
         let dt = Float(min(0.1, max(0, now - lastTick)))
+        if screen == .title {
+            // Same as the Godot title: the camera turns slowly around the world behind the board.
+            if let tg = titleGame {
+                tg.yaw += dt * 0.10
+                tg.pitch = -0.05
+            }
+            lastTick = now
+            return
+        }
+        guard screen == .playing, let g = game else { return }
         lastTick = now
         if g.dead {
             panel = .none

@@ -34,7 +34,16 @@ public final class LFRenderer: NSObject, MTKViewDelegate {
     private var blendPipeline: MTLRenderPipelineState?
     private var depthState: MTLDepthStencilState?
     private var depthStateNoWrite: MTLDepthStencilState?
-    public weak var game: LFGame?
+    public weak var game: LFGame? {
+        didSet {
+            // A different game (for example the title world) has its own chunks: drop old meshes.
+            guard oldValue !== game else { return }
+            meshes.removeAll()
+            lastCenterChunk = LFChunkCoord(x: 99999, z: 99999)
+            entityVertexBuffer = nil; entityIndexBuffer = nil; entityIndexCount = 0
+            visibleChunks = 0; drawnTriangles = 0
+        }
+    }
     public var cameraPosition = SIMD3<Float>(0, 80, 0)
     public var cameraYaw: Float = 0
     public var cameraPitch: Float = 0

@@ -308,8 +308,14 @@ public struct LFTitleView: View {
 
     public var body: some View {
         ZStack {
-            LinearGradient(colors: [Color(lf: data.biomes[0].fogDay), Color(lf: data.biomes[6].colour).opacity(0.8), Color(red: 0.05, green: 0.08, blue: 0.1)],
-                           startPoint: .top, endPoint: .bottom).ignoresSafeArea()
+            // Slowly turning world behind the board (same as the Godot title screen).
+            if let r = model.renderer, model.titleGame != nil {
+                LFWorldView(model: model, renderer: r).ignoresSafeArea()
+            } else {
+                LinearGradient(colors: [Color(lf: data.biomes[0].fogDay), Color(lf: data.biomes[6].colour).opacity(0.8), Color(red: 0.05, green: 0.08, blue: 0.1)],
+                               startPoint: .top, endPoint: .bottom).ignoresSafeArea()
+            }
+            Color.black.opacity(0.16).ignoresSafeArea()
             ScrollView {
                 VStack(spacing: 12) {
                     LFTitleBoard()
@@ -369,8 +375,10 @@ public struct LFTitleView: View {
                         .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color(red: 0.07, green: 0.045, blue: 0.03), lineWidth: 3))
                     }
                     Text("\(data.blocks.count) blocks · \(data.items.count) items · \(data.recipes.count) recipes · \(data.mobs.count) mobs · \(data.biomes.count) biomes")
-                        .font(.caption2).foregroundStyle(.white.opacity(0.75))
-                    Text(model.keysHelp).font(.caption2).foregroundStyle(.white.opacity(0.55)).multilineTextAlignment(.center)
+                        .font(.caption2).foregroundStyle(.white.opacity(0.9))
+                        .padding(.horizontal, 8).padding(.vertical, 3).background(.black.opacity(0.4)).clipShape(Capsule())
+                    Text(model.keysHelp).font(.caption2).foregroundStyle(.white.opacity(0.8)).multilineTextAlignment(.center)
+                        .padding(.horizontal, 8).padding(.vertical, 3).background(.black.opacity(0.35)).clipShape(Capsule())
                 }.padding(24).frame(maxWidth: .infinity)
             }
         }

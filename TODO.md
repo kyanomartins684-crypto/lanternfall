@@ -1,3 +1,12 @@
+# Run 10 (December 27, Swift title world, live Mac check, iOS Simulator build)
+
+- Swift title world: `LFAppModel.titleGame` is a fixed seed-1337 `LFGame` shown behind the carved-wood board in `LFTitleView`. While the title is open its camera turns slowly (`yaw += dt * 0.10`, `pitch = -0.05`), the same as Godot. A 16 % dark layer sits over the world. `LFRenderer.game` now drops its chunk meshes when the game changes, so title world and play world do not mix. `start()` sends `objectWillChange` so the title view shows the world once the renderer exists (it was built before the renderer and stayed on the gradient).
+- Swift audio checks: `LFAudio` writes trace lines (`-lftrace` / `LF_TRACE`) for each sound and music start/stop, creates `/tmp/lf_trace.log` if missing, sets an iOS `.ambient` audio session, and logs the music position 9.2 s after start.
+- Seen in the running Mac app (window screenshots + trace): title shows the world and the view turns between two captures; clicking Multiplayer and Settings plays the click sound (`audio play click ... ok=true`); music starts (`loops=-1 dur=8.00`) and is still playing at +9.2 s (`pos=1.39`, so the 8 s loop repeats); the Music switch stops and restarts the music; Multiplayer shows the single-player-only notice. Also seen: the Play button can be triggered by a Space key press while the app window has focus (normal macOS button focus), so a launch that takes focus can go straight into a new world.
+- Proof: `screenshots/run10_swift_title.png`.
+- Checks: `swift test --package-path Packages/LanternCore` 45 tests, 0 failures; Mac build BUILD SUCCEEDED; iOS Simulator build `xcodebuild -project Lanternfall.xcodeproj -scheme Lanternfall -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/lf_dd_ios CODE_SIGNING_ALLOWED=NO CODE_SIGN_IDENTITY="" build` -> BUILD SUCCEEDED (`/tmp/lf_dd_ios/Build/Products/Debug-iphonesimulator/Lanternfall.app`). The simulator app was built but not installed or run. Godot files were not changed and its tests were not re-run.
+- Still open: Swift in-game settings and realm HUD/boss health bar, Workbench 3x3 grid, paper tips, sky colours/stars/two moons/seasons/snow, other structures, remaining wiring machines, real multiplayer, phone run, CHECKLIST ticks unchanged (46 ticked / 355 open).
+
 # Run 7 (December 27, step-by-step brief: steps 1-10 done/checked, 11-15 partly)
 
 # Run 9 (December 27, Swift parity follow-up)

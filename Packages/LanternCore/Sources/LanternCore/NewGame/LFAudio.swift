@@ -124,30 +124,55 @@ public final class LFAudio {
 
     // MARK: Playback
 
+    #if os(iOS)
+    /// Lets the code-made sounds and music mix with other apps on iPhone, iPad and the Simulator.
+    private func activateSession() {
+        let s = AVAudioSession.sharedInstance()
+        try? s.setCategory(.ambient, mode: .default, options: [.mixWithOthers])
+        try? s.setActive(true)
+    }
+    #endif
+
     public func play(_ name: String) {
         guard LFAudio.names.contains(name) else { return }
+        #if os(iOS)
+        activateSession()
+        #endif
         if let p = players[name] {
             p.currentTime = 0
             if !p.isPlaying { p.play() }
+            lfLog("audio play \(name) ok=\(p.isPlaying) dur=\(String(format: "%.2f", p.duration))")
             return
         }
-        guard let p = try? AVAudioPlayer(data: LFAudio.wavData(name)) else { return }
+        guard let p = try? AVAudioPlayer(data: LFAudio.wavData(name)) else { lfLog("audio play \(name) FAILED to create player"); return }
         p.volume = 0.55
         p.prepareToPlay()
         players[name] = p
-        p.play()
+        let started = p.play()
+        lfLog("audio play \(name) started=\(started) ok=\(p.isPlaying) dur=\(String(format: "%.2f", p.duration))")
     }
 
     public func startMusic(volume: Float = 0.22) {
+        #if os(iOS)
+        activateSession()
+        #endif
         if music == nil {
-            guard let p = try? AVAudioPlayer(data: LFAudio.wavData("music")) else { return }
+            guard let p = try? AVAudioPlayer(data: LFAudio.wavData("music")) else { lfLog("audio music FAILED to create player"); return }
             p.numberOfLoops = -1
             p.prepareToPlay()
             music = p
         }
         music?.volume = volume
-        music?.play()
+        let started = music?.play() ?? false
         musicPlaying = true
+        lfLog("audio music started=\(started) ok=\(music?.isPlaying ?? false) loops=\(music?.numberOfLoops ?? 0) vol=\(String(format: "%.2f", volume)) dur=\(String(format: "%.2f", music?.duration ?? 0))")
+        // Trace check: after the 8 second loop has ended once, the music must still play.
+        if lfTraceOn {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 9.2) { [weak self] in
+                guard let m = self?.music else { return }
+                lfLog("audio music +9.2s playing=\(m.isPlaying) pos=\(String(format: "%.2f", m.currentTime))")
+            }
+        }
     }
 
     public func setMusicVolume(_ volume: Float) {
@@ -157,5 +182,6 @@ public final class LFAudio {
     public func stopMusic() {
         music?.stop()
         musicPlaying = false
+        lfLog("audio music stopped")
     }
 }
