@@ -475,6 +475,12 @@ public final class LFWorld: @unchecked Sendable {
                     let isTrans = transparent[idInt]
                     let isLiq = liquid[idInt]
                     let key = blockKeys[idInt - 1]
+                    // Water top sits a little below a full block (like Minecraft) when open to the air.
+                    var waterTop: Float = 1.0
+                    if isLiq {
+                        let aboveId: UInt8 = y + 1 < LFWorld.height ? chunk.blocks[((y + 1) * 16 + lz) * 16 + lx] : 0
+                        if aboveId != id { waterTop = 0.88 }
+                    }
                     let shadeBoost: Float = glow[idInt] ? 1.6 : 1.0
                     for f in 0..<6 {
                         let n = LFWorld.faceN[f]
@@ -510,7 +516,13 @@ public final class LFWorld: @unchecked Sendable {
                             let t = LFWorld.faceUV[ci]
                             let u = uv.0.x + (uv.1.x - uv.0.x) * t.x
                             let uy = uv.0.y + (uv.1.y - uv.0.y) * t.y
-                            v.append(LFVertex(Float(wx) + c.x, Float(y) + c.y, Float(wz) + c.z, u, uy, shade, shade, shade, 1, light.sky, light.block))
+                            var py = Float(y) + c.y
+                            if isLiq && c.y > 0.5 {
+                                // same continuous wave as Godot world.gd::_water_wave, so rims stay closed
+                                let px = Float(wx) + c.x, pz = Float(wz) + c.z
+                                py = Float(y) + waterTop + 0.03 * sin(px * 0.95) + 0.02 * cos(pz * 1.15)
+                            }
+                            v.append(LFVertex(Float(wx) + c.x, py, Float(wz) + c.z, u, uy, shade, shade, shade, 1, light.sky, light.block))
                         }
                         if target {
                             let base = UInt32(mesh.blend.count)

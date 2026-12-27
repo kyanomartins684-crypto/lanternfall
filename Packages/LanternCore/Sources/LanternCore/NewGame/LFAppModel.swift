@@ -73,7 +73,19 @@ public final class LFAppModel: ObservableObject {
             if c.count == 5 { avatar = LFAvatar.clamped(LFAvatar(hairStyle: c[0], hair: c[1], skin: c[2], shirt: c[3], trouser: c[4]), LFData.shared.avatarPalette) }
         }
         if args.contains("-lfnew") {
-            newGame()
+            if let idx = args.firstIndex(of: "-lfseed"), idx + 1 < args.count, let s = Int64(args[idx + 1]) {
+                game = LFGame(seed: s, avatar: avatar)
+                beginPlaying()
+            } else {
+                newGame()
+            }
+            if let idx = args.firstIndex(of: "-lfpose"), idx + 1 < args.count {
+                let p = args[idx + 1].split(separator: ",").compactMap { Float($0) }
+                if p.count >= 5, let g = game {
+                    g.pos = SIMD3(p[0], p[1], p[2]); g.yaw = p[3]; g.pitch = p[4]
+                    g.loadArea(center: g.pos, radius: 2)
+                }
+            }
             if shotPath != nil, let g = game {
                 g.avatar = avatar
                 let demo: [(String, Float, Float)] = [("puffram", 1.9, -4.2), ("sunfowl", -1.9, -3.4), ("amberhart", 3.8, -7.5)]

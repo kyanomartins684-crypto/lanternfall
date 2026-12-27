@@ -656,6 +656,14 @@ func build_mesh(c: Vector2i) -> void:
 				var transparent: bool = trans_lut[id]
 				var liquid: bool = liquid_lut[id]
 				var target = tv if transparent else v
+				# Water top sits a little below a full block (like Minecraft) when it is open to the air.
+				var water_top := 1.0
+				if liquid:
+					var above_id: int = 0
+					if y + 1 < HEIGHT:
+						above_id = int(arr[_idx(lx, y + 1, lz)])
+					if above_id != id:
+						water_top = 0.88
 				var shade_boost := 1.0
 				if id == key_id("lumen_crystal") or id == key_id("lumen_soil") or id == key_id("glowcap") or id == key_id("starstone") or id == key_id("ember_crust"):
 					shade_boost = 1.6
@@ -698,7 +706,10 @@ func build_mesh(c: Vector2i) -> void:
 					var u1 := u0 + uv.size.x
 					var v1 := v0 + uv.size.y
 					for corner in face["c"]:
-						target[0].append(Vector3(wx, y, wz) + corner[0])
+						var cy: float = float(y) + float(corner[0].y)
+						if liquid and float(corner[0].y) > 0.5:
+							cy = float(y) + water_top + _water_wave(float(wx) + float(corner[0].x), float(wz) + float(corner[0].z))
+						target[0].append(Vector3(float(wx) + float(corner[0].x), cy, float(wz) + float(corner[0].z)))
 						target[1].append(n)
 						target[2].append(Vector2(u1 if corner[1] > 0.5 else u0, v1 if corner[2] > 0.5 else v0))
 						target[3].append(col)
@@ -715,6 +726,11 @@ func build_mesh(c: Vector2i) -> void:
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	meshes[c] = mi
 	add_child(mi)
+
+## Gentle continuous wave of the water surface, a function of world x/z so neighbouring
+## top quads and side rims share the same height and leave no gaps.
+func _water_wave(x: float, z: float) -> float:
+	return 0.03 * sin(x * 0.95) + 0.02 * cos(z * 1.15)
 
 func _commit_surface(mesh: ArrayMesh, s: Array, mat: Material) -> void:
 	var arrays := []

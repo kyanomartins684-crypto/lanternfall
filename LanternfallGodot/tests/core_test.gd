@@ -56,6 +56,34 @@ func _run() -> void:
 		if not has_px:
 			blank += 1
 	check(blank == 0, "no blank block textures (blank=%d)" % blank)
+	# every item icon comes from the shared atlas with a 1 px dark outline
+	var icons_bad := 0
+	var icons_no_outline := 0
+	for it in GData.items:
+		var ti: int = int(GTextures.tiles.get(it["key"], -1))
+		if ti < GData.blocks.size() * 3 or ti >= GData.blocks.size() * 3 + GData.items.size():
+			icons_bad += 1
+			continue
+		var ox := (ti % GTextures.COLS) * GTextures.T
+		var oy := int(ti / GTextures.COLS) * GTextures.T
+		var filled := 0
+		var outline := 0
+		for y in 16:
+			for x in 16:
+				var c := GTextures.image.get_pixel(ox + x, oy + y)
+				if c.a > 0.5:
+					filled += 1
+					if c.r < 0.13 and c.g < 0.10 and c.b < 0.09:
+						outline += 1
+		if filled < 8:
+			icons_bad += 1
+		if outline < 4:
+			icons_no_outline += 1
+	check(icons_bad == 0, "every item icon tile is painted in the shared atlas (bad=%d)" % icons_bad)
+	check(icons_no_outline == 0, "every item icon has a dark outline (missing=%d)" % icons_no_outline)
+	var shared_png := FileAccess.get_file_as_bytes("res://assets/blocks_atlas.png")
+	var src_png := FileAccess.get_file_as_bytes("../LanternfallShared/textures/blocks_atlas.png")
+	check(shared_png.size() > 1000 and shared_png == src_png, "res://assets/blocks_atlas.png equals LanternfallShared/textures/blocks_atlas.png")
 	check(total == 761, "761 tiles used")
 	# world determinism and content
 	var w1 := VWorld.new()
@@ -101,5 +129,25 @@ func _run() -> void:
 	# light check
 	var lt := w1.light_at(4, 81, 4)
 	check(lt >= 12, "torch lights its neighbour (light=%d)" % lt)
+	# step 4: only visible faces are drawn (two touching blocks -> 10 quads, not 12)
+	var w3 := VWorld.new()
+	root.add_child(w3)
+	w3._init_materials()
+	w3.reset(4242)
+	var cc := Vector2i(0, 0)
+	w3.ensure_chunk(cc)
+	var arr3: PackedByteArray = w3.chunks[cc]
+	arr3.fill(0)
+	w3.chunks[cc] = arr3
+	w3.tops[cc] = 4
+	w3.set_block(2, 2, 2, "slate")
+	w3.set_block(3, 2, 2, "slate")
+	w3.build_mesh(cc)
+	var quads := 0
+	var mi3: MeshInstance3D = w3.meshes[cc]
+	for s in mi3.mesh.get_surface_count():
+		var va: PackedVector3Array = mi3.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]
+		quads += va.size() / 4
+	check(quads == 10, "two touching blocks draw 10 faces, not 12 (quads=%d)" % quads)
 	print("CORE TEST ", "OK" if fails == 0 else "FAILED (%d)" % fails)
 	quit(0 if fails == 0 else 1)

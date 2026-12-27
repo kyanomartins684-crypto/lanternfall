@@ -38,7 +38,20 @@ final class LFNewGameTests: XCTestCase {
         for i in LFData.shared.items {
             let tile = tex.itemTile[i.key] ?? -1
             XCTAssertTrue(tile >= 0 && tileHasPixels(tex, tile), "item icon \(i.key) is painted")
+            // The shared atlas from tools/make_pixel_textures.py draws a 1 px dark outline. The
+            // Swift fallback painter does not, so this proves the shared item icons are loaded.
+            XCTAssertTrue(tileHasDarkOutline(tex, tile), "item icon \(i.key) uses the shared outlined atlas")
         }
+    }
+
+    private func tileHasDarkOutline(_ tex: LFTextures, _ tile: Int) -> Bool {
+        let col = tile % LFTextures.columns; let row = tile / LFTextures.columns
+        var n = 0
+        for y in 0..<16 { for x in 0..<16 {
+            let o = ((row * 16 + y) * LFTextures.width + col * 16 + x) * 4
+            if tex.rgba[o + 3] > 128 && tex.rgba[o] < 34 && tex.rgba[o + 1] < 26 && tex.rgba[o + 2] < 23 { n += 1 }
+        } }
+        return n >= 4
     }
 
     private func tileHasPixels(_ tex: LFTextures, _ tile: Int) -> Bool {
@@ -99,6 +112,20 @@ final class LFNewGameTests: XCTestCase {
         XCTAssertEqual(hit?.x, 5)
         XCTAssertEqual(hit?.y, h + 1)
         XCTAssertEqual(hit?.ny, 1)
+    }
+
+    func testOnlyVisibleFacesAreMeshed() {
+        let w = LFWorld(seed: 4242)
+        let c = LFChunkCoord(x: 0, z: 0)
+        w.ensureChunk(c)
+        guard let chunk = w.chunks[c] else { XCTFail("chunk loaded"); return }
+        chunk.blocks = [UInt8](repeating: 0, count: 16 * 16 * LFWorld.height)
+        chunk.tops = 5
+        w.setBlock(2, 2, 2, "slate")
+        w.setBlock(3, 2, 2, "slate")
+        let m = w.buildMesh(c)
+        let quads = (m.opaque.count + m.blend.count) / 4
+        XCTAssertEqual(quads, 10, "two touching blocks draw 10 faces, not 12")
     }
 
     func testInventoryCraftingAndAllRecipes() {
