@@ -641,6 +641,8 @@ func _on_key(k: int) -> void:
 			ui.open_panel("inventory")
 		KEY_C:
 			ui.open_panel("craft")
+		KEY_T:
+			ui.open_panel("trade")
 		KEY_F5:
 			player.third_person_toggle()
 		KEY_Q:
@@ -863,6 +865,11 @@ func action_place() -> void:
 func action_use() -> void:
 	if ui.is_open() or state.dead:
 		return
+	# Using near a Tinkerfolk villager opens the trade panel.
+	for m in mobs:
+		if is_instance_valid(m) and not m.dead and m.job != "" and m.global_position.distance_to(player.global_position) < 3.6:
+			ui.open_panel("trade")
+			return
 	var sel: String = state.selected_key()
 	if sel == "":
 		return
@@ -883,6 +890,14 @@ func action_use() -> void:
 		on_inventory_changed()
 		return
 	show_toast(GData.name_of(sel) + ": " + str(GData.entry.get(sel, {}).get("use", "")))
+
+func do_trade(give: String, give_n: int, get_key: String, get_n: int) -> void:
+	if state.trade(give, give_n, get_key, get_n):
+		show_toast("Traded %d %s for %d %s" % [give_n, GData.name_of(give), get_n, GData.name_of(get_key)])
+		on_inventory_changed()
+		ui.refresh_panel()
+	else:
+		show_toast("Not enough goods to trade.")
 
 func craft_recipe(r: Dictionary) -> void:
 	if state.craft(r):

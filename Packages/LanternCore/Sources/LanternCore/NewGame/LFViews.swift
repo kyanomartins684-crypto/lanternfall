@@ -318,13 +318,19 @@ struct LFHudLayer: View {
         GeometryReader { geo in
             if let g = model.game {
                 ZStack {
-                    // Bars and info (top left)
+                    // Top left: round health ring with stamina arc, lantern food meter, day and biome
                     VStack(alignment: .leading, spacing: 4) {
-                        LFStatBar(label: "Health", value: g.health, max: LFGame.maxHealth, color: .red)
-                        LFStatBar(label: "Hunger", value: g.hunger, max: LFGame.maxHunger, color: .orange)
-                        LFStatBar(label: "Stamina", value: g.stamina, max: LFGame.maxStamina, color: .green)
-                        if g.air < LFGame.drownSeconds - 0.05 {
-                            LFStatBar(label: "Air", value: g.air, max: LFGame.drownSeconds, color: .blue)
+                        HStack(alignment: .center, spacing: 10) {
+                            LFVitalDial(health: g.health, hunger: g.hunger, stamina: g.stamina)
+                            if g.air < LFGame.drownSeconds - 0.05 && g.air < LFGame.drownSeconds {
+                                // Air bubbles appear only when the player is underwater or low on air.
+                                HStack(spacing: 2) {
+                                    ForEach(0..<5, id: \.self) { i in
+                                        Circle().fill(Color.cyan.opacity(g.air / LFGame.drownSeconds > Float(i) / 5.0 ? 0.9 : 0.18))
+                                            .frame(width: 9, height: 9)
+                                    }
+                                }
+                            }
                         }
                         HStack(spacing: 6) {
                             Text("Day \(g.day)  \(g.clockText)").font(.caption.bold()).foregroundStyle(.white)
@@ -344,6 +350,7 @@ struct LFHudLayer: View {
                     HStack(spacing: 8) {
                         LFMiniButton(title: "Bag") { model.togglePanel(.inventory) }
                         LFMiniButton(title: "Craft") { model.togglePanel(.craft) }
+                        LFMiniButton(title: "Trade") { model.togglePanel(.trade) }
                         LFMiniButton(title: "Avatar") { model.togglePanel(.avatar) }
                         LFMiniButton(title: "Pause") { model.togglePanel(.pause) }
                     }
@@ -391,6 +398,77 @@ struct LFHudLayer: View {
                     #endif
                 }
             }
+        }
+    }
+}
+
+/// Tinkerfolk barter panel: three jobs, each with its own trades (same tables as Godot `GState.TRADES`).
+struct LFTradePanel: View {
+    @ObservedObject var model: LFAppModel
+    var body: some View {
+        let _ = model.refresh
+        VStack(spacing: 8) {
+            LFPanelHeader(title: "Tinkerfolk trades · talk to a villager or press T") { model.panel = .none }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 5) {
+                    ForEach(LFGame.tradeJobs, id: \.self) { job in
+                        Text(LFGame.tradeJobNames[job] ?? job).font(.headline)
+                            .foregroundStyle(Color(red: 0.95, green: 0.85, blue: 0.64)).padding(.top, 4)
+                        ForEach(Array((LFGame.trades[job] ?? []).enumerated()), id: \.offset) { _, t in
+                            let have = model.game?.count(t.give) ?? 0
+                            Button {
+                                model.trade(t)
+                            } label: {
+                                Text("Give \(t.giveN) \(LFData.shared.name(t.give))  ->  get \(t.getN) \(LFData.shared.name(t.get))   (you have \(have))")
+                                    .font(.caption).frame(maxWidth: .infinity, alignment: .leading)
+                                    .padding(.horizontal, 10).padding(.vertical, 7)
+                                    .background(Color(red: 0.24, green: 0.17, blue: 0.11).opacity(have >= t.giveN ? 0.95 : 0.45))
+                                    .foregroundStyle(.white).clipShape(RoundedRectangle(cornerRadius: 6))
+                            }.buttonStyle(.plain).disabled(have < t.giveN)
+                        }
+                    }
+                }
+            }
+        }
+        .padding(16).frame(maxWidth: 760, maxHeight: 560)
+        .background(Color(red: 0.36, green: 0.25, blue: 0.15)).clipShape(RoundedRectangle(cornerRadius: 16))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color(red: 0.22, green: 0.15, blue: 0.09), lineWidth: 4))
+    }
+}
+
+/// Original top-left vital dial: a round health ring, an outer stamina arc and a lantern-shaped
+/// food meter that fills from the bottom (same layout as Godot `GUI.VitalDial`).
+struct LFVitalDial: View {
+    let health: Float
+    let hunger: Float
+    let stamina: Float
+
+    var body: some View {
+        let hp = CGFloat(min(1, max(0, health / LFGame.maxHealth)))
+        let st = CGFloat(min(1, max(0, stamina / LFGame.maxStamina)))
+        let hg = CGFloat(min(1, max(0, hunger / LFGame.maxHunger)))
+        HStack(alignment: .center, spacing: 8) {
+            ZStack {
+                Circle().stroke(Color.black.opacity(0.55), lineWidth: 8).frame(width: 40, height: 40)
+                Circle().trim(from: 0, to: hp).stroke(Color(red: 0.88, green: 0.24, blue: 0.24), lineWidth: 7)
+                    .rotationEffect(.degrees(-90)).frame(width: 40, height: 40)
+                Circle().stroke(Color.black.opacity(0.35), lineWidth: 2).frame(width: 51, height: 51)
+                Circle().trim(from: 0, to: st).stroke(Color(red: 0.58, green: 0.88, blue: 0.20), lineWidth: 3.5)
+                    .rotationEffect(.degrees(108)).frame(width: 51, height: 51)
+                Text("♥").font(.system(size: 17)).foregroundStyle(Color(red: 0.95, green: 0.32, blue: 0.32))
+            }.frame(width: 56, height: 56)
+            // Lantern food meter.
+            ZStack(alignment: .bottom) {
+                RoundedRectangle(cornerRadius: 2).fill(Color.black.opacity(0.65)).frame(width: 18, height: 26)
+                RoundedRectangle(cornerRadius: 2).fill(Color(red: 0.98, green: 0.74, blue: 0.28))
+                    .frame(width: 14, height: max(1, 22 * hg)).offset(y: -2)
+                VStack(spacing: 0) {
+                    Capsule().fill(Color(red: 0.85, green: 0.72, blue: 0.35)).frame(width: 11, height: 5)
+                    RoundedRectangle(cornerRadius: 1.5).fill(Color(red: 0.26, green: 0.19, blue: 0.10)).frame(width: 22, height: 4)
+                    Spacer()
+                    RoundedRectangle(cornerRadius: 1.5).fill(Color(red: 0.26, green: 0.19, blue: 0.10)).frame(width: 24, height: 4)
+                }.frame(width: 24, height: 36)
+            }.frame(width: 24, height: 36)
         }
     }
 }
@@ -529,6 +607,7 @@ struct LFOverlayPanel: View {
                 switch model.panel {
                 case .inventory: LFInventoryPanel(model: model)
                 case .craft: LFCraftPanel(model: model)
+                case .trade: LFTradePanel(model: model)
                 case .avatar: LFAvatarEditor(model: model, onDone: { model.panel = .none })
                 case .pause: LFPausePanel(model: model)
                 case .none: EmptyView()

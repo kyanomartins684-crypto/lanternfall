@@ -530,7 +530,7 @@ public final class LFRenderer: NSObject, MTKViewDelegate {
             appendModel(model, origin: g.pos, yaw: g.yaw, light: light)
         }
         for m in g.mobs {
-            let model = LFMobGeometry.build(m.def, walkPhase: m.walkPhase, moving: m.moving, windup: m.windup > 0 ? 1 : 0)
+            let model = LFMobGeometry.build(m.def, walkPhase: m.walkPhase, moving: m.moving, windup: m.windup > 0 ? 1 : 0, job: m.job)
             appendModel(model, origin: m.pos, yaw: m.yaw, light: light)
         }
         for d in g.drops {

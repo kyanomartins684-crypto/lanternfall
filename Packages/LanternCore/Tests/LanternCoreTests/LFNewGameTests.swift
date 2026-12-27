@@ -248,6 +248,33 @@ final class LFNewGameTests: XCTestCase {
         XCTAssertLessThan(g.health, 100)
     }
 
+    func testTinkerfolkJobsAndTrading() {
+        let g = LFGame(seed: 4242, avatar: LFAvatar.load(), fresh: true)
+        XCTAssertEqual(LFGame.tradeJobs, ["farmer", "fisher", "smith"])
+        for job in LFGame.tradeJobs {
+            XCTAssertEqual(LFGame.trades[job]?.count, 4)
+            for t in LFGame.trades[job] ?? [] {
+                XCTAssertTrue(LFData.shared.isKnown(t.give))
+                XCTAssertTrue(LFData.shared.isKnown(t.get))
+            }
+        }
+        // Same smith trade as Godot: 2 coal -> 1 copper ingot.
+        g.slots = Array(repeating: .empty, count: 37)
+        XCTAssertFalse(g.trade(LFGame.trades["smith"]![0]))
+        g.slots[0] = LFStack(key: "coal", count: 2)
+        XCTAssertTrue(g.trade(LFGame.trades["smith"]![0]))
+        XCTAssertEqual(g.count("coal"), 0)
+        XCTAssertEqual(g.count("copper_ingot"), 1)
+        // Job clothes give different colours for each Tinkerfolk role.
+        let def = LFData.shared.mob("tinkerfolk")!
+        let cols = LFGame.tradeJobs.map { LFMobGeometry.build(def, walkPhase: 0, moving: false, job: $0).boxes.first!.color }
+        XCTAssertNotEqual(cols[0], cols[1])
+        XCTAssertNotEqual(cols[1], cols[2])
+        XCTAssertNotEqual(cols[0], cols[2])
+        let mob = LFMob(def: def, pos: SIMD3(3.2, 70, -1.7))
+        XCTAssertNotNil(mob.def.key)
+    }
+
     func testAvatarGeometryAndPersistence() {
         let p = LFData.shared.avatarPalette
         var seenHair = Set<Int>()

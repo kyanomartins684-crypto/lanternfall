@@ -29,6 +29,13 @@ const FOOD := {
 	"pumpkin": 2.0, "moonwheat": 1.0,
 }
 const EFFECT_NAMES := ["swiftness", "leaping", "strength", "night_sight", "water_breath", "fireward", "stoneskin", "feather", "stamina_tonic"]
+# Tinkerfolk village trades: job -> [give key, give count, get key, get count]
+const TRADES := {
+	"farmer": [["moonwheat", 4, "bread", 1], ["apple", 3, "moonwheat", 4], ["emberbeet", 1, "meadow_seeds", 2], ["sunroot", 2, "honey", 1]],
+	"fisher": [["glimmerfish", 2, "bread", 1], ["glow_eel", 1, "paper", 2], ["stick", 4, "fishing_rod", 1], ["glimmerfish", 3, "cheese", 1]],
+	"smith": [["coal", 2, "copper_ingot", 1], ["raw_copper", 3, "copper_ingot", 1], ["raw_iron", 2, "iron_ingot", 1], ["copper_ingot", 3, "iron_ingot", 1]],
+}
+const TRADE_JOBS := ["farmer", "fisher", "smith"]
 const EFFECT_SECONDS := 180.0
 
 var health := MAX_HEALTH
@@ -136,6 +143,27 @@ func remove_item(key: String, n := 1) -> bool:
 			if left <= 0:
 				return true
 	return left <= 0
+
+## Barter with a Tinkerfolk: give `give_n` of `give` and get `get_n` of `get_key`.
+func trade(give: String, give_n: int, get_key: String, get_n: int) -> bool:
+	if give_n <= 0 or get_n <= 0:
+		return false
+	if not GData.entry.has(give) or not GData.entry.has(get_key):
+		return false
+	if count(give) < give_n:
+		return false
+	if is_creative():
+		add_item(get_key, get_n)
+		return true
+	var backup: Array = []
+	for s in slots:
+		backup.append(null if s == null else s.duplicate())
+	remove_item(give, give_n)
+	var left := add_item(get_key, get_n)
+	if left > 0:
+		slots = backup
+		return false
+	return true
 
 func has_inputs(recipe: Dictionary) -> bool:
 	for inp in recipe["inputs"]:

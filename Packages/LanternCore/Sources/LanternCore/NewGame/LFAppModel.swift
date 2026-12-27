@@ -19,7 +19,7 @@ public func lfLog(_ s: String) {
 }
 
 public enum LFScreen: Equatable { case title, playing }
-public enum LFPanel: Equatable { case none, inventory, craft, avatar, pause }
+public enum LFPanel: Equatable { case none, inventory, craft, avatar, pause, trade }
 
 /// Observable game model for the new Swift/Metal Lanternfall game (same content as the Godot version).
 @MainActor
@@ -277,6 +277,12 @@ public final class LFAppModel: ObservableObject {
 
     public func placeTapped() { placePulse = true }
 
+    /// Barks with a Tinkerfolk from the trade panel.
+    public func trade(_ t: LFGame.LFTrade) {
+        guard let g = game, g.trade(t) else { return }
+        refresh &+= 1
+    }
+
     public func togglePanel(_ p: LFPanel) {
         panel = (panel == p) ? .none : p
         invSelection = nil
@@ -347,6 +353,7 @@ public final class LFAppModel: ObservableObject {
                     if panel == .none { togglePanel(.pause) } else { panel = .none }
                 case 96: toggleCamera()                   // F5
                 case 11: togglePanel(.avatar)             // B
+                case 17: togglePanel(.trade)              // T
                 default: break
                 }
             }

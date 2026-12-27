@@ -110,14 +110,28 @@ public enum LFMobGeometry {
         d.parts.contains { names.contains($0.name) }
     }
 
-    public static func build(_ d: LFMobDef, walkPhase: Float, moving: Bool, windup: Float = 0) -> LFBoxModel {
+    public static func build(_ d: LFMobDef, walkPhase: Float, moving: Bool, windup: Float = 0, job: String = "") -> LFBoxModel {
         var m = LFBoxModel()
         let p = d.palette
-        let main = p.main
+        var main = p.main
         let shadow = p.shadow
-        let light = p.light
-        let hi = p.highlight
-        let sec = d.secondary
+        var light = p.light
+        var hi = p.highlight
+        var sec = d.secondary
+        // Tinkerfolk job clothes: farmer straw cape, fisher net sash, smith leather bib.
+        if d.key == "tinkerfolk" {
+            switch job {
+            case "fisher":
+                main = LFColor(r: 0.18, g: 0.50, b: 0.62); sec = LFColor(r: 0.91, g: 0.93, b: 0.95)
+                light = LFColor(r: 0.35, g: 0.66, b: 0.78); hi = LFColor(r: 0.60, g: 0.82, b: 0.90)
+            case "smith":
+                main = LFColor(r: 0.48, g: 0.29, b: 0.16); sec = LFColor(r: 0.30, g: 0.31, b: 0.33)
+                light = LFColor(r: 0.62, g: 0.42, b: 0.27); hi = LFColor(r: 0.75, g: 0.58, b: 0.40)
+            default:
+                main = LFColor(r: 0.89, g: 0.76, b: 0.35); sec = LFColor(r: 0.69, g: 0.54, b: 0.20)
+                light = LFColor(r: 0.95, g: 0.86, b: 0.55); hi = LFColor(r: 0.98, g: 0.92, b: 0.68)
+            }
+        }
 
         let bodyP = part(d, ["body", "torso", "ribs", "core", "segment"])
         let bodySize = bodyP?.size ?? SIMD3(0.62, 0.5, 0.8)

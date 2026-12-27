@@ -26,6 +26,7 @@ public final class LFMob {
     public var hurt: Float = 0
     public var walkPhase: Float = 0
     public var moving: Bool = false
+    public var job: String = ""          // Tinkerfolk job: farmer, fisher, smith
     public init(def: LFMobDef, pos: SIMD3<Float>) {
         self.def = def
         self.pos = pos
@@ -259,6 +260,45 @@ public final class LFGame {
         return true
     }
 
+    // MARK: Tinkerfolk trading
+
+    public struct LFTrade: Sendable {
+        public let give: String; public let giveN: Int; public let get: String; public let getN: Int
+    }
+    public static let tradeJobs = ["farmer", "fisher", "smith"]
+    public static let tradeJobNames = ["farmer": "Farmer  (straw cape)", "fisher": "Fisher  (net sash)", "smith": "Smith  (leather bib)"]
+    /// Barter tables, same entries as Godot `GState.TRADES`.
+    public static let trades: [String: [LFTrade]] = [
+        "farmer": [
+            LFTrade(give: "moonwheat", giveN: 4, get: "bread", getN: 1),
+            LFTrade(give: "apple", giveN: 3, get: "moonwheat", getN: 4),
+            LFTrade(give: "emberbeet", giveN: 1, get: "meadow_seeds", getN: 2),
+            LFTrade(give: "sunroot", giveN: 2, get: "honey", getN: 1),
+        ],
+        "fisher": [
+            LFTrade(give: "glimmerfish", giveN: 2, get: "bread", getN: 1),
+            LFTrade(give: "glow_eel", giveN: 1, get: "paper", getN: 2),
+            LFTrade(give: "stick", giveN: 4, get: "fishing_rod", getN: 1),
+            LFTrade(give: "glimmerfish", giveN: 3, get: "cheese", getN: 1),
+        ],
+        "smith": [
+            LFTrade(give: "coal", giveN: 2, get: "copper_ingot", getN: 1),
+            LFTrade(give: "raw_copper", giveN: 3, get: "copper_ingot", getN: 1),
+            LFTrade(give: "raw_iron", giveN: 2, get: "iron_ingot", getN: 1),
+            LFTrade(give: "copper_ingot", giveN: 3, get: "iron_ingot", getN: 1),
+        ],
+    ]
+
+    /// Give the goods of a trade and take the goods it returns; no change when the player lacks the goods or bag space.
+    @discardableResult
+    public func trade(_ t: LFTrade) -> Bool {
+        guard t.giveN > 0, t.getN > 0, data.isKnown(t.give), data.isKnown(t.get), count(t.give) >= t.giveN else { return false }
+        let backup = slots
+        removeItem(t.give, t.giveN)
+        if addItem(t.get, t.getN) > 0 { slots = backup; return false }
+        return true
+    }
+
     /// Swaps two slots, or stacks them when they hold the same entry.
     public func moveSlot(_ a: Int, _ b: Int) {
         guard a != b, (0..<37).contains(a), (0..<37).contains(b) else { return }
@@ -389,6 +429,10 @@ public final class LFGame {
         let m = LFMob(def: def, pos: p)
         m.state = def.isHostile ? "wander" : "idle"
         m.stateTimer = Float.random(in: 1...4)
+        if def.category == "trader" {
+            let ix = abs(Int((p.x * 3).rounded())) + abs(Int((p.z * 5).rounded()))
+            m.job = LFGame.tradeJobs[ix % LFGame.tradeJobs.count]
+        }
         return m
     }
 

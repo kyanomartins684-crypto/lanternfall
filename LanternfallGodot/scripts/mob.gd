@@ -32,6 +32,7 @@ var tamed := false
 var persistent := false
 var phase := 0.0
 var move_speed_now := 0.0
+var job := ""              # Tinkerfolk job: farmer (straw cape), fisher (net sash), smith (leather bib)
 
 func setup(w: VWorld, mob_key: String, pos: Vector3) -> void:
 	world = w
@@ -48,6 +49,8 @@ func setup(w: VWorld, mob_key: String, pos: Vector3) -> void:
 	sight = float(def.get("sight_range", 10.0))
 	attack_cooldown = float(def.get("attack_cooldown", 1.5))
 	persistent = bool(def.get("boss", false)) or bool(def.get("despawn", true)) == false
+	if str(def.get("category", "")) == "trader":
+		job = GState.TRADE_JOBS[(absi(int(round(pos.x * 3.0))) + absi(int(round(pos.z * 5.0)))) % GState.TRADE_JOBS.size()]
 	_build()
 
 func _colors() -> Array:
@@ -87,6 +90,16 @@ func _build() -> void:
 	var main := _mat(cols[0])
 	body_mat = main
 	var accent := _mat(cols[1] if cols.size() > 1 else cols[0].darkened(0.3))
+	# Villager job clothes: farmer straw cape, fisher net sash, smith leather bib.
+	if job == "farmer":
+		main = _mat(Color("#E3C25A"))
+		accent = _mat(Color("#B18A34"))
+	elif job == "fisher":
+		main = _mat(Color("#2E7F9E"))
+		accent = _mat(Color("#E8EEF2"))
+	elif job == "smith":
+		main = _mat(Color("#7A4A2A"))
+		accent = _mat(Color("#4C4E55"))
 	var eye := _mat(Color(1.0, 0.85, 0.3) if bool(def.get("boss", false)) or str(def.get("category", "")) == "hostile" else Color(0.08, 0.07, 0.06), true)
 	model = Node3D.new()
 	add_child(model)

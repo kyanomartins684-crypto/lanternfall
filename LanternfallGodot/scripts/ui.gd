@@ -885,6 +885,8 @@ func _rebuild_panel() -> void:
 			_build_pause()
 		"settings":
 			_build_settings()
+		"trade":
+			_build_trade()
 
 func _item_button(slot_idx: int, s, selected: bool, sz := 56.0) -> Button:
 	var b := Button.new()
@@ -1241,6 +1243,29 @@ func _build_craft() -> void:
 		panel_body.add_child(b)
 	var close := _btn("Close", func(): close_panel(), Vector2(120, 46), 15)
 	panel_body.add_child(close)
+
+func _build_trade() -> void:
+	panel_title.text = "Tinkerfolk trades  (talk to a villager, or press T)"
+	var job_names := {"farmer": "Farmer  (straw cape)", "fisher": "Fisher  (net sash)", "smith": "Smith  (leather bib)"}
+	for job in GState.TRADE_JOBS:
+		var head := Label.new()
+		head.text = job_names.get(job, job)
+		head.add_theme_font_size_override("font_size", 16)
+		head.add_theme_color_override("font_color", Color("#f3d9a4"))
+		panel_body.add_child(head)
+		for tr in GState.TRADES.get(job, []):
+			var give: String = str(tr[0])
+			var give_n: int = int(tr[1])
+			var get_key: String = str(tr[2])
+			var get_n: int = int(tr[3])
+			var have: int = state.count(give)
+			var txt := "Give %d %s  ->  get %d %s   (you have %d)" % [give_n, GData.name_of(give), get_n, GData.name_of(get_key), have]
+			var b := _btn(txt, func(): main.do_trade(give, give_n, get_key, get_n), Vector2(720, 40), 14)
+			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			b.disabled = have < give_n
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			panel_body.add_child(b)
+	panel_body.add_child(_btn("Close", func(): close_panel(), Vector2(120, 46), 15))
 
 func _build_pause() -> void:
 	panel_title.text = "Menu"
