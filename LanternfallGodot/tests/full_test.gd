@@ -31,15 +31,15 @@ func _test_state() -> void:
 	check(s.health == 20.0 and s.hunger == 20.0 and s.stamina == 100.0, "fresh survival numbers 20/20/100")
 	check(s.add_item("umbrellawood_planks", 70) == 0, "add 70 planks")
 	check(s.count("umbrellawood_planks") == 70, "count 70 planks")
-	check(int(s.slots[27]["count"]) == 64 and int(s.slots[28]["count"]) == 6, "stack limit 64 then next slot")
+	check(int(s.slots[30]["count"]) == 64 and int(s.slots[31]["count"]) == 6, "stack limit 64 then next slot")
 	check(s.remove_item("umbrellawood_planks", 66), "remove 66 planks")
 	check(s.count("umbrellawood_planks") == 4, "4 planks left")
 	# swap / split / equip
 	s.reset()
 	s.add_item("slate", 10)
-	check(s.equip_armor(27) == false, "non-armor cannot be equipped")
+	check(s.equip_armor(30) == false, "non-armor cannot be equipped")
 	s.add_item("hide_hood", 1)
-	var hood_idx := 28
+	var hood_idx := 31
 	check(s.equip_armor(hood_idx), "armor equips into its slot")
 	check(s.armor["hood"] == "hide_hood" and s.armor_points() > 0.0, "armor gives points")
 	s.slots[0] = {"key": "torch", "count": 1}
@@ -400,8 +400,8 @@ func _test_main() -> void:
 	await process_frame
 	# select slate in the hotbar and place it against the pillar
 	var placed := false
-	for i in 9:
-		var sl = main.state.slots[27 + i]
+	for i in 7:
+		var sl = main.state.slots[30 + i]
 		if sl != null and sl["key"] == "slate":
 			main.select_hotbar(i)
 			placed = true

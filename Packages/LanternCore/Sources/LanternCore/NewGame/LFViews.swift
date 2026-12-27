@@ -180,7 +180,7 @@ final class LFMacMTKView: MTKView {
         Task { @MainActor in
             guard let g = self.model?.game else { return }
             let step = event.scrollingDeltaY > 0 ? -1 : 1
-            self.model?.selectHotbar((g.hotbarIndex + step + 9) % 9)
+            self.model?.selectHotbar((g.hotbarIndex + step + 7) % 7)
         }
     }
 }
@@ -370,10 +370,12 @@ struct LFHudLayer: View {
                             Text(t.text).font(.caption).foregroundStyle(.white).padding(.horizontal, 10).padding(.vertical, 4)
                                 .background(.black.opacity(0.5)).clipShape(Capsule())
                         }
-                        HStack(spacing: 4) {
+                        // Curved quick belt: 7 slots, the two end slots sit lower than the centre.
+                        HStack(alignment: .bottom, spacing: 3) {
                             LFAvatarPortrait(g.avatar.resolve()).frame(width: 46, height: 46)
-                            ForEach(0..<9, id: \.self) { i in
+                            ForEach(0..<7, id: \.self) { i in
                                 LFHotbarSlot(stack: g.hotbarSlots[i], selected: g.hotbarIndex == i) { model.selectHotbar(i) }
+                                    .offset(y: CGFloat(abs(i - 3) * abs(i - 3)) * 0.8)
                             }
                         }.padding(6).background(.black.opacity(0.4)).clipShape(RoundedRectangle(cornerRadius: 10))
                     }
@@ -560,11 +562,20 @@ struct LFInventoryPanel: View {
         let _ = model.refresh
         if let g = model.game {
             VStack(spacing: 10) {
-                LFPanelHeader(title: "Bag · \(g.slots.filter { !$0.isEmpty }.count)/36 slots") { model.panel = .none }
+                LFPanelHeader(title: "Satchel · bag \(g.bagSlots.filter { !$0.isEmpty }.count)/30 · belt \(g.hotbarSlots.filter { !$0.isEmpty }.count)/7") { model.panel = .none }
                 ScrollView {
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 5), count: 9), spacing: 5) {
-                        ForEach(0..<36, id: \.self) { i in
-                            LFPanelSlot(stack: g.slots[i], selected: g.hotbarIndex == i - 27 || model.invSelection == i, marked: model.invSelection == i) { model.tapSlot(i) }
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Bag (6 x 5)").font(.caption.bold()).foregroundStyle(.white.opacity(0.85))
+                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 5), count: 6), spacing: 5) {
+                            ForEach(0..<30, id: \.self) { i in
+                                LFPanelSlot(stack: g.slots[i], selected: model.invSelection == i, marked: model.invSelection == i) { model.tapSlot(i) }
+                            }
+                        }
+                        Text("Quick belt (7)").font(.caption.bold()).foregroundStyle(.white.opacity(0.85))
+                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 5), count: 7), spacing: 5) {
+                            ForEach(30..<37, id: \.self) { i in
+                                LFPanelSlot(stack: g.slots[i], selected: g.hotbarIndex == i - 30, marked: model.invSelection == i) { model.tapSlot(i) }
+                            }
                         }
                     }
                 }

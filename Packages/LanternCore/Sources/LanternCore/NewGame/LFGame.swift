@@ -121,7 +121,8 @@ public final class LFGame {
     public var wasOnGround = true
 
     // Inventory and survival
-    public var slots: [LFStack] = Array(repeating: .empty, count: 36)
+    /// 37 slots: 0..29 satchel bag (6x5), 30..36 quick belt (7).
+    public var slots: [LFStack] = Array(repeating: .empty, count: 37)
     public var hotbarIndex = 0
     public var health: Float = LFGame.maxHealth
     public var hunger: Float = LFGame.maxHunger
@@ -209,11 +210,12 @@ public final class LFGame {
     // MARK: Inventory
 
     public var selectedStack: LFStack {
-        get { slots[27 + hotbarIndex] }
-        set { slots[27 + hotbarIndex] = newValue }
+        get { slots[30 + hotbarIndex] }
+        set { slots[30 + hotbarIndex] = newValue }
     }
     public var selectedKey: String { selectedStack.isEmpty ? "" : selectedStack.key }
-    public var hotbarSlots: [LFStack] { Array(slots[27..<36]) }
+    public var hotbarSlots: [LFStack] { Array(slots[30..<37]) }
+    public var bagSlots: [LFStack] { Array(slots[0..<30]) }
 
     public func count(_ key: String) -> Int {
         var n = 0
@@ -226,8 +228,8 @@ public final class LFGame {
         guard data.isKnown(key), amount > 0 else { return amount }
         var left = amount
         let cap = data.stack(key)
-        // Same order as the Godot version: hotbar slots (27..35) first, then the 27 bag slots.
-        let order = Array(27..<36) + Array(0..<27)
+        // Same order as the Godot version: belt slots (30..36) first, then the 30 bag slots.
+        let order = Array(30..<37) + Array(0..<30)
         for i in order where slots[i].key == key && slots[i].count < cap {
             let take = min(cap - slots[i].count, left)
             slots[i].count += take
@@ -247,7 +249,7 @@ public final class LFGame {
     public func removeItem(_ key: String, _ amount: Int) -> Bool {
         if count(key) < amount { return false }
         var left = amount
-        for i in (0..<36).reversed() where slots[i].key == key {
+        for i in (0..<37).reversed() where slots[i].key == key {
             let take = min(slots[i].count, left)
             slots[i].count -= take
             left -= take
@@ -259,7 +261,7 @@ public final class LFGame {
 
     /// Swaps two slots, or stacks them when they hold the same entry.
     public func moveSlot(_ a: Int, _ b: Int) {
-        guard a != b, (0..<36).contains(a), (0..<36).contains(b) else { return }
+        guard a != b, (0..<37).contains(a), (0..<37).contains(b) else { return }
         let sa = slots[a]; let sb = slots[b]
         if sa.isEmpty { slots[a] = sb; slots[b] = sa; return }
         if !sb.isEmpty && sb.key == sa.key {
@@ -767,7 +769,7 @@ public final class LFGame {
         // Plants need soil below.
         if b.category == "plant" && !world.isSolid(px, py - 1, pz) { return }
         world.setBlock(px, py, pz, key)
-        if let idx = (0..<36).first(where: { slots[$0].key == key && slots[$0].count > 0 }) {
+        if let idx = (0..<37).first(where: { slots[$0].key == key && slots[$0].count > 0 }) {
             slots[idx].count -= 1
             if slots[idx].count <= 0 { slots[idx] = .empty }
         }
@@ -993,8 +995,8 @@ public final class LFGame {
     public static func loadSaved() -> LFGame? {
         guard let raw = try? Data(contentsOf: saveURL), let f = try? JSONDecoder().decode(LFSaveFile.self, from: raw) else { return nil }
         let g = LFGame(seed: f.seed, avatar: f.avatar, fresh: false)
-        g.slots = (0..<36).map { i in i < f.slots.count ? LFStack(key: f.slots[i].key, count: f.slots[i].count) : .empty }
-        g.hotbarIndex = min(max(0, f.hotbarIndex), 8)
+        g.slots = (0..<37).map { i in i < f.slots.count ? LFStack(key: f.slots[i].key, count: f.slots[i].count) : .empty }
+        g.hotbarIndex = min(max(0, f.hotbarIndex), 6)
         if f.pos.count == 3 { g.pos = SIMD3(f.pos[0], f.pos[1], f.pos[2]) } else { g.pos = g.world.findSpawn() }
         g.yaw = f.yaw; g.pitch = f.pitch
         g.health = f.health; g.hunger = f.hunger; g.air = f.air; g.dayTime = f.dayTime; g.playTime = f.playTime

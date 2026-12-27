@@ -271,7 +271,7 @@ public final class LFAppModel: ObservableObject {
 
     public func selectHotbar(_ i: Int) {
         guard let g = game else { return }
-        g.hotbarIndex = min(max(i, 0), 8)
+        g.hotbarIndex = min(max(i, 0), 6)
         refresh &+= 1
     }
 
@@ -341,8 +341,6 @@ public final class LFAppModel: ObservableObject {
                 case 23: g.hotbarIndex = 4
                 case 22: g.hotbarIndex = 5
                 case 26: g.hotbarIndex = 6
-                case 28: g.hotbarIndex = 7
-                case 25: g.hotbarIndex = 8
                 case 14: togglePanel(.inventory)          // E
                 case 48: togglePanel(.craft)              // Tab
                 case 53:                                  // Esc

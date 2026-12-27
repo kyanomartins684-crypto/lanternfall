@@ -10,7 +10,10 @@ var death_layer: Control
 var crosshair: Label
 var info_label: Label
 var target_label: Label
-var hotbar_box: HBoxContainer
+var hotbar_box: Control
+var inv_tab := "all"
+var craft_grid: Array = ["", "", "", ""]
+var craft_out_label: Label
 var slot_nodes: Array = []
 var heart_row: HBoxContainer
 var hunger_row: HBoxContainer
@@ -388,12 +391,11 @@ func _build_hud() -> void:
 	stamina_bar.add_theme_stylebox_override("background", sb_bg)
 	stamina_bar.add_theme_stylebox_override("fill", sb_fill)
 	hud.add_child(stamina_bar)
-	# hotbar: nine Minecraft-style slots, bottom centre
-	hotbar_box = HBoxContainer.new()
-	hotbar_box.add_theme_constant_override("separation", 0)
+	# quick belt: a curved row of 7 slots, bottom centre
+	hotbar_box = Control.new()
 	hotbar_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(hotbar_box)
-	for i in 9:
+	for i in 7:
 		var slot := _make_hotbar_slot(i)
 		hotbar_box.add_child(slot)
 		slot_nodes.append(slot)
@@ -410,11 +412,17 @@ func _layout_hud() -> void:
 	if w <= 0.0 or h <= 0.0:
 		return
 	var slot := 44.0
-	var hb_w := slot * 9.0
+	var hb_w := slot * 7.0
 	var hb_x := (w - hb_w) * 0.5
-	var hb_y := h - slot - 10.0
+	var hb_y := h - slot - 16.0
 	hotbar_box.position = Vector2(hb_x, hb_y)
-	hotbar_box.size = Vector2(hb_w, slot)
+	hotbar_box.size = Vector2(hb_w, slot + 12.0)
+	# curved belt: the two end slots sit 10 px lower than the centre slot
+	var curve := [10.0, 5.0, 2.0, 0.0, 2.0, 5.0, 10.0]
+	for i in slot_nodes.size():
+		var pc: PanelContainer = slot_nodes[i]
+		pc.position = Vector2(i * slot, float(curve[clampi(i, 0, 6)]))
+		pc.size = Vector2(slot, slot)
 	stamina_bar.position = Vector2(hb_x, hb_y - 7.0)
 	stamina_bar.size = Vector2(hb_w, 4.0)
 	heart_row.position = Vector2(hb_x, hb_y - 32.0)
@@ -428,7 +436,7 @@ func _make_hotbar_slot(i: int) -> PanelContainer:
 	var pc := PanelContainer.new()
 	pc.custom_minimum_size = Vector2(44, 44)
 	pc.add_theme_stylebox_override("panel", _slot_style(false))
-	pc.set_meta("slot", 27 + i)
+	pc.set_meta("slot", 30 + i)
 	var v := Control.new()
 	v.custom_minimum_size = Vector2(40, 40)
 	v.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -483,7 +491,7 @@ func _slot_style(selected: bool) -> StyleBoxFlat:
 func refresh_hotbar() -> void:
 	for i in slot_nodes.size():
 		var pc: PanelContainer = slot_nodes[i]
-		var s = state.slots[27 + i]
+		var s = state.slots[30 + i]
 		var v: Control = pc.get_child(0)
 		var ic: TextureRect = v.get_node("icon")
 		var cnt: Label = v.get_node("count")
@@ -743,14 +751,15 @@ func _build_panel_layer() -> void:
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel_layer.add_child(center)
 	var frame := PanelContainer.new()
-	frame.add_theme_stylebox_override("panel", _style(Color(0.16, 0.16, 0.16, 0.97), Color(0.02, 0.02, 0.02), 4, 0))
+	frame.add_theme_stylebox_override("panel", _style(Color(0.25, 0.17, 0.10, 0.97), Color(0.07, 0.045, 0.03), 4, 4))
 	frame.custom_minimum_size = Vector2(760, 560)
 	center.add_child(frame)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 8)
 	frame.add_child(v)
-	panel_title = _label("Inventory", 22)
-	panel_title.text = "Inventory"
+	panel_title = _label("Satchel", 22)
+	panel_title.add_theme_color_override("font_color", Color(0.97, 0.90, 0.73))
+	panel_title.text = "Satchel"
 	v.add_child(panel_title)
 	var sc := ScrollContainer.new()
 	sc.custom_minimum_size = Vector2(740, 490)
@@ -862,70 +871,218 @@ func _item_button(slot_idx: int, s, selected: bool, sz := 56.0) -> Button:
 	b.pressed.connect(func(): on_slot_pressed(idx))
 	return b
 
+func _inv_tab_match(key: String, tab: String) -> bool:
+	if tab == "all":
+		return true
+	if GData.blocks_by_key.has(key):
+		return tab == "blocks" or tab == "materials"
+	var cat := str(GData.entry.get(key, {}).get("category", ""))
+	match tab:
+		"items":
+			return true
+		"food":
+			return cat == "food" or cat == "potion" or cat == "seed"
+		"tools":
+			return cat == "tool" or cat == "gear"
+		"armor":
+			return cat == "armor"
+		"materials":
+			return cat == "material" or cat == "dye"
+	return false
+
+func _set_inv_tab(tab: String) -> void:
+	inv_tab = tab
+	refresh_panel()
+
+func _bag_indices() -> Array:
+	var out: Array = []
+	for i in GState.MAIN_SLOTS:
+		var s = state.slots[i]
+		if inv_tab == "all" or s == null or _inv_tab_match(str(s["key"]), inv_tab):
+			out.append(i)
+	return out
+
+func _gear_slot(piece: String) -> Button:
+	var b := Button.new()
+	b.custom_minimum_size = Vector2(52, 52)
+	b.focus_mode = Control.FOCUS_NONE
+	b.add_theme_stylebox_override("normal", _style(Color(0.30, 0.22, 0.13), Color(0.12, 0.08, 0.05), 2))
+	var k: String = state.offhand if piece == "off" else str(state.armor.get(piece, ""))
+	if k != "":
+		var ic := _icon(k, 40.0)
+		ic.position = Vector2(6, 6)
+		ic.size = Vector2(40, 40)
+		b.add_child(ic)
+	else:
+		var l := Label.new()
+		l.text = ("OFF" if piece == "off" else piece.substr(0, 4).to_upper())
+		l.modulate = Color(1.0, 0.92, 0.75, 0.45)
+		l.position = Vector2(6, 17)
+		l.add_theme_font_size_override("font_size", _fs(11))
+		b.add_child(l)
+	return b
+
+func _explorer_art() -> TextureRect:
+	var rows := [
+		"....HHHHHHHH....",
+		"...HHHHHHHHHH...",
+		"...HHSSSSSSHH...",
+		"...HSSSSSSSSH...",
+		"...HSEESSEESH...",
+		"...HSSSSSSSSH...",
+		"....HSSMMSSH....",
+		"...CCCCCCCCCC...",
+		"..CCCTTTTTTCCC..",
+		"..CCCTTTTTTCCC..",
+		"..CCTTTTTTTTCC..",
+		"...TTTTTTTTTT...",
+		"...BBBB..BBBB...",
+		"...BBBB..BBBB...",
+		"..BBBBB..BBBBB..",
+	]
+	var pal := {"H": Color("#1F8A8A"), "C": Color("#2AA6A0"), "S": Color("#C68E63"), "E": Color("#1B1B22"), "M": Color("#8A5A3A"), "T": Color("#C9A063"), "B": Color("#5A3B28")}
+	var tr := TextureRect.new()
+	tr.texture = _art(rows, pal, 5, true)
+	tr.custom_minimum_size = Vector2(96, 96)
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	return tr
+
+func _craft_cell_pressed(ci: int) -> void:
+	if inv_selected >= 0 and inv_selected < GState.TOTAL_SLOTS and state.slots[inv_selected] != null:
+		craft_grid[ci] = str(state.slots[inv_selected]["key"])
+		inv_selected = -1
+	elif str(craft_grid[ci]) != "":
+		craft_grid[ci] = ""
+	main.on_inventory_changed()
+	refresh_panel()
+
+func _clear_craft_grid() -> void:
+	craft_grid = ["", "", "", ""]
+	refresh_panel()
+
+func _craft_from_grid() -> void:
+	var want := {}
+	for k in craft_grid:
+		if str(k) != "":
+			want[str(k)] = int(want.get(str(k), 0)) + 1
+	if want.is_empty() or craft_out_label == null:
+		return
+	for r in GData.recipe_list():
+		if str(r.get("station", "hand")) != "hand":
+			continue
+		var got := {}
+		for inp in r.get("inputs", []):
+			var ik := str(inp.get("item", ""))
+			got[ik] = int(got.get(ik, 0)) + int(inp.get("count", 1))
+		if got == want:
+			if state.craft(r):
+				craft_grid = ["", "", "", ""]
+				main.on_inventory_changed()
+				refresh_panel()
+				if craft_out_label != null:
+					craft_out_label.text = "Crafted %d x %s" % [int(r.get("count", 1)), GData.name_of(str(r.get("output", "")))]
+			else:
+				craft_out_label.text = "Missing ingredients or bag full."
+			return
+	craft_out_label.text = "No 2 x 2 recipe matches these cells."
+
 func _build_inventory() -> void:
-	panel_title.text = "Inventory  (slots %d/36)" % _used_slots()
+	panel_title.text = "Satchel  (bag %d/30, belt %d/7)" % [_used_range(0, 30), _used_range(30, 37)]
+	# category tabs
+	var tabs := HBoxContainer.new()
+	tabs.add_theme_constant_override("separation", 4)
+	panel_body.add_child(tabs)
+	for pair in [["all", "All"], ["blocks", "Blocks"], ["items", "Items"], ["food", "Food"], ["tools", "Tools"], ["armor", "Armor"], ["materials", "Materials"]]:
+		var tb := _btn(str(pair[1]), func(): _set_inv_tab(str(pair[0])), Vector2(96, 34), 13)
+		if inv_tab == str(pair[0]):
+			tb.add_theme_stylebox_override("normal", _style(Color(0.48, 0.34, 0.20), Color(1.0, 0.9, 0.62), 2))
+		tabs.add_child(tb)
+	var mid := HBoxContainer.new()
+	mid.add_theme_constant_override("separation", 16)
+	panel_body.add_child(mid)
+	# left: 6 x 5 bag grid
+	var bag_col := VBoxContainer.new()
+	bag_col.add_theme_constant_override("separation", 4)
+	mid.add_child(bag_col)
+	var bag_lbl := Label.new()
+	bag_lbl.text = "Bag (6 x 5)"
+	bag_lbl.add_theme_font_size_override("font_size", _fs(14))
+	bag_col.add_child(bag_lbl)
 	var grid := GridContainer.new()
-	grid.columns = 9
+	grid.columns = 6
 	grid.add_theme_constant_override("h_separation", 4)
 	grid.add_theme_constant_override("v_separation", 4)
-	panel_body.add_child(grid)
-	for i in 27:
-		grid.add_child(_item_button(i, state.slots[i], inv_selected == i))
-	var hb_space := Control.new()
-	hb_space.custom_minimum_size = Vector2(10, 8)
-	panel_body.add_child(hb_space)
-	var hgrid := GridContainer.new()
-	hgrid.columns = 9
-	hgrid.add_theme_constant_override("h_separation", 4)
-	hgrid.add_theme_constant_override("v_separation", 4)
-	panel_body.add_child(hgrid)
-	for i in 9:
-		hgrid.add_child(_item_button(27 + i, state.slots[27 + i], inv_selected == 27 + i))
-	# armor + off hand
-	var eq := HBoxContainer.new()
-	eq.add_theme_constant_override("separation", 10)
-	panel_body.add_child(eq)
+	bag_col.add_child(grid)
+	for i in _bag_indices():
+		grid.add_child(_item_button(i, state.slots[i], inv_selected == i, 52.0))
+	# middle: 2 x 2 craft area (hand recipes; the Workbench gives 3 x 3 in the recipe book)
+	var craft_col := VBoxContainer.new()
+	craft_col.add_theme_constant_override("separation", 4)
+	mid.add_child(craft_col)
+	var c_lbl := Label.new()
+	c_lbl.text = "Craft 2 x 2"
+	c_lbl.add_theme_font_size_override("font_size", _fs(14))
+	craft_col.add_child(c_lbl)
+	var cgrid := GridContainer.new()
+	cgrid.columns = 2
+	cgrid.add_theme_constant_override("h_separation", 4)
+	cgrid.add_theme_constant_override("v_separation", 4)
+	craft_col.add_child(cgrid)
+	for ci in 4:
+		var cb := Button.new()
+		cb.custom_minimum_size = Vector2(50, 50)
+		cb.focus_mode = Control.FOCUS_NONE
+		cb.add_theme_stylebox_override("normal", _style(Color(0.30, 0.22, 0.13), Color(0.12, 0.08, 0.05), 2))
+		var ck: String = str(craft_grid[ci])
+		if ck != "":
+			var cic := _icon(ck, 38.0)
+			cic.position = Vector2(6, 6)
+			cic.size = Vector2(38, 38)
+			cb.add_child(cic)
+		var idx_c: int = ci
+		cb.pressed.connect(func(): _craft_cell_pressed(idx_c))
+		cgrid.add_child(cb)
+	craft_out_label = Label.new()
+	craft_out_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	craft_out_label.custom_minimum_size = Vector2(150, 0)
+	craft_out_label.add_theme_font_size_override("font_size", _fs(12))
+	craft_out_label.text = "Tap a bag item, then a cell.\nWorkbench: 3 x 3."
+	craft_col.add_child(craft_out_label)
+	craft_col.add_child(_btn("Craft", func(): _craft_from_grid(), Vector2(110, 38), 14))
+	craft_col.add_child(_btn("Clear", func(): _clear_craft_grid(), Vector2(110, 32), 12))
+	# right: Explorer character with gear slots around it
+	var eq := VBoxContainer.new()
+	eq.add_theme_constant_override("separation", 4)
+	mid.add_child(eq)
 	var eq_lbl := Label.new()
-	eq_lbl.text = "Armor and off hand:"
-	eq_lbl.add_theme_font_size_override("font_size", _fs(15))
+	eq_lbl.text = "Explorer + gear"
+	eq_lbl.add_theme_font_size_override("font_size", _fs(14))
 	eq.add_child(eq_lbl)
-	for piece in GState.ARMOR_SLOTS:
-		var k: String = state.armor[piece]
-		var b := Button.new()
-		b.custom_minimum_size = Vector2(56, 56)
-		b.focus_mode = Control.FOCUS_NONE
-		b.tooltip_text = piece.capitalize()
-		b.add_theme_stylebox_override("normal", _style(Color(0.13, 0.16, 0.2), Color(0.45, 0.5, 0.56), 1))
-		if k != "":
-			var ic := _icon(k, 44.0)
-			ic.position = Vector2(6, 4)
-			ic.size = Vector2(44, 44)
-			b.add_child(ic)
-		else:
-			var l := Label.new()
-			l.text = piece.substr(0, 4).to_upper()
-			l.modulate = Color(1, 1, 1, 0.35)
-			l.position = Vector2(8, 18)
-			l.add_theme_font_size_override("font_size", _fs(12))
-			b.add_child(l)
-		eq.add_child(b)
-	var ob := Button.new()
-	ob.custom_minimum_size = Vector2(56, 56)
-	ob.focus_mode = Control.FOCUS_NONE
-	ob.add_theme_stylebox_override("normal", _style(Color(0.13, 0.16, 0.2), Color(0.45, 0.5, 0.56), 1))
-	if state.offhand != "":
-		var oic := _icon(state.offhand, 44.0)
-		oic.position = Vector2(6, 4)
-		oic.size = Vector2(44, 44)
-		ob.add_child(oic)
-	else:
-		var ol := Label.new()
-		ol.text = "OFF"
-		ol.modulate = Color(1, 1, 1, 0.35)
-		ol.position = Vector2(14, 18)
-		ol.add_theme_font_size_override("font_size", _fs(12))
-		ob.add_child(ol)
-	eq.add_child(ob)
+	var char_row := HBoxContainer.new()
+	char_row.add_theme_constant_override("separation", 6)
+	eq.add_child(char_row)
+	var gl := VBoxContainer.new()
+	char_row.add_child(gl)
+	gl.add_child(_gear_slot("hood"))
+	gl.add_child(_gear_slot("coat"))
+	char_row.add_child(_explorer_art())
+	var gr := VBoxContainer.new()
+	char_row.add_child(gr)
+	gr.add_child(_gear_slot("leggings"))
+	gr.add_child(_gear_slot("boots"))
+	eq.add_child(_gear_slot("off"))
+	# quick belt row (7)
+	var belt_lbl := Label.new()
+	belt_lbl.text = "Quick belt (7)"
+	belt_lbl.add_theme_font_size_override("font_size", _fs(14))
+	panel_body.add_child(belt_lbl)
+	var hgrid := HBoxContainer.new()
+	hgrid.add_theme_constant_override("separation", 4)
+	panel_body.add_child(hgrid)
+	for i in 7:
+		hgrid.add_child(_item_button(30 + i, state.slots[30 + i], inv_selected == 30 + i, 52.0))
 	# selection info and actions
 	var sel_lbl := Label.new()
 	sel_lbl.add_theme_font_size_override("font_size", _fs(15))
@@ -950,6 +1107,13 @@ func _used_slots() -> int:
 	var n := 0
 	for s in state.slots:
 		if s != null:
+			n += 1
+	return n
+
+func _used_range(lo: int, hi: int) -> int:
+	var n := 0
+	for i in range(lo, mini(hi, state.slots.size())):
+		if state.slots[i] != null:
 			n += 1
 	return n
 
@@ -1004,8 +1168,7 @@ func _inv_action(what: String) -> void:
 			if not out2.is_empty():
 				main.drop_item_near(str(out2["key"]), int(out2["count"]))
 				inv_selected = -1
-	inv_selected = -1 if state.slots[inv_selected] == null else inv_selected
-	if inv_selected >= 36:
+	if inv_selected >= 0 and (inv_selected >= GState.TOTAL_SLOTS or state.slots[inv_selected] == null):
 		inv_selected = -1
 	main.on_inventory_changed()
 	refresh_panel()
@@ -1064,7 +1227,7 @@ func _build_pause() -> void:
 	help.add_theme_font_size_override("font_size", _fs(14))
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	help.custom_minimum_size = Vector2(700, 0)
-	help.text = "Keys: WASD move, Space jump, Shift sneak, Ctrl sprint, E bag, C craft, Esc menu, 1-9 hotbar, Q drop, F5 camera, F3 debug, Tab sprint. Mouse: left mine/attack, right place/use. Touch: left stick, drag right to look, buttons BREAK (hold), PLACE, USE, JUMP, SNEAK, SPRINT."
+	help.text = "Keys: WASD move, Space jump, Shift sneak, Ctrl sprint, E bag, C craft, Esc menu, 1-7 belt, Q drop, F5 camera, F3 debug, Tab sprint. Mouse: left mine/attack, right place/use. Touch: left stick, drag right to look, buttons BREAK (hold), PLACE, USE, JUMP, SNEAK, SPRINT."
 	panel_body.add_child(help)
 
 func _build_settings() -> void:

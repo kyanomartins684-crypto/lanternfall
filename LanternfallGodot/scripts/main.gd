@@ -120,7 +120,7 @@ func start_new_world(seed_in: int) -> void:
 	weather = "clear"
 	weather_timer = 420.0
 	# Starter kit: a few blocks, a tool, torches and food, hotbar first like the pocket edition.
-	if state.slots[27] == null:
+	if state.slots[30] == null:
 		for kit in [["umbrellawood_planks", 16], ["slate", 16], ["umbrellawood_log", 8], ["stick", 8], ["torch", 8],
 				["slate_pickaxe", 1], ["workbench", 1], ["bread", 4]]:
 			state.add_item(str(kit[0]), int(kit[1]))
@@ -599,9 +599,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
 			action_place()
 		elif event.button_index == MOUSE_BUTTON_WHEEL_UP and event.pressed:
-			select_hotbar((state.hotbar_index + 8) % 9)
+			select_hotbar((state.hotbar_index + 6) % 7)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN and event.pressed:
-			select_hotbar((state.hotbar_index + 1) % 9)
+			select_hotbar((state.hotbar_index + 1) % 7)
 	elif event is InputEventKey:
 		if event.pressed and not event.echo:
 			_on_key(event.keycode)
@@ -620,7 +620,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			player.look(event.relative.x, event.relative.y)
 
 func _on_key(k: int) -> void:
-	if k >= KEY_1 and k <= KEY_9:
+	if k >= KEY_1 and k <= KEY_7:
 		select_hotbar(k - KEY_1)
 		return
 	if k == KEY_F3:
@@ -644,7 +644,7 @@ func _on_key(k: int) -> void:
 		KEY_F5:
 			player.third_person_toggle()
 		KEY_Q:
-			var out: Dictionary = state.drop_slot(27 + state.hotbar_index, true)
+			var out: Dictionary = state.drop_slot(30 + state.hotbar_index, true)
 			if not out.is_empty():
 				drop_item_near(str(out["key"]), int(out["count"]))
 				on_inventory_changed()
@@ -652,7 +652,7 @@ func _on_key(k: int) -> void:
 			save_game(true)
 
 func select_hotbar(i: int) -> void:
-	state.hotbar_index = clampi(i, 0, 8)
+	state.hotbar_index = clampi(i, 0, 6)
 	player.refresh_held()
 	ui.refresh_hotbar()
 

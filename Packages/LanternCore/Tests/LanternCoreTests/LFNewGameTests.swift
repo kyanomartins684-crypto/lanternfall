@@ -130,9 +130,16 @@ final class LFNewGameTests: XCTestCase {
 
     func testInventoryCraftingAndAllRecipes() {
         let g = LFGame(seed: 4242, avatar: LFAvatar(), fresh: true)
-        XCTAssertEqual(g.slots.count, 36)
+        XCTAssertEqual(g.slots.count, 37)
+        XCTAssertEqual(g.bagSlots.count, 30, "satchel bag is 6 x 5")
+        XCTAssertEqual(g.hotbarSlots.count, 7, "quick belt has 7 slots")
+        g.slots = Array(repeating: .empty, count: 37)
+        g.addItem("umbrellawood_planks", 70)
+        XCTAssertEqual(g.slots[30].count, 64)
+        XCTAssertEqual(g.slots[31].count, 6)
+        g.slots = Array(repeating: .empty, count: 37)
         g.addItem("umbrellawood_log", 3)
-        XCTAssertEqual(g.count("umbrellawood_log"), 3 + 6)
+        XCTAssertEqual(g.count("umbrellawood_log"), 3)
         let planks = LFData.shared.recipes(output: "umbrellawood_planks").first { r in r.inputs.contains { $0.item == "umbrellawood_log" } }!
         XCTAssertTrue(g.craft(planks))
         XCTAssertGreaterThanOrEqual(g.count("umbrellawood_planks"), 4)
@@ -140,12 +147,12 @@ final class LFNewGameTests: XCTestCase {
         let d = LFData.shared
         var crafted = 0
         for r in d.recipes {
-            g.slots = Array(repeating: .empty, count: 36)
+            g.slots = Array(repeating: .empty, count: 37)
             for inp in r.inputs { g.addItem(inp.item, inp.count) }
             if g.craft(r) && g.count(r.output) >= r.count { crafted += 1 }
         }
         XCTAssertEqual(crafted, 260)
-        g.slots = Array(repeating: .empty, count: 36)
+        g.slots = Array(repeating: .empty, count: 37)
         // Eating and potions
         g.hunger = 50
         g.addItem("bread", 1)
@@ -181,7 +188,7 @@ final class LFNewGameTests: XCTestCase {
         XCTAssertGreaterThan(simd_distance(g.pos, before), 0.5, "player walks forward")
         // Place and mine a block through the game actions.
         g.hotbarIndex = 0
-        g.slots[27] = LFStack(key: "slate", count: 5)
+        g.slots[30] = LFStack(key: "slate", count: 5)
         g.pitch = -1.4
         input = LFInput(); input.placePressed = true
         g.update(dt: 1.0 / 60.0, input: input)
