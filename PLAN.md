@@ -110,31 +110,32 @@ Status notes show where the existing Lanternfall build already stands. Each step
 - Puffram, Mosshog, Sunfowl, Amberhart, Fenfox, Rimecat, Boghopper, Glimmerfin, Lumen Eel and the two native mobs: models at 16 px = 1 block, idle/walk/hurt/defeat, special motions, states idle/wander/flee/chase/attack/return, spawn rules by biome and light.
 - Tinkerfolk villagers with friendly faces, hoods and aprons; farmer (straw cape), fisher (net sash), smith (leather bib); trading UI.
 - Test: all 21 mob keys spawn in their biomes, health and drops match; trades work.
-- Status: Puffram and Hollowling AI, models for all 21 mobs tested; villagers and trading not built.
+- Status: partly existing, not extended in this turn. All 21 mobs build from `mobs.json` with their data health; Puffram (passive flee) and Hollowling (chase, warning attack, coal drop) AI are checked in Godot `full_test.gd`; Godot `mob.gd` has mob models for every mob and Swift `LFMobGeometry` draws them. Villagers with job clothes (straw cape, net sash, leather bib), the trading screen, taming and breeding are still open.
 
 ### Step 12: Night monsters, combat and bosses
 - Hollowling, Rattlebone, Webfang, Cinderling, Lumenling, Aetherwing with warning motions, ranged attacks and sight; melee/ranged combat, armor, tools, shields and bows.
 - Bosses: Rootwarden (Umbrella Woods ruin), Rimewarden (Frostspine arena, core weak point), Aether Serpent (Aether Sky temple), with arena lock, phases and sigil drops.
 - Test: boss phases, sigils, mob combat checks in both versions.
-- Status: not built (melee actions only).
+- Status: partly existing, not extended in this turn. Melee attack, hostile chase, warning motion, hit damage and drops are checked in Godot `full_test.gd`; ranged mobs and the three bosses (Rootwarden, Rimewarden, Aether Serpent) with arenas, phases and sigils are still open.
 
 ### Step 13: Structures, both realms and wiring machines
 - Villages (5-12 houses, paths, farms, well, traders), forest ruin, frozen arena, floating temple, dungeons, shipwrecks, ruins, and one mountain fortress (keep with towers, arched gate bridge, banners, hanging lanterns); 3+ layouts each.
 - Lumen Deeps and Aether Sky through portals; wiring machines (Copper Wire, Lever, Push Button, Pressure Plate, Piston, Lumen Lamp, Timer Box, Blast Keg, rails, booster rails); flowing water and lava; waterfalls; castle building set (stairs, slabs, walls, banners at the Loom, fire barrels, scaffolding, hanging lanterns).
 - Test: structures place with 3+ layouts; portals enter and return; machines tick correctly.
-- Status: not built (basic flowing water under run 6 work).
+- Status: not built in this turn. The Minecraft-style water surface (top at 0.88, wave, falling sides) is in both versions; structures (villages, ruins, arenas, temple, dungeons, shipwrecks, mountain fortress), realms and portals, wiring machines, Loom banners, scaffolding and hanging lanterns are still open.
 
 ### Step 14: Menus, sound, saving and multiplayer
 - Main menu: Lanternfall title in carved wood lettering over a slowly turning view of a generated world; vertical list on the left: Play, Multiplayer, Character, Settings, Quit. World list, new world, pause, settings (text size, colour-blind icons, subtitles, reduced camera shake, button layout, sensitivity, FOV, invert, audio), defeat, respawn, credits.
 - Sound: code-made material step/break/place sounds with pitch changes; mob idle/hurt/defeat sounds; calm music for day, night, caves, each realm and intense boss themes; separate sliders.
 - Saving: save slots, autosave, load; local multiplayer.
 - Test: save/load round-trip, all sounds non-silent, menu flow in both versions.
-- Status: saving and parts of the menus/audio exist; the carved-wood menu with the turning world, multiplayer and the full audio set are not built.
+- Status: partly existing, not extended in this turn. Saving and loading of the world, player, inventory and time works in Godot (`save_game`/`load_game`, checked in `full_test.gd`) and Swift (`LFGame.save`/`loadSaved`); pause, settings, bag and recipe book panels open in Godot; Swift has the old title, pause, settings and avatar panels plus a code-made audio pad/music loop in the core. The carved-wood title over a turning generated world, the Play / Multiplayer / Character / Settings / Quit list, local multiplayer, subtitles and the full sound and music set are still open.
 
 ### Step 15: Test everything, fix bugs, export the APK
 - Run the full content sweep: every block placed, broken and obtained; every item used; every recipe; every mob; every sound and music track; tests for crafting, inventory, saving and world seeds; debug screen (fps, position, biome, chunk count).
 - Fix bugs, tick every working box in `CHECKLIST.md`, export the Android APK, install and test on the Pixel 7, build and run on Mac, iPhone and iPad.
 - Give Kyano the fix and suggestion list for iPhone, iPad, Mac and Android.
+- Status in this turn: Godot `core_test.gd`, `full_test.gd` (102 checks) and `ui_smoke.gd` pass; Swift `swift test` 40 tests pass; debug APK exported to `LanternfallGodot/build/android/Lanternfall.apk` (29.4 MB, includes the shared atlas and data). Phone install, on-device play and the full content sweep are still open; `CHECKLIST.md` boxes stay as they were until each entry is checked on both versions.
 
 ---
 
