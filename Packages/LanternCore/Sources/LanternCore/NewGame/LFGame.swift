@@ -165,6 +165,9 @@ public final class LFGame {
     // Entities
     public var mobs: [LFMob] = []
     public var projectiles: [LFProjectile] = []
+    /// Sound names queued by game events ("step", "break", "place", "hurt"); the app model plays them.
+    public var pendingSounds: [String] = []
+    private var stepSoundTimer: Float = 0
     public static let rangedKeys: Set<String> = ["rattlebone", "cinderling", "lumenling", "rimewarden", "aether_serpent"]
     public var drops: [LFDropItem] = []
     private var spawnTimer: Float = 0
@@ -417,11 +420,46 @@ public final class LFGame {
     /// Uses the selected slot: food, potion or tool with a right click (Godot: "use" button).
     @discardableResult
     public func useSelected() -> Bool {
+        // Looking at a lever or a portal core uses the block first (same as Godot `action_use`).
+        if let hit = world.raycast(origin: eye, dir: lookDir, maxDist: LFGame.reach) {
+            let hitKey = data.blockKey(hit.id)
+            if hitKey == "lever" {
+                let on = world.toggleLever(hit.x, hit.y, hit.z)
+                toast(on ? "Lever ON: lamps light through copper wire." : "Lever OFF.")
+                return true
+            }
+            for rd in data.realms {
+                if let portal = rd["portal"] as? String, portal == hitKey {
+                    return usePortalCore(realmKey: rd["key"] as? String ?? "", unlockItem: rd["unlock_item"] as? String ?? "")
+                }
+            }
+        }
         let key = selectedKey
         if key.isEmpty { return false }
         if LFGame.food[key] != nil { return eat(key) }
         if data.category(key) == "potion" { return drink(key) }
         return false
+    }
+
+    /// Using a portal core (raycast target): with the realm's sigil it enters the realm;
+    /// inside a realm any core returns the player to the overworld spot.
+    @discardableResult
+    public func usePortalCore(realmKey: String, unlockItem: String) -> Bool {
+        if !world.realm.isEmpty {
+            enterRealm("")
+            toast("Back in the overworld.")
+            return true
+        }
+        if unlockItem.isEmpty || count(unlockItem) < 1 {
+            toast("The core is dark. It needs the \(data.name(unlockItem)).")
+            return false
+        }
+        removeItem(unlockItem, 1)
+        enterRealm(realmKey)
+        var rname = realmKey
+        for rd in data.realms where (rd["key"] as? String) == realmKey { rname = rd["name"] as? String ?? realmKey }
+        toast("Entered \(rname). Use the portal core to return.")
+        return true
     }
 
     // MARK: Player helpers
@@ -548,6 +586,22 @@ public final class LFGame {
         // Look already applied by the model; compute movement here.
         updateLook(dt)
         updateMovement(dt, input: input)
+        // Footsteps while walking on the ground, and falling out of the Aether Sky.
+        if onGround && moveAmount > 0.2 {
+            stepSoundTimer -= dt
+            if stepSoundTimer <= 0 {
+                stepSoundTimer = input.sprint ? 0.30 : 0.42
+                pendingSounds.append("step")
+            }
+        } else if stepSoundTimer > 0.12 {
+            stepSoundTimer = 0.12
+        }
+        if world.realm == "aether_sky" && pos.y < 30 {
+            pos = world.realmSpawn()
+            vel = .zero
+            damage(4)
+            toast("You fell out of the sky.")
+        }
         updateSurvival(dt, input: input)
         updateAction(dt, input: input)
 
@@ -714,6 +768,7 @@ public final class LFGame {
             if effects["stoneskin"] != nil { dmg *= 0.4 }
         }
         health = max(0, health - dmg)
+        pendingSounds.append("hurt")
         if health <= 0 { die() }
     }
 
@@ -822,6 +877,7 @@ public final class LFGame {
         let key = data.blockKey(hit.id)
         guard let b = data.block(key) else { return }
         world.setBlock(hit.x, hit.y, hit.z, "")
+        pendingSounds.append("break")
         // Liquids next to the hole flow in as a simple top fill (one block).
         let above = world.getKey(hit.x, hit.y + 1, hit.z)
         if data.block(above)?.liquid ?? false { world.setBlock(hit.x, hit.y, hit.z, above, record: false) }
@@ -863,6 +919,7 @@ public final class LFGame {
         // Plants need soil below.
         if b.category == "plant" && !world.isSolid(px, py - 1, pz) { return }
         world.setBlock(px, py, pz, key)
+        pendingSounds.append("place")
         if let idx = (0..<37).first(where: { slots[$0].key == key && slots[$0].count > 0 }) {
             slots[idx].count -= 1
             if slots[idx].count <= 0 { slots[idx] = .empty }

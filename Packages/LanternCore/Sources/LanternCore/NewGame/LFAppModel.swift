@@ -48,6 +48,8 @@ public final class LFAppModel: ObservableObject {
     private var placePulse = false
     private var keys: Set<UInt16> = []
     public var lookSensitivity: Float = 0.0042
+    @Published public var musicOn: Bool = true
+    @Published public var musicVolume: Float = 0.22
 
     private var timer: Timer?
     private var lastTick = CACurrentMediaTime()
@@ -105,6 +107,26 @@ public final class LFAppModel: ObservableObject {
     public func start() {
         guard !started else { return }
         started = true
+        applyAudioSettings()
+    }
+
+    /// Starts or stops the code-made music loop and applies its volume.
+    public func applyAudioSettings() {
+        if musicOn {
+            LFAudio.shared.startMusic(volume: musicVolume)
+        } else {
+            LFAudio.shared.stopMusic()
+        }
+    }
+
+    public func playClick() {
+        LFAudio.shared.play("click")
+    }
+
+    public func quitApp() {
+        #if os(macOS)
+        NSApp.terminate(nil)
+        #endif
     }
 
     /// Builds the proof screenshots: Metal world frame + SwiftUI HUD, and the avatar editor panel.
@@ -142,6 +164,7 @@ public final class LFAppModel: ObservableObject {
     }
 
     public func newGame() {
+        playClick()
         lfLog("newGame enter")
         let seed = Int64.random(in: 1000...999_999)
         game = LFGame(seed: seed, avatar: avatar)
@@ -150,6 +173,7 @@ public final class LFAppModel: ObservableObject {
     }
 
     public func continueGame() {
+        playClick()
         guard let g = LFGame.loadSaved() else { hasSave = false; return }
         game = g
         avatar = g.avatar
@@ -224,6 +248,10 @@ public final class LFAppModel: ObservableObject {
             input.placePressed = placePulse
             placePulse = false
             g.update(dt: dt, input: input)
+            if !g.pendingSounds.isEmpty {
+                for s in g.pendingSounds { LFAudio.shared.play(s) }
+                g.pendingSounds.removeAll()
+            }
             saveTimer += dt
             if saveTimer >= 20 { saveTimer = 0; g.save(); hasSave = true }
         } else {
@@ -284,6 +312,7 @@ public final class LFAppModel: ObservableObject {
     }
 
     public func togglePanel(_ p: LFPanel) {
+        playClick()
         panel = (panel == p) ? .none : p
         invSelection = nil
         mouseAttack = false

@@ -354,6 +354,93 @@ final class LFNewGameTests: XCTestCase {
         XCTAssertEqual(g.realm, "")
     }
 
+    func testLeverWireLampAndPortalCoreByRaycast() {
+        let g = LFGame(seed: 1337, avatar: LFAvatar(), fresh: true)
+        let input = LFInput()
+        for _ in 0..<30 { g.update(dt: 1.0 / 60.0, input: input) }
+        let bx = Int(floor(g.pos.x)), by = Int(floor(g.pos.y)), bz = Int(floor(g.pos.z))
+        // A small cleared work area in front of the player (east, feet level and above).
+        for dx in 1...9 { for dy in 0...4 { for dz in -1...1 {
+            g.world.setBlock(bx + dx, by + dy, bz + dz, "", record: false)
+        } } }
+        func aim(_ at: SIMD3<Float>) {
+            let d = at - g.eye
+            g.yaw = atan2(-d.x, -d.z)
+            g.pitch = atan2(d.y, sqrt(d.x * d.x + d.z * d.z))
+        }
+        // Lever -> four copper wires -> lumen lamp.
+        g.world.setBlock(bx + 2, by, bz, "lever", record: false)
+        for i in 3...6 { g.world.setBlock(bx + i, by, bz, "copper_wire", record: false) }
+        g.world.setBlock(bx + 7, by, bz, "lumen_lamp", record: false)
+        XCTAssertEqual(g.world.lightAt(bx + 7, by, bz).block, 0, "an unpowered lumen lamp gives no light")
+        aim(SIMD3(Float(bx) + 2.5, Float(by) + 0.5, Float(bz) + 0.5))
+        XCTAssertTrue(g.useSelected(), "looking at a lever and using it flips the lever")
+        XCTAssertTrue(g.world.isPowered(bx + 7, by, bz), "copper wire carries power from the lever to the lamp")
+        XCTAssertGreaterThan(g.world.lightAt(bx + 7, by, bz).block, 0.9, "the powered lamp gives light 15")
+        XCTAssertTrue(g.useSelected())
+        XCTAssertFalse(g.world.isPowered(bx + 7, by, bz), "lever OFF turns the wired lamp off")
+        XCTAssertEqual(g.world.lightAt(bx + 7, by, bz).block, 0)
+        // Portal core: dark without the sigil, opens the realm with it.
+        g.world.setBlock(bx + 2, by, bz, "lumen_portal_core", record: false)
+        aim(SIMD3(Float(bx) + 2.5, Float(by) + 0.5, Float(bz) + 0.5))
+        XCTAssertFalse(g.useSelected(), "a portal core is dark without its sigil")
+        XCTAssertEqual(g.realm, "")
+        g.slots = Array(repeating: .empty, count: 37)
+        g.slots[0] = LFStack(key: "root_sigil", count: 1)
+        XCTAssertTrue(g.useSelected(), "using the portal core with the Root Sigil opens Lumen Deeps")
+        XCTAssertEqual(g.realm, "lumen_deeps")
+        XCTAssertEqual(g.count("root_sigil"), 0, "entering the realm consumes the sigil")
+        // Inside the realm a fresh core returns to the overworld spot by raycast.
+        let rx = Int(floor(g.pos.x)), ry = Int(floor(g.pos.y)), rz = Int(floor(g.pos.z))
+        for dx in 1...3 { for dy in 0...3 { for dz in -1...1 {
+            g.world.setBlock(rx + dx, ry + dy, rz + dz, "", record: false)
+        } } }
+        g.world.setBlock(rx + 2, ry, rz, "lumen_portal_core", record: false)
+        aim(SIMD3(Float(rx) + 2.5, Float(ry) + 0.5, Float(rz) + 0.5))
+        let spot = g.overworldReturn
+        XCTAssertTrue(g.useSelected(), "using the realm portal core returns to the overworld")
+        XCTAssertEqual(g.realm, "")
+        XCTAssertEqual(g.pos, spot)
+        // Staying in a realm and returning directly also works.
+        g.enterRealm("aether_sky")
+        XCTAssertEqual(g.realm, "aether_sky")
+        XCTAssertTrue(g.usePortalCore(realmKey: "aether_sky", unlockItem: "frost_sigil"))
+        XCTAssertEqual(g.realm, "")
+    }
+
+    func testCodeMadeSoundsAndGameSoundEvents() {
+        XCTAssertEqual(LFAudio.names, ["step", "break", "place", "hurt", "click"])
+        for n in LFAudio.names {
+            let d = LFAudio.wavData(n)
+            XCTAssertGreaterThan(d.count, 1000, "\(n) has samples")
+            XCTAssertEqual(String(data: d.prefix(4), encoding: .ascii), "RIFF")
+            XCTAssertEqual(String(data: d[d.startIndex + 8..<d.startIndex + 12], encoding: .ascii), "WAVE")
+        }
+        XCTAssertEqual(LFAudio.duration("step"), 0.07, accuracy: 0.005)
+        XCTAssertEqual(LFAudio.duration("break"), 0.18, accuracy: 0.005)
+        XCTAssertEqual(LFAudio.duration("music"), 8.0, accuracy: 0.01)
+        XCTAssertEqual(LFAudio.wavData("music").count, 44 + 2 * Int(8.0 * Double(LFAudio.rate)), "8 second 16-bit mono music loop")
+        // Game events queue sound names for the app model to play.
+        let g = LFGame(seed: 1337, avatar: LFAvatar(), fresh: true)
+        g.damage(2)
+        XCTAssertTrue(g.pendingSounds.contains("hurt"))
+        g.pendingSounds.removeAll()
+        // Flat test floor so the player surely walks on the ground.
+        let bx = Int(floor(g.pos.x)), by = Int(floor(g.pos.y)), bz = Int(floor(g.pos.z))
+        for dx in -4...4 { for dz in -6...2 {
+            g.world.setBlock(bx + dx, by - 1, bz + dz, "slate", record: false)
+            for dy in 0...4 { g.world.setBlock(bx + dx, by + dy, bz + dz, "", record: false) }
+        } }
+        g.pos = SIMD3(Float(bx) + 0.5, Float(by), Float(bz) + 0.5)
+        g.vel = .zero
+        g.yaw = 0
+        g.pendingSounds.removeAll()
+        var input = LFInput()
+        input.move = SIMD2(0, 1)
+        for _ in 0..<40 { g.update(dt: 1.0 / 60.0, input: input) }
+        XCTAssertTrue(g.pendingSounds.contains("step"), "walking on the ground queues step sounds")
+    }
+
     func testTinkerfolkJobsAndTrading() {
         let g = LFGame(seed: 4242, avatar: LFAvatar.load(), fresh: true)
         XCTAssertEqual(LFGame.tradeJobs, ["farmer", "fisher", "smith"])

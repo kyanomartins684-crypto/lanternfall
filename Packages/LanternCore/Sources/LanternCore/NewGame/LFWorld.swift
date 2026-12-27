@@ -65,6 +65,8 @@ public final class LFWorld: @unchecked Sendable {
     private var structCache: [Int: (kind: String, base: Int)] = [:]
     private var fortressRegion: LFChunkCoord?
     private var fortressScanned = false
+    /// Levers that are on. Copper wire carries their power to lumen lamps (same rules as Godot).
+    public var powerSources: Set<LFPosKey> = []
 
     public let airID: UInt8 = 0
     public let understoneID: UInt8
@@ -236,11 +238,68 @@ public final class LFWorld: @unchecked Sendable {
     }
 
     private func updateLightList(_ c: LFChunkCoord, _ wx: Int, _ wy: Int, _ wz: Int, _ key: String) {
-        let lvl = data.block(key)?.light ?? 0
+        var lvl = data.block(key)?.light ?? 0
+        if key == "lumen_lamp" && !isPowered(wx, wy, wz) { lvl = 0 }
         var arr = lights[c] ?? []
         arr.removeAll { $0.x == wx && $0.y == wy && $0.z == wz }
         if lvl > 0 { arr.append(LFLight(x: wx, y: wy, z: wz, level: lvl)) }
         lights[c] = arr
+    }
+
+    // MARK: Wiring: lever + copper wire -> lumen lamp
+
+    private static let wireDirs: [(Int, Int, Int)] = [(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)]
+
+    /// A lamp is powered when copper wire links it (up to 64 wire blocks) to a lever that is on.
+    public func isPowered(_ wx: Int, _ wy: Int, _ wz: Int) -> Bool {
+        if powerSources.isEmpty { return false }
+        for (dx, dy, dz) in LFWorld.wireDirs {
+            if powerSources.contains(LFPosKey(x: wx + dx, y: wy + dy, z: wz + dz)) { return true }
+        }
+        var seen: Set<LFPosKey> = [LFPosKey(x: wx, y: wy, z: wz)]
+        var queue: [(Int, Int, Int)] = []
+        for (dx, dy, dz) in LFWorld.wireDirs {
+            let nx = wx + dx, ny = wy + dy, nz = wz + dz
+            let k = LFPosKey(x: nx, y: ny, z: nz)
+            if !seen.contains(k) && getKey(nx, ny, nz) == "copper_wire" {
+                seen.insert(k); queue.append((nx, ny, nz))
+            }
+        }
+        var steps = 0
+        var head = 0
+        while head < queue.count && steps < 64 {
+            steps += 1
+            let cell = queue[head]; head += 1
+            for (dx, dy, dz) in LFWorld.wireDirs {
+                let nx = cell.0 + dx, ny = cell.1 + dy, nz = cell.2 + dz
+                if powerSources.contains(LFPosKey(x: nx, y: ny, z: nz)) { return true }
+                let k = LFPosKey(x: nx, y: ny, z: nz)
+                if !seen.contains(k) && getKey(nx, ny, nz) == "copper_wire" {
+                    seen.insert(k); queue.append((nx, ny, nz))
+                }
+            }
+        }
+        return false
+    }
+
+    /// Flips a lever and refreshes lamps near it. Returns the new lever state.
+    @discardableResult
+    public func toggleLever(_ x: Int, _ y: Int, _ z: Int) -> Bool {
+        let pos = LFPosKey(x: x, y: y, z: z)
+        let on: Bool
+        if powerSources.contains(pos) { powerSources.remove(pos); on = false }
+        else { powerSources.insert(pos); on = true }
+        for lx in (x - 14)...(x + 14) {
+            for ly in max(0, y - 6)...min(LFWorld.height - 1, y + 6) {
+                for lz in (z - 14)...(z + 14) where getKey(lx, ly, lz) == "lumen_lamp" {
+                    let c = LFChunkCoord(x: lx >> 4, z: lz >> 4)
+                    ensureChunk(c)
+                    updateLightList(c, lx, ly, lz, "lumen_lamp")
+                    markDirty(c, lx, ly, lz)
+                }
+            }
+        }
+        return on
     }
 
     private func markDirty(_ c: LFChunkCoord, _ wx: Int, _ wy: Int, _ wz: Int) {
@@ -576,6 +635,7 @@ public final class LFWorld: @unchecked Sendable {
         dirty.removeAll()
         lights.removeAll()
         structCache.removeAll()
+        powerSources.removeAll()
         realm = newRealm
     }
 
@@ -679,6 +739,7 @@ public final class LFWorld: @unchecked Sendable {
         }
         var sky = 15
         if wy < h { sky = max(2, 15 - (h - wy) * 4) }
+        if realm == "lumen_deeps" { sky = 4 }
         var best = 0
         for dx in -1...1 {
             for dz in -1...1 {

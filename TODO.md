@@ -1,5 +1,14 @@
 # Run 7 (December 27, step-by-step brief: steps 1-10 done/checked, 11-15 partly)
 
+# Run 9 (December 27, Swift parity follow-up)
+
+- Swift portal cores: `LFGame.useSelected()` raycasts the looked-at block first. A lever flips; a portal core with the realm sigil (`root_sigil` for Lumen Deeps, `frost_sigil` for Aether Sky) opens the realm and consumes the sigil; any core inside a realm returns to the overworld spot. Falling out of Aether Sky puts the player back on the spawn island with 4 damage. Test: `testLeverWireLampAndPortalCoreByRaycast`.
+- Swift wiring: `LFWorld.powerSources`, `isPowered` (copper wire up to 64 blocks), `toggleLever`; lumen lamps give light only when powered; Lumen Deeps sky light is 4, same as Godot. Same rules as Godot.
+- Swift app audio: new `LFAudio.swift` builds the same five 16-bit WAV sounds (step, break, place, hurt, click) and the 8 second music loop in code. `LFAppModel` plays game events (`LFGame.pendingSounds`), clicks on menus, starts and loops the music, and has music on/off + music volume. Test: `testCodeMadeSoundsAndGameSoundEvents`.
+- Swift carved-wood title menu (`LFTitleView`, `LFTitleBoard`): plank board with carved LANTERNFALL letters and Play / Multiplayer (says only single-player is ready) / Character (explorer editor) / Settings (look sensitivity, music on/off, music volume) / Quit. Not done: the Swift title still sits over a gradient, not the slowly turning world; the Swift title screen was not viewed on screen in this turn.
+- Checks: `swift test --package-path Packages/LanternCore` 45 tests, 0 failures; Mac build `xcodebuild -project Lanternfall.xcodeproj -scheme Lanternfall -configuration Debug -destination 'platform=macOS' -derivedDataPath /tmp/lf_dd_mac CODE_SIGNING_ALLOWED=NO CODE_SIGN_IDENTITY="" build` -> BUILD SUCCEEDED (Lanternfall.app built). iOS simulator build not run in this turn. Godot code was not changed and its tests were not re-run.
+- Still open from the brief: Swift in-game settings and realm HUD/boss health bar, turning-world title background in Swift, Workbench 3x3 grid, paper tips, sky colours/stars/two moons/seasons/snow, other structures, remaining wiring machines (push button, pressure plate, piston, timer box, blast keg, rails, boats), real multiplayer, phone run, CHECKLIST ticks unchanged (46 ticked / 355 open).
+
 # Run 8 (December 27, steps 11-15 follow-up)
 
 - Step 11 done: Tinkerfolk villagers get a job (farmer straw cape, fisher net sash, smith leather bib) with role colours in Godot and Swift; trading opens near a villager or with T (three jobs x four barter trades, same tables in `GState.TRADES` and `LFGame.trades`, Swift panel `LFTradePanel`).

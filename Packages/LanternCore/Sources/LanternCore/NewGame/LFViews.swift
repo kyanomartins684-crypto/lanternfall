@@ -225,9 +225,84 @@ public struct LFGameRootView: View {
     }
 }
 
+/// Original carved-wood title board: pixel-art letters cut into a plank board (same art as Godot).
+struct LFTitleBoard: View {
+    static let glyphs: [Character: [String]] = [
+        "L": ["X....", "X....", "X....", "X....", "X....", "X....", "XXXXX"],
+        "A": [".XXX.", "X...X", "X...X", "XXXXX", "X...X", "X...X", "X...X"],
+        "N": ["X...X", "XX..X", "X.X.X", "X.X.X", "X..XX", "X...X", "X...X"],
+        "T": ["XXXXX", "..X..", "..X..", "..X..", "..X..", "..X..", "..X.."],
+        "E": ["XXXXX", "X....", "X....", "XXXX.", "X....", "X....", "XXXXX"],
+        "R": ["XXXX.", "X...X", "X...X", "XXXX.", "X.X..", "X..X.", "X...X"],
+        "F": ["XXXXX", "X....", "X....", "XXXX.", "X....", "X....", "X...."],
+    ]
+
+    var body: some View {
+        Canvas { ctx, size in
+            let s = size.width / 660.0
+            func rect(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat, _ c: Color) {
+                ctx.fill(Path(CGRect(x: x * s, y: y * s, width: w * s, height: h * s)), with: .color(c))
+            }
+            rect(0, 0, 660, 150, Color(red: 0.17, green: 0.10, blue: 0.05))
+            rect(4, 4, 652, 142, Color(red: 0.45, green: 0.29, blue: 0.15))
+            for row in 0..<4 {
+                let y = 8 + CGFloat(row) * 134.0 / 4.0
+                rect(4, y, 652, 2, Color(red: 0.30, green: 0.19, blue: 0.10))
+                rect(4, y + 2, 652, 2, Color(red: 0.55, green: 0.37, blue: 0.20))
+            }
+            // Wood grain streaks with the same seed as the Godot title board.
+            var st: UInt64 = 77
+            func rnd() -> CGFloat {
+                st = st &* 6364136223846793005 &+ 1442695040888963407
+                return CGFloat(st >> 40) / CGFloat(1 << 24)
+            }
+            for _ in 0..<26 {
+                let gx = 12 + rnd() * (660 - 72)
+                let gy = 10 + rnd() * 128
+                rect(gx, gy, 18 + rnd() * 32, 2, Color(red: 0.38, green: 0.24, blue: 0.12).opacity(0.6))
+            }
+            let word = Array("LANTERNFALL")
+            let px: CGFloat = 9
+            let letterW = 5 * px + px * 1.2
+            let total = letterW * CGFloat(word.count) - px * 1.2
+            let x0 = (660 - total) / 2
+            let y0 = (150 - 7 * px) / 2
+            for (li, ch) in word.enumerated() {
+                guard let rows = LFTitleBoard.glyphs[ch] else { continue }
+                for (ry, line) in rows.enumerated() {
+                    for (cx, c) in line.enumerated() where c == "X" {
+                        let rx = x0 + CGFloat(li) * letterW + CGFloat(cx) * px
+                        let ry2 = y0 + CGFloat(ry) * px
+                        rect(rx, ry2 + 3, px, px, Color(red: 0.16, green: 0.09, blue: 0.04))
+                        rect(rx, ry2, px, px, Color(red: 0.87, green: 0.68, blue: 0.37))
+                        rect(rx, ry2, px, 2.5, Color(red: 0.97, green: 0.86, blue: 0.62))
+                        rect(rx, ry2 + px - 2, px, 2, Color(red: 0.64, green: 0.43, blue: 0.21))
+                    }
+                }
+            }
+        }
+        .aspectRatio(660.0 / 150.0, contentMode: .fit)
+    }
+}
+
+struct LFTitleMenuButton: View {
+    let title: String
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            Text(title).font(.system(size: 17, weight: .bold, design: .monospaced)).foregroundStyle(.white)
+                .frame(maxWidth: .infinity).padding(.vertical, 12)
+                .background(Color(red: 0.42, green: 0.42, blue: 0.42).opacity(0.92))
+                .clipShape(RoundedRectangle(cornerRadius: 4))
+                .overlay(RoundedRectangle(cornerRadius: 4).stroke(Color(red: 0.08, green: 0.08, blue: 0.08), lineWidth: 3))
+        }.buttonStyle(.plain)
+    }
+}
+
 public struct LFTitleView: View {
     @ObservedObject var model: LFAppModel
     private let data = LFData.shared
+    @State private var sub: String? = nil
 
     public init(model: LFAppModel) { self.model = model }
 
@@ -236,30 +311,62 @@ public struct LFTitleView: View {
             LinearGradient(colors: [Color(lf: data.biomes[0].fogDay), Color(lf: data.biomes[6].colour).opacity(0.8), Color(red: 0.05, green: 0.08, blue: 0.1)],
                            startPoint: .top, endPoint: .bottom).ignoresSafeArea()
             ScrollView {
-                VStack(spacing: 18) {
-                    Text("LANTERNFALL").font(.system(size: 44, weight: .heavy, design: .rounded)).foregroundStyle(.white)
-                        .shadow(radius: 6)
-                    Text("Swift + Metal version · same world as the Godot version · data from LanternfallShared JSON")
-                        .font(.footnote).foregroundStyle(.white.opacity(0.85)).multilineTextAlignment(.center)
-                    HStack(spacing: 14) {
-                        LFAvatarPortrait(model.avatar.resolve()).frame(width: 76, height: 76)
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("Your explorer").font(.headline).foregroundStyle(.white)
-                            Text(LFAvatar.hairStyleNames[model.avatar.resolve().hairStyle] + " hair · " + data.avatarPalette.hair[min(model.avatar.hair, data.avatarPalette.hair.count - 1)].name + " tone")
-                                .font(.caption).foregroundStyle(.white.opacity(0.85))
-                        }
-                    }
-                    .padding(12).background(.black.opacity(0.3)).clipShape(RoundedRectangle(cornerRadius: 12))
+                VStack(spacing: 12) {
+                    LFTitleBoard()
+                        .frame(maxWidth: 620)
+                        .clipShape(RoundedRectangle(cornerRadius: 6))
+                        .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color(red: 0.17, green: 0.10, blue: 0.05), lineWidth: 4))
+                    Text("A lantern-lit voxel adventure")
+                        .font(.system(.subheadline, design: .monospaced).bold())
+                        .foregroundStyle(Color(red: 0.95, green: 0.86, blue: 0.66))
                     VStack(spacing: 10) {
-                        LFBigButton(title: "New World", color: Color(lf: data.biomes[5].colour)) { model.newGame() }
-                        if model.hasSave {
-                            LFBigButton(title: "Continue", color: Color(lf: data.biomes[1].colour)) { model.continueGame() }
+                        LFTitleMenuButton(title: "Play") {
+                            model.playClick()
+                            if model.hasSave { model.continueGame() } else { model.newGame() }
                         }
-                        LFBigButton(title: "Avatar Editor", color: Color(lf: data.biomes[3].colour)) { model.panel = .avatar }
+                        LFTitleMenuButton(title: "Multiplayer") { model.playClick(); sub = sub == "multiplayer" ? nil : "multiplayer" }
+                        LFTitleMenuButton(title: "Character") { model.playClick(); sub = sub == "character" ? nil : "character" }
+                        LFTitleMenuButton(title: "Settings") { model.playClick(); sub = sub == "settings" ? nil : "settings" }
+                        LFTitleMenuButton(title: "Quit") { model.playClick(); model.quitApp() }
                     }.frame(maxWidth: 340)
-                    if model.panel == .avatar {
-                        LFAvatarEditor(model: model, onDone: { model.panel = .none })
-                            .frame(maxWidth: 520)
+                    if sub == "multiplayer" {
+                        Text("Online play and split-screen co-op are not ready in this build.\nThis build is single-player only: your world saves on this device.")
+                            .font(.callout).foregroundStyle(.white).multilineTextAlignment(.center)
+                            .padding(14).frame(maxWidth: 460)
+                            .background(Color(red: 0.25, green: 0.17, blue: 0.10).opacity(0.95))
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color(red: 0.07, green: 0.045, blue: 0.03), lineWidth: 3))
+                    }
+                    if sub == "character" {
+                        VStack(spacing: 10) {
+                            HStack(spacing: 14) {
+                                LFAvatarPortrait(model.avatar.resolve()).frame(width: 76, height: 76)
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text("Your explorer").font(.headline).foregroundStyle(.white)
+                                    Text(LFAvatar.hairStyleNames[model.avatar.resolve().hairStyle] + " hair").font(.caption).foregroundStyle(.white.opacity(0.85))
+                                }
+                            }
+                            LFAvatarEditor(model: model, onDone: { sub = nil }).frame(maxWidth: 520)
+                        }
+                        .padding(14)
+                        .background(Color(red: 0.14, green: 0.10, blue: 0.07).opacity(0.9))
+                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color(red: 0.07, green: 0.045, blue: 0.03), lineWidth: 3))
+                    }
+                    if sub == "settings" {
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text("Look sensitivity").font(.caption.bold()).foregroundStyle(.white)
+                            Slider(value: Binding(get: { Double(model.lookSensitivity) }, set: { model.lookSensitivity = Float($0) }), in: 0.0015...0.009)
+                            Toggle("Music", isOn: Binding(get: { model.musicOn }, set: { model.musicOn = $0; model.applyAudioSettings() }))
+                                .foregroundStyle(.white)
+                            Text("Music volume").font(.caption.bold()).foregroundStyle(.white)
+                            Slider(value: Binding(get: { Double(model.musicVolume) }, set: { model.musicVolume = Float($0); model.applyAudioSettings() }), in: 0...0.6)
+                            Text("Sounds: step, break, place, hurt and menu click are made in code.").font(.caption2).foregroundStyle(.white.opacity(0.7))
+                        }
+                        .padding(14).frame(maxWidth: 460)
+                        .background(Color(red: 0.25, green: 0.17, blue: 0.10).opacity(0.95))
+                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color(red: 0.07, green: 0.045, blue: 0.03), lineWidth: 3))
                     }
                     Text("\(data.blocks.count) blocks · \(data.items.count) items · \(data.recipes.count) recipes · \(data.mobs.count) mobs · \(data.biomes.count) biomes")
                         .font(.caption2).foregroundStyle(.white.opacity(0.75))
