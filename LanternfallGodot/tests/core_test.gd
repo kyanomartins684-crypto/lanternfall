@@ -119,6 +119,22 @@ func _run() -> void:
 	w1.ensure_chunk(Vector2i(0, 0))
 	w1.set_block(3, 80, 3, "torch")
 	check(w1.get_block_key(3, 80, 3) == "torch", "set_block and get_block_key work")
+	# step 7: caves and ores exist underground
+	var cave_air := 0
+	var ore_blocks := 0
+	var c2: PackedByteArray = w1.chunks[Vector2i(0, 0)]
+	var h2: PackedInt32Array = w1._hmap[Vector2i(0, 0)]
+	for lz in 16:
+		for lx in 16:
+			var hh: int = h2[lz * 16 + lx]
+			for y in range(3, mini(hh - 6, 100)):
+				var bid: int = c2[(y * 16 + lz) * 16 + lx]
+				if bid == 0:
+					cave_air += 1
+				elif w1.id_key(bid).ends_with("_ore"):
+					ore_blocks += 1
+	check(cave_air > 0, "caves are carved under the surface (air=%d)" % cave_air)
+	check(ore_blocks > 0, "ore blocks generate underground (ores=%d)" % ore_blocks)
 	check(w1.changes_list().size() == 1, "changed block recorded for saving")
 	var hit: Dictionary = w1.raycast(Vector3(3.5, 84.0, 3.5), Vector3(0, -1, 0), 8.0)
 	check(not hit.is_empty() and int(hit["hit"].y) == 80, "raycast finds placed torch block")

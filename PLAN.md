@@ -86,7 +86,7 @@ Status notes show where the existing Lanternfall build already stands. Each step
 ### Step 7: Endless terrain, biomes, caves and ores
 - Layered noise height, temperature, moisture; 8 biomes with blended borders; caves, tunnels, ravines; ores rarer with depth; rivers; background threads; save only changed chunks; same seed = same world in both versions.
 - Test: 16-point seed vector matches in Godot and Swift; all 8 biomes appear; caves and ores present.
-- Status: seeded terrain and biomes exist in both; caves, ores and background threads still open.
+- Status: checked in this turn. Both versions generate the same seeded endless terrain (16x16x256 chunk streaming), 8 blended biomes, 3D-noise caves and depth-gated ores; Godot `core_test.gd` now checks caves and ore blocks in a chunk, Swift `LFNewGameTests` checks all 8 biomes and caves. Seed vector matches in both (16 points). Background-thread meshing and ravines/rivers are still open.
 
 ### Step 8: Character model and animations
 - Explorer about 1.8 blocks tall: larger head, short hooded cloak, belt satchel, gloves, boots; default colours teal #1F8A8A, tan #C9A063, brown #5A3B28; skin tone, hair, eyes and clothing colours; armor on the body; held item in hand.
