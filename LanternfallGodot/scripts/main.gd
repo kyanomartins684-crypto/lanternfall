@@ -44,6 +44,12 @@ var sun_mesh: MeshInstance3D = null
 var cloud_root: Node3D = null
 var cloud_time := 0.0
 var particles: Array = []        # block break particles {node,t,life,vel}
+var _crack_mi: MeshInstance3D = null
+var _crack_stage := -1
+var _crack_cell := Vector3i.ZERO
+# 8-stage crack overlay: 8 dark line pieces in face coordinates (u, v, du, dv).
+const CRACK_SEGS := [[0.20, 0.36, 0.22, 0.08], [0.36, 0.44, 0.08, 0.18], [0.44, 0.48, 0.22, 0.08], [0.62, 0.40, 0.08, 0.18],
+	[0.66, 0.24, 0.18, 0.08], [0.26, 0.62, 0.22, 0.08], [0.50, 0.66, 0.08, 0.18], [0.58, 0.76, 0.24, 0.08]]
 
 func _ready() -> void:
 	is_mobile = OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()
@@ -70,6 +76,7 @@ func _ready() -> void:
 	env_node.environment = env
 	add_child(env_node)
 	_build_sky()
+	_build_crack_overlay()
 	# state, player, UI
 	state = GState.new()
 	player = GPlayer.new()
@@ -308,6 +315,7 @@ func _process(delta: float) -> void:
 	else:
 		mining_progress = 0.0
 		mining_key = ""
+		_set_crack_overlay(Vector3i.ZERO, 0)
 	# world streaming
 	world.update_around(player.global_position, 1 if is_mobile else 2)
 	_tick_mobs(delta)
@@ -701,11 +709,72 @@ func _tool_factor(block_key: String, hand: String) -> float:
 		return 1.0 / (1.0 + 0.6 * float(info.get("tier", 1)))
 	return 1.8
 
+func _build_crack_overlay() -> void:
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color(0.05, 0.045, 0.04, 0.92)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_crack_mi = MeshInstance3D.new()
+	_crack_mi.name = "CrackOverlay"
+	_crack_mi.material_override = mat
+	_crack_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_crack_mi.visible = false
+	add_child(_crack_mi)
+
+func _crack_add_quad(verts: PackedVector3Array, inds: PackedInt32Array, base: Vector3, d1: Vector3, d2: Vector3) -> void:
+	var b := verts.size()
+	verts.append(base)
+	verts.append(base + d1)
+	verts.append(base + d1 + d2)
+	verts.append(base + d2)
+	inds.append_array([b, b + 1, b + 2, b, b + 2, b + 3])
+
+## Shows the crack overlay on `cell` up to `stage` (0 = hidden, 1..8 = line pieces shown).
+func _set_crack_overlay(cell: Vector3i, stage: int) -> void:
+	if _crack_mi == null:
+		return
+	if stage <= 0:
+		if _crack_mi.visible:
+			_crack_mi.visible = false
+		_crack_stage = -1
+		return
+	stage = clampi(stage, 1, 8)
+	if _crack_mi.visible and _crack_stage == stage and _crack_cell == cell:
+		return
+	_crack_stage = stage
+	_crack_cell = cell
+	var verts := PackedVector3Array()
+	var inds := PackedInt32Array()
+	var eps := 0.006
+	var o := Vector3(cell)
+	for i in stage:
+		var s: Array = CRACK_SEGS[i]
+		var u0 := float(s[0])
+		var v0 := float(s[1])
+		var du := float(s[2])
+		var dv := float(s[3])
+		_crack_add_quad(verts, inds, o + Vector3(u0, 1.0 + eps, v0), Vector3(du, 0, 0), Vector3(0, 0, dv))
+		_crack_add_quad(verts, inds, o + Vector3(u0, -eps, v0), Vector3(du, 0, 0), Vector3(0, 0, dv))
+		_crack_add_quad(verts, inds, o + Vector3(1.0 + eps, v0, u0), Vector3(0, dv, 0), Vector3(0, 0, du))
+		_crack_add_quad(verts, inds, o + Vector3(-eps, v0, u0), Vector3(0, dv, 0), Vector3(0, 0, du))
+		_crack_add_quad(verts, inds, o + Vector3(u0, v0, 1.0 + eps), Vector3(du, 0, 0), Vector3(0, dv, 0))
+		_crack_add_quad(verts, inds, o + Vector3(u0, v0, -eps), Vector3(du, 0, 0), Vector3(0, dv, 0))
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_INDEX] = inds
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	_crack_mi.mesh = mesh
+	_crack_mi.visible = true
+
 func _do_mine(dt: float) -> void:
 	var hit: Dictionary = world.raycast(player.eye_position(), player.look_dir(), 7.0)
 	if hit.is_empty():
 		mining_progress = 0.0
 		mining_key = ""
+		_set_crack_overlay(Vector3i.ZERO, 0)
 		return
 	var pos: Vector3i = hit["hit"]
 	var key: String = hit["key"]
@@ -715,6 +784,7 @@ func _do_mine(dt: float) -> void:
 		if hard == "unbreakable":
 			mining_key = key
 			mining_progress = 0.0
+			_set_crack_overlay(Vector3i.ZERO, 0)
 			ui.set_target_text(GData.name_of(key) + " (cannot break)")
 			return
 		hard = 50.0
@@ -730,6 +800,7 @@ func _do_mine(dt: float) -> void:
 	mining_progress += dt / t
 	if int(mining_progress * 8.0) != int((mining_progress - dt / t) * 8.0):
 		player.swing = 0.2
+	_set_crack_overlay(mining_pos, clampi(int(mining_progress * 8.0) + 1, 1, 8))
 	if mining_progress >= 1.0:
 		world.set_block(pos.x, pos.y, pos.z, "air", true)
 		_spawn_break_particles(Vector3(pos.x + 0.5, pos.y + 0.5, pos.z + 0.5), key)
@@ -739,6 +810,7 @@ func _do_mine(dt: float) -> void:
 		mining_progress = 0.0
 		mining_key = ""
 		mining_pos = Vector3i(99999, 0, 99999)
+		_set_crack_overlay(Vector3i.ZERO, 0)
 		if not state.is_creative():
 			state.hunger = maxf(0.0, state.hunger - 0.25)
 			state.stamina = maxf(0.0, state.stamina - 4.0)

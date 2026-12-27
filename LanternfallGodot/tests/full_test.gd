@@ -545,4 +545,13 @@ func _test_main() -> void:
 	await process_frame
 	await process_frame
 	check(main.ui.info_label.text.find("FPS") >= 0 and main.ui.info_label.text.find("chunks") >= 0, "debug screen shows FPS, position, biome and chunk count")
+	# step 6: 8-stage crack overlay (each stage adds 6 faces x 4 vertices = 24)
+	main._set_crack_overlay(Vector3i(2, 2, 2), 1)
+	var cr: MeshInstance3D = main._crack_mi
+	var cv1: int = (cr.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	main._set_crack_overlay(Vector3i(2, 2, 2), 8)
+	var cv8: int = (cr.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	check(cr.visible and cv1 == 24 and cv8 == 192, "crack overlay has 8 stages (stage 1: %d verts, stage 8: %d verts)" % [cv1, cv8])
+	main._set_crack_overlay(Vector3i.ZERO, 0)
+	check(not cr.visible, "crack overlay hides when mining stops")
 	main.queue_free()

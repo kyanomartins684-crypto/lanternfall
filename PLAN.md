@@ -81,7 +81,7 @@ Status notes show where the existing Lanternfall build already stands. Each step
 ### Step 6: Mining and placing with crack stages
 - Raycast target, 8 crack stages drawn over the block, break time from hardness and tool tier, drops from the data, place with the right stack count and collision checks, break particles.
 - Test: every block can be placed, broken and obtained in a scripted check.
-- Status: mining and placing exist; crack stages not built.
+- Status: done in this turn. Mining and placing were in place. New: an 8-stage dark crack overlay grows over all 6 faces of the mined block in Godot (`main.gd` `_set_crack_overlay`) and Swift (`LFRenderer.buildEntities`); it hides when mining stops or the target changes. Godot `full_test.gd` 102 checks OK (stage 1: 24 verts, stage 8: 192 verts, hides when idle); Swift `swift test` 40 tests, 0 failures.
 
 ### Step 7: Endless terrain, biomes, caves and ores
 - Layered noise height, temperature, moisture; 8 biomes with blended borders; caves, tunnels, ravines; ores rarer with depth; rivers; background threads; save only changed chunks; same seed = same world in both versions.

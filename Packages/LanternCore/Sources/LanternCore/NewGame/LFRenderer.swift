@@ -567,7 +567,30 @@ public final class LFRenderer: NSObject, MTKViewDelegate {
                       color: LFColor(r: 1, g: 1, b: 1, a: 1), uv: white, spin: 0, light: skyLight)
         }
         if let hit = g.target, g.mineProgress > 0 {
-            appendWireBox(min: SIMD3(Float(hit.x), Float(hit.y), Float(hit.z)), light: light)
+            // 8-stage crack overlay: dark line pieces grow over all faces of the mined block.
+            let stage = min(7, max(0, Int(g.mineProgress * 8)))
+            let origin = SIMD3(Float(hit.x), Float(hit.y), Float(hit.z))
+            let dark = LFColor(r: 0.04, g: 0.035, b: 0.03, a: 1)
+            let segs: [(Float, Float, Float, Float)] = [
+                (0.20, 0.36, 0.22, 0.08), (0.36, 0.44, 0.08, 0.18), (0.44, 0.48, 0.22, 0.08), (0.62, 0.40, 0.08, 0.18),
+                (0.66, 0.24, 0.18, 0.08), (0.26, 0.62, 0.22, 0.08), (0.50, 0.66, 0.08, 0.18), (0.58, 0.76, 0.24, 0.08)
+            ]
+            let eps: Float = 0.006
+            let t: Float = 0.01
+            for i in 0...stage {
+                let s = segs[i]
+                let cu = s.0 + s.2 * 0.5
+                let cv = s.1 + s.3 * 0.5
+                // top and bottom faces: u -> x, v -> z
+                appendBox(center: origin + SIMD3(cu, 1 + eps, cv), size: SIMD3(s.2, t, s.3), color: dark, uv: white, spin: 0, light: skyLight)
+                appendBox(center: origin + SIMD3(cu, -eps, cv), size: SIMD3(s.2, t, s.3), color: dark, uv: white, spin: 0, light: skyLight)
+                // +X and -X faces: u -> z, v -> y
+                appendBox(center: origin + SIMD3(1 + eps, cv, cu), size: SIMD3(t, s.3, s.2), color: dark, uv: white, spin: 0, light: skyLight)
+                appendBox(center: origin + SIMD3(-eps, cv, cu), size: SIMD3(t, s.3, s.2), color: dark, uv: white, spin: 0, light: skyLight)
+                // +Z and -Z faces: u -> x, v -> y
+                appendBox(center: origin + SIMD3(cu, cv, 1 + eps), size: SIMD3(s.2, s.3, t), color: dark, uv: white, spin: 0, light: skyLight)
+                appendBox(center: origin + SIMD3(cu, cv, -eps), size: SIMD3(s.2, s.3, t), color: dark, uv: white, spin: 0, light: skyLight)
+            }
         }
         _ = white
         let vCount = entityVerts.count
