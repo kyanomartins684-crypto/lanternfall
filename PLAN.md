@@ -92,13 +92,13 @@ Status notes show where the existing Lanternfall build already stands. Each step
 - Explorer about 1.8 blocks tall: larger head, short hooded cloak, belt satchel, gloves, boots; default colours teal #1F8A8A, tan #C9A063, brown #5A3B28; skin tone, hair, eyes and clothing colours; armor on the body; held item in hand.
 - Part pivots at joints; code keyframes with smooth blending: idle breathing, blink, walk (arms/legs 35 degrees, 0.8 s), sprint lean (55 degrees, 0.5 s), jump, land squash, swim, climb, glide, sneak, mine, place, attack, bow draw, eat, hurt, faint.
 - Test: pose and timing checks in both versions.
-- Status: Explorer model exists; confirm all animations in both.
+- Status: checked in this turn. Explorer model exists in both: about 1.8 blocks tall, larger head, hooded cloak, belt satchel, gloves, boots, default teal #1F8A8A / tan #C9A063 / brown #5A3B28, armour recolours on the body and the held item shows in the right hand. Godot `player.gd` animates idle breathing, walk 35 deg at 0.8 s, sprint 55 deg at 0.5 s, jump, land squash, sneak, swim, swing, eat, bow, hurt and faint; Swift `LFAvatarGeometry` draws the same avatar with walk and swing states. Climb and glide poses and a blink are still open.
 
 ### Step 9: Belt, satchel, crafting and Kiln
 - HUD belt of 7 quick slots (curved). Satchel screen: leather and parchment style, rotating character on the right, gear slots around it, 6x5 bag grid with category tabs, 2x2 craft area (Workbench 3x3), drag, split, quick move, search, recipe book.
 - Kiln (smelting and cooking), plus the other stations from the data: anvil, loom, stew cauldron, flask stand (brewing), rune altar (enchanting).
 - Test: all 260 recipes craftable with inputs in both versions; inventory slot, tab, split, quick-move and search checks.
-- Status: crafting and stations exist; the 7-slot belt and satchel layout from the brief are not built yet.
+- Status: done for the main layout in this turn. Slots are now 7 quick belt (indices 30..36) + 6x5 satchel bag (0..29) = 37 slots in both Godot (`GState`) and Swift (`LFGame`), stack order belt first. HUD belt is a curved row of 7 slots (end slots 10 px lower) in Godot and Swift; keys 1-7 and mouse wheel select it. Godot satchel screen: leather-brown frame, category tabs (All, Blocks, Items, Food, Tools, Armor, Materials), 6x5 bag grid, 2x2 craft area (tap a bag item then a cell; hand recipes craft), Explorer art with gear slots (hood, coat, leggings, boots, off hand), 7-slot belt row, action buttons. Swift satchel panel: 6x5 bag grid + 7-slot belt row. Tests: Godot `full_test.gd` 102 checks OK, `ui_smoke.gd` OK; Swift 40 tests OK. Proof: `screenshots/step9_godot_belt.png`. Still open: rotating 3D character in the panel, 3x3 Workbench grid (the recipe book still lists all recipes), drag-and-drop, search field, Kiln cooking UI beyond recipes.
 
 ### Step 10: Health, food, stamina and day/night
 - Health 20, hunger 20, stamina 100; round health ring with stamina arc; lantern food meter; air bubbles and armor only when needed; hunger drain, regen above 16 hunger, starvation, drowning after 15 s, defeat drop for 10 min, difficulty settings.
