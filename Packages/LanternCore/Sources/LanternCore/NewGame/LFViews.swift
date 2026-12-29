@@ -221,6 +221,7 @@ public struct LFGameRootView: View {
             }
         }
         .background(Color.black)
+        .environment(\.lfTextScale, CGFloat(model.settings.textScale))
         .onAppear { model.start() }
     }
 }
@@ -290,7 +291,8 @@ struct LFTitleMenuButton: View {
     let action: () -> Void
     var body: some View {
         Button(action: action) {
-            Text(title).font(.system(size: 17, weight: .bold, design: .monospaced)).foregroundStyle(.white)
+            Text(title).lfFont(10).foregroundStyle(.white)
+                .shadow(color: .black.opacity(0.6), radius: 0, x: 1, y: 1)
                 .frame(maxWidth: .infinity).padding(.vertical, 12)
                 .background(Color(red: 0.42, green: 0.42, blue: 0.42).opacity(0.92))
                 .clipShape(RoundedRectangle(cornerRadius: 4))
@@ -323,7 +325,7 @@ public struct LFTitleView: View {
                         .clipShape(RoundedRectangle(cornerRadius: 6))
                         .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color(red: 0.17, green: 0.10, blue: 0.05), lineWidth: 4))
                     Text("A lantern-lit voxel adventure")
-                        .font(.system(.subheadline, design: .monospaced).bold())
+                        .lfFont(8)
                         .foregroundStyle(Color(red: 0.95, green: 0.86, blue: 0.66))
                     VStack(spacing: 10) {
                         LFTitleMenuButton(title: "Play") {
@@ -337,7 +339,7 @@ public struct LFTitleView: View {
                     }.frame(maxWidth: 340)
                     if sub == "multiplayer" {
                         Text("Online play and split-screen co-op are not ready in this build.\nThis build is single-player only: your world saves on this device.")
-                            .font(.callout).foregroundStyle(.white).multilineTextAlignment(.center)
+                            .lfFont(8).foregroundStyle(.white).multilineTextAlignment(.center)
                             .padding(14).frame(maxWidth: 460)
                             .background(Color(red: 0.25, green: 0.17, blue: 0.10).opacity(0.95))
                             .clipShape(RoundedRectangle(cornerRadius: 12))
@@ -348,8 +350,8 @@ public struct LFTitleView: View {
                             HStack(spacing: 14) {
                                 LFAvatarPortrait(model.avatar.resolve()).frame(width: 76, height: 76)
                                 VStack(alignment: .leading, spacing: 4) {
-                                    Text("Your explorer").font(.headline).foregroundStyle(.white)
-                                    Text(LFAvatar.hairStyleNames[model.avatar.resolve().hairStyle] + " hair").font(.caption).foregroundStyle(.white.opacity(0.85))
+                                    Text("Your explorer").lfFont(10).foregroundStyle(.white)
+                                    Text(LFAvatar.hairStyleNames[model.avatar.resolve().hairStyle] + " hair").lfFont(7).foregroundStyle(.white.opacity(0.85))
                                 }
                             }
                             LFAvatarEditor(model: model, onDone: { sub = nil }).frame(maxWidth: 520)
@@ -360,24 +362,16 @@ public struct LFTitleView: View {
                         .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color(red: 0.07, green: 0.045, blue: 0.03), lineWidth: 3))
                     }
                     if sub == "settings" {
-                        VStack(alignment: .leading, spacing: 10) {
-                            Text("Look sensitivity").font(.caption.bold()).foregroundStyle(.white)
-                            Slider(value: Binding(get: { Double(model.lookSensitivity) }, set: { model.lookSensitivity = Float($0) }), in: 0.0015...0.009)
-                            Toggle("Music", isOn: Binding(get: { model.musicOn }, set: { model.musicOn = $0; model.applyAudioSettings() }))
-                                .foregroundStyle(.white)
-                            Text("Music volume").font(.caption.bold()).foregroundStyle(.white)
-                            Slider(value: Binding(get: { Double(model.musicVolume) }, set: { model.musicVolume = Float($0); model.applyAudioSettings() }), in: 0...0.6)
-                            Text("Sounds: step, break, place, hurt and menu click are made in code.").font(.caption2).foregroundStyle(.white.opacity(0.7))
-                        }
-                        .padding(14).frame(maxWidth: 460)
+                        LFSettingsForm(model: model)
+                            .padding(14).frame(maxWidth: 460)
                         .background(Color(red: 0.25, green: 0.17, blue: 0.10).opacity(0.95))
                         .clipShape(RoundedRectangle(cornerRadius: 12))
                         .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color(red: 0.07, green: 0.045, blue: 0.03), lineWidth: 3))
                     }
                     Text("\(data.blocks.count) blocks · \(data.items.count) items · \(data.recipes.count) recipes · \(data.mobs.count) mobs · \(data.biomes.count) biomes")
-                        .font(.caption2).foregroundStyle(.white.opacity(0.9))
+                        .lfFont(6).foregroundStyle(.white.opacity(0.9)).multilineTextAlignment(.center)
                         .padding(.horizontal, 8).padding(.vertical, 3).background(.black.opacity(0.4)).clipShape(Capsule())
-                    Text(model.keysHelp).font(.caption2).foregroundStyle(.white.opacity(0.8)).multilineTextAlignment(.center)
+                    Text(model.keysHelp).lfFont(6).foregroundStyle(.white.opacity(0.8)).multilineTextAlignment(.center)
                         .padding(.horizontal, 8).padding(.vertical, 3).background(.black.opacity(0.35)).clipShape(Capsule())
                 }.padding(24).frame(maxWidth: .infinity)
             }
@@ -391,7 +385,7 @@ struct LFBigButton: View {
     let action: () -> Void
     var body: some View {
         Button(action: action) {
-            Text(title).font(.headline).foregroundStyle(.white).frame(maxWidth: .infinity).padding(.vertical, 12)
+            Text(title).lfFont(9).foregroundStyle(.white).shadow(color: .black.opacity(0.6), radius: 0, x: 1, y: 1).frame(maxWidth: .infinity).padding(.vertical, 12)
                 .background(color).clipShape(RoundedRectangle(cornerRadius: 10)).overlay(RoundedRectangle(cornerRadius: 10).stroke(.white.opacity(0.25), lineWidth: 1))
         }
         .buttonStyle(.plain)
@@ -448,16 +442,21 @@ struct LFHudLayer: View {
                             }
                         }
                         HStack(spacing: 6) {
-                            Text("Day \(g.day)  \(g.clockText)").font(.caption.bold()).foregroundStyle(.white)
-                            Text(g.currentBiome.name).font(.caption).foregroundStyle(.white.opacity(0.9))
+                            Text("Day \(g.day)  \(g.clockText)").lfFont(7).foregroundStyle(.white)
+                            Text(g.currentBiome.name).lfFont(7).foregroundStyle(.white.opacity(0.9))
                         }
                         .padding(.horizontal, 8).padding(.vertical, 3).background(.black.opacity(0.35)).clipShape(Capsule())
+                        if !g.realmName.isEmpty {
+                            Text("Realm: " + g.realmName).lfFont(7)
+                                .foregroundStyle(Color(red: 0.98, green: 0.86, blue: 0.55))
+                                .padding(.horizontal, 8).padding(.vertical, 3).background(.black.opacity(0.45)).clipShape(Capsule())
+                        }
                         if !g.effects.isEmpty {
                             Text(g.effects.map { "\($0.key) \(Int($0.value))s" }.sorted().joined(separator: " · "))
-                                .font(.caption2).foregroundStyle(.yellow).padding(.horizontal, 6).padding(.vertical, 2).background(.black.opacity(0.35)).clipShape(Capsule())
+                                .lfFont(6).foregroundStyle(.yellow).padding(.horizontal, 6).padding(.vertical, 2).background(.black.opacity(0.35)).clipShape(Capsule())
                         }
                         Text("Swift/Metal · \(Int(model.renderer?.fps ?? 0)) fps · chunks \(model.renderer?.visibleChunks ?? 0) · \(g.selectedStack.isEmpty ? "" : LFData.shared.name(g.selectedKey))")
-                            .font(.caption2).foregroundStyle(.white.opacity(0.7))
+                            .lfFont(6).foregroundStyle(.white.opacity(0.7))
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).padding(10)
 
@@ -471,8 +470,26 @@ struct LFHudLayer: View {
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing).padding(10)
 
+                    // Boss health bar: name and health of the nearest boss within 48 blocks.
+                    if let boss = g.activeBoss {
+                        VStack(spacing: 4) {
+                            Text(boss.def.name.uppercased()).lfFont(8).foregroundStyle(.white)
+                                .shadow(color: .black.opacity(0.8), radius: 0, x: 1, y: 1)
+                            ZStack(alignment: .leading) {
+                                Rectangle().fill(Color.black.opacity(0.65))
+                                Rectangle().fill(Color(red: 0.80, green: 0.18, blue: 0.16))
+                                    .frame(width: 240 * CGFloat(min(1, max(0, boss.health / Float(max(1, boss.def.health))))))
+                            }
+                            .frame(width: 240, height: 10)
+                            .overlay(Rectangle().stroke(Color.black.opacity(0.85), lineWidth: 2))
+                        }
+                        .padding(.horizontal, 10).padding(.vertical, 6)
+                        .background(.black.opacity(0.3)).clipShape(RoundedRectangle(cornerRadius: 4))
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top).padding(.top, 10)
+                    }
+
                     // Crosshair
-                    Text("+").font(.system(size: 22, weight: .light)).foregroundStyle(.white.opacity(0.8))
+                    Text("+").lfFont(12).foregroundStyle(.white.opacity(0.85))
                         .shadow(radius: 1)
 
                     // Target label
@@ -480,7 +497,7 @@ struct LFHudLayer: View {
                         VStack {
                             let key = LFData.shared.blockKey(hit.id)
                             Text(LFData.shared.name(key) + (g.mineProgress > 0 ? String(format: "  %d%%", Int(g.mineProgress * 100)) : ""))
-                                .font(.caption.bold()).foregroundStyle(.white).padding(.horizontal, 10).padding(.vertical, 4)
+                                .lfFont(7).foregroundStyle(.white).padding(.horizontal, 10).padding(.vertical, 4)
                                 .background(.black.opacity(0.45)).clipShape(Capsule()).padding(.top, 46)
                             Spacer()
                         }
@@ -489,7 +506,7 @@ struct LFHudLayer: View {
                     // Toast messages and hotbar (bottom)
                     VStack(spacing: 6) {
                         ForEach(Array(g.toasts.enumerated()), id: \.offset) { _, t in
-                            Text(t.text).font(.caption).foregroundStyle(.white).padding(.horizontal, 10).padding(.vertical, 4)
+                            Text(t.text).lfFont(7).foregroundStyle(.white).padding(.horizontal, 10).padding(.vertical, 4)
                                 .background(.black.opacity(0.5)).clipShape(Capsule())
                         }
                         // Curved quick belt: 7 slots, the two end slots sit lower than the centre.
@@ -527,7 +544,7 @@ struct LFTradePanel: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 5) {
                     ForEach(LFGame.tradeJobs, id: \.self) { job in
-                        Text(LFGame.tradeJobNames[job] ?? job).font(.headline)
+                        Text(LFGame.tradeJobNames[job] ?? job).lfFont(9)
                             .foregroundStyle(Color(red: 0.95, green: 0.85, blue: 0.64)).padding(.top, 4)
                         ForEach(Array((LFGame.trades[job] ?? []).enumerated()), id: \.offset) { _, t in
                             let have = model.game?.count(t.give) ?? 0
@@ -535,7 +552,7 @@ struct LFTradePanel: View {
                                 model.trade(t)
                             } label: {
                                 Text("Give \(t.giveN) \(LFData.shared.name(t.give))  ->  get \(t.getN) \(LFData.shared.name(t.get))   (you have \(have))")
-                                    .font(.caption).frame(maxWidth: .infinity, alignment: .leading)
+                                    .lfFont(7).frame(maxWidth: .infinity, alignment: .leading)
                                     .padding(.horizontal, 10).padding(.vertical, 7)
                                     .background(Color(red: 0.24, green: 0.17, blue: 0.11).opacity(have >= t.giveN ? 0.95 : 0.45))
                                     .foregroundStyle(.white).clipShape(RoundedRectangle(cornerRadius: 6))
@@ -595,12 +612,12 @@ struct LFStatBar: View {
     let color: Color
     var body: some View {
         HStack(spacing: 6) {
-            Text(label).font(.caption2.bold()).foregroundStyle(.white).frame(width: 52, alignment: .leading)
+            Text(label).lfFont(6).foregroundStyle(.white).frame(width: 52, alignment: .leading)
             ZStack(alignment: .leading) {
                 Capsule().fill(.black.opacity(0.4))
                 Capsule().fill(color).frame(width: 110 * CGFloat(min(1, Swift.max(0, value / max))))
             }.frame(width: 110, height: 9)
-            Text("\(Int(value))").font(.caption2).foregroundStyle(.white)
+            Text("\(Int(value))").lfFont(6).foregroundStyle(.white)
         }.padding(.horizontal, 6).padding(.vertical, 2).background(.black.opacity(0.3)).clipShape(Capsule())
     }
 }
@@ -616,7 +633,7 @@ struct LFHotbarSlot: View {
                 if !stack.isEmpty {
                     LFIcon(key: stack.key).padding(5)
                     if stack.count > 1 {
-                        Text("\(stack.count)").font(.system(size: 10, weight: .bold)).foregroundStyle(.white).padding(1)
+                        Text("\(stack.count)").lfFont(7).foregroundStyle(.white).padding(1)
                             .background(.black.opacity(0.6)).clipShape(RoundedRectangle(cornerRadius: 3)).padding(2)
                     }
                 }
@@ -663,7 +680,7 @@ struct LFTouchButtons: View {
                 LFToggleButton(title: "Sneak", active: model.sneakTouch) { model.sneakTouch.toggle() }
                 LFToggleButton(title: "Sprint", active: model.sprintTouch) { model.sprintTouch.toggle() }
                 Button(action: { model.placeTapped() }) {
-                    Text("Place").font(.caption.bold()).foregroundStyle(.white).frame(width: 60, height: 60)
+                    Text("Place").lfFont(7).foregroundStyle(.white).frame(width: 60, height: 60)
                         .background(.black.opacity(0.45)).clipShape(Circle()).overlay(Circle().stroke(.white.opacity(0.4), lineWidth: 1.5))
                 }.buttonStyle(.plain)
             }
@@ -676,7 +693,7 @@ struct LFHoldButton: View {
     let active: Bool
     let onChange: (Bool) -> Void
     var body: some View {
-        Text(title).font(.caption.bold()).foregroundStyle(.white).frame(width: 68, height: 68)
+        Text(title).lfFont(7).foregroundStyle(.white).frame(width: 68, height: 68)
             .background(active ? Color.white.opacity(0.35) : Color.black.opacity(0.45)).clipShape(Circle())
             .overlay(Circle().stroke(.white.opacity(0.4), lineWidth: 1.5))
             .gesture(DragGesture(minimumDistance: 0).onChanged { _ in onChange(true) }.onEnded { _ in onChange(false) })
@@ -689,7 +706,7 @@ struct LFToggleButton: View {
     let action: () -> Void
     var body: some View {
         Button(action: action) {
-            Text(title).font(.caption.bold()).foregroundStyle(.white).frame(width: 60, height: 60)
+            Text(title).lfFont(7).foregroundStyle(.white).frame(width: 60, height: 60)
                 .background(active ? Color.yellow.opacity(0.45) : Color.black.opacity(0.45)).clipShape(Circle())
                 .overlay(Circle().stroke(active ? Color.yellow : Color.white.opacity(0.4), lineWidth: 1.5))
         }.buttonStyle(.plain)
@@ -703,8 +720,8 @@ struct LFDeathOverlay: View {
         ZStack {
             Color.red.opacity(0.25).ignoresSafeArea()
             VStack(spacing: 14) {
-                Text("You fell").font(.largeTitle.bold()).foregroundStyle(.white)
-                Text("The world keeps your bag. Respawn at the start point.").font(.caption).foregroundStyle(.white.opacity(0.85))
+                Text("You fell").lfFont(16).foregroundStyle(.white)
+                Text("The world keeps your bag. Respawn at the start point.").lfFont(7).foregroundStyle(.white.opacity(0.85)).multilineTextAlignment(.center)
                 LFBigButton(title: "Respawn", color: .red) { model.respawn() }.frame(maxWidth: 240)
             }.padding(24).background(.black.opacity(0.6)).clipShape(RoundedRectangle(cornerRadius: 16))
         }
@@ -725,6 +742,7 @@ struct LFOverlayPanel: View {
                 case .trade: LFTradePanel(model: model)
                 case .avatar: LFAvatarEditor(model: model, onDone: { model.panel = .none })
                 case .pause: LFPausePanel(model: model)
+                case .settings: LFSettingsOverlay(model: model)
                 case .none: EmptyView()
                 }
             }
@@ -743,9 +761,9 @@ struct LFPanelHeader: View {
     let onClose: () -> Void
     var body: some View {
         HStack {
-            Text(title).font(.title3.bold()).foregroundStyle(.white)
+            Text(title).lfFont(11).foregroundStyle(.white)
             Spacer()
-            Button(action: onClose) { Text("Close").font(.caption.bold()).foregroundStyle(.white).padding(.horizontal, 12).padding(.vertical, 6).background(.white.opacity(0.18)).clipShape(Capsule()) }.buttonStyle(.plain)
+            Button(action: onClose) { Text("Close").lfFont(7).foregroundStyle(.white).padding(.horizontal, 12).padding(.vertical, 6).background(.white.opacity(0.18)).clipShape(Capsule()) }.buttonStyle(.plain)
         }
     }
 }
@@ -759,13 +777,13 @@ struct LFInventoryPanel: View {
                 LFPanelHeader(title: "Satchel · bag \(g.bagSlots.filter { !$0.isEmpty }.count)/30 · belt \(g.hotbarSlots.filter { !$0.isEmpty }.count)/7") { model.panel = .none }
                 ScrollView {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("Bag (6 x 5)").font(.caption.bold()).foregroundStyle(.white.opacity(0.85))
+                        Text("Bag (6 x 5)").lfFont(7).foregroundStyle(.white.opacity(0.85))
                         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 5), count: 6), spacing: 5) {
                             ForEach(0..<30, id: \.self) { i in
                                 LFPanelSlot(stack: g.slots[i], selected: model.invSelection == i, marked: model.invSelection == i) { model.tapSlot(i) }
                             }
                         }
-                        Text("Quick belt (7)").font(.caption.bold()).foregroundStyle(.white.opacity(0.85))
+                        Text("Quick belt (7)").lfFont(7).foregroundStyle(.white.opacity(0.85))
                         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 5), count: 7), spacing: 5) {
                             ForEach(30..<37, id: \.self) { i in
                                 LFPanelSlot(stack: g.slots[i], selected: g.hotbarIndex == i - 30, marked: model.invSelection == i) { model.tapSlot(i) }
@@ -779,28 +797,28 @@ struct LFInventoryPanel: View {
                 }()
                 if !infoKey.isEmpty, let e = LFData.shared.item(infoKey) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(e.name + " · " + e.category + (e.tier.map { " · tier \($0)" } ?? "")).font(.subheadline.bold()).foregroundStyle(.white)
-                        Text(e.use).font(.caption).foregroundStyle(.white.opacity(0.85))
-                        Text(e.obtain).font(.caption2).foregroundStyle(.white.opacity(0.6))
+                        Text(e.name + " · " + e.category + (e.tier.map { " · tier \($0)" } ?? "")).lfFont(8).foregroundStyle(.white)
+                        Text(e.use).lfFont(7).foregroundStyle(.white.opacity(0.85))
+                        Text(e.obtain).lfFont(6).foregroundStyle(.white.opacity(0.6))
                     }.frame(maxWidth: .infinity, alignment: .leading)
                 } else if !infoKey.isEmpty, let b = LFData.shared.block(infoKey) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(b.name + " · " + b.category + " block · hardness \(String(format: "%.1f", b.hardness)) · tool: \(b.tool)").font(.subheadline.bold()).foregroundStyle(.white)
-                        Text(b.use).font(.caption).foregroundStyle(.white.opacity(0.85))
+                        Text(b.name + " · " + b.category + " block · hardness \(String(format: "%.1f", b.hardness)) · tool: \(b.tool)").lfFont(8).foregroundStyle(.white)
+                        Text(b.use).lfFont(7).foregroundStyle(.white.opacity(0.85))
                     }.frame(maxWidth: .infinity, alignment: .leading)
                 }
                 HStack(spacing: 10) {
                     Button(action: { _ = model.game?.useSelected(); model.refresh &+= 1 }) {
-                        Text("Use / Eat / Drink held item").font(.caption.bold()).foregroundStyle(.white).padding(.horizontal, 12).padding(.vertical, 8)
+                        Text("Use / Eat / Drink held item").lfFont(7).foregroundStyle(.white).padding(.horizontal, 12).padding(.vertical, 8)
                             .background(Color(lf: LFData.shared.biomes[5].colour)).clipShape(Capsule())
                     }.buttonStyle(.plain)
                     if let s = model.invSelection {
                         Button(action: { model.invSelection = nil; model.refresh &+= 1 }) {
-                            Text("Clear pick").font(.caption).foregroundStyle(.white.opacity(0.8)).padding(.horizontal, 10).padding(.vertical, 8).background(.white.opacity(0.15)).clipShape(Capsule())
+                            Text("Clear pick").lfFont(7).foregroundStyle(.white.opacity(0.8)).padding(.horizontal, 10).padding(.vertical, 8).background(.white.opacity(0.15)).clipShape(Capsule())
                         }.buttonStyle(.plain)
                     }
                     Spacer()
-                    Text("Tap two slots to swap or stack").font(.caption2).foregroundStyle(.white.opacity(0.6))
+                    Text("Tap two slots to swap or stack").lfFont(6).foregroundStyle(.white.opacity(0.6))
                 }
             }
         }
@@ -819,7 +837,7 @@ struct LFPanelSlot: View {
                 if !stack.isEmpty {
                     LFIcon(key: stack.key).padding(5)
                     if stack.count > 1 {
-                        Text("\(stack.count)").font(.system(size: 10, weight: .bold)).foregroundStyle(.white).padding(1).background(.black.opacity(0.6)).clipShape(RoundedRectangle(cornerRadius: 3)).padding(2)
+                        Text("\(stack.count)").lfFont(7).foregroundStyle(.white).padding(1).background(.black.opacity(0.6)).clipShape(RoundedRectangle(cornerRadius: 3)).padding(2)
                     }
                 }
             }
@@ -845,11 +863,11 @@ struct LFCraftPanel: View {
             LFPanelHeader(title: "Craft · \(list.count) of \(all.count) recipes") { model.panel = .none }
             HStack {
                 Button(action: { model.craftShowAll.toggle() }) {
-                    Text(model.craftShowAll ? "Showing all recipes" : "Showing only recipes you can make now").font(.caption.bold()).foregroundStyle(.white)
+                    Text(model.craftShowAll ? "Showing all recipes" : "Showing only recipes you can make now").lfFont(7).foregroundStyle(.white)
                         .padding(.horizontal, 10).padding(.vertical, 6).background(.white.opacity(0.15)).clipShape(Capsule())
                 }.buttonStyle(.plain)
                 Spacer()
-                Text("Stations are not required to craft (same as the Godot version)").font(.caption2).foregroundStyle(.white.opacity(0.6))
+                Text("Stations are not required to craft (same as the Godot version)").lfFont(6).foregroundStyle(.white.opacity(0.6))
             }
             ScrollView {
                 LazyVStack(spacing: 4) {
@@ -861,13 +879,13 @@ struct LFCraftPanel: View {
                                 LFIcon(key: r.output).padding(4)
                             }.frame(width: 34, height: 34)
                             VStack(alignment: .leading, spacing: 1) {
-                                Text("\(r.count)x \(LFData.shared.name(r.output))").font(.caption.bold()).foregroundStyle(can ? .white : .white.opacity(0.55))
+                                Text("\(r.count)x \(LFData.shared.name(r.output))").lfFont(7).foregroundStyle(can ? .white : .white.opacity(0.55))
                                 Text(r.stationTitle + ": " + r.inputs.map { "\($0.count)x \(LFData.shared.name($0.item))" }.joined(separator: ", "))
-                                    .font(.caption2).foregroundStyle(.white.opacity(0.7))
+                                    .lfFont(6).foregroundStyle(.white.opacity(0.7))
                             }
                             Spacer()
                             Button(action: { if let gg = model.game, gg.craft(r) { model.refresh &+= 1 } }) {
-                                Text("Craft").font(.caption.bold()).foregroundStyle(.white).padding(.horizontal, 12).padding(.vertical, 6)
+                                Text("Craft").lfFont(7).foregroundStyle(.white).padding(.horizontal, 12).padding(.vertical, 6)
                                     .background(can ? Color(lf: LFData.shared.biomes[5].colour) : Color.gray.opacity(0.35)).clipShape(Capsule())
                             }.buttonStyle(.plain).disabled(!can)
                         }.padding(.vertical, 2)
@@ -902,23 +920,23 @@ public struct LFAvatarEditorContent: View {
             HStack(spacing: 14) {
                 LFAvatarPortrait(model.avatar.resolve()).frame(width: 96, height: 96)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("Avatar Editor").font(.title3.bold()).foregroundStyle(.white)
+                    Text("Avatar Editor").lfFont(12).foregroundStyle(.white)
                     Text("Hair style: \(LFAvatar.hairStyleNames[min(model.avatar.hairStyle, LFAvatar.hairStyleNames.count - 1)])")
-                        .font(.caption).foregroundStyle(.white.opacity(0.9))
+                        .lfFont(7).foregroundStyle(.white.opacity(0.9))
                     Text("Hair colour: \(palette.hair[min(model.avatar.hair, palette.hair.count - 1)].name) · Skin: \(palette.skin[min(model.avatar.skin, palette.skin.count - 1)].name)")
-                        .font(.caption).foregroundStyle(.white.opacity(0.9))
+                        .lfFont(7).foregroundStyle(.white.opacity(0.9))
                     Text("Shirt: \(palette.shirt[min(model.avatar.shirt, palette.shirt.count - 1)].name) · Trousers: \(palette.trouser[min(model.avatar.trouser, palette.trouser.count - 1)].name)")
-                        .font(.caption).foregroundStyle(.white.opacity(0.9))
-                    Text("All colours come from the shared JSON (dye items and skin-tone entries).").font(.caption2).foregroundStyle(.white.opacity(0.6))
+                        .lfFont(7).foregroundStyle(.white.opacity(0.9))
+                    Text("All colours come from the shared JSON (dye items and skin-tone entries).").lfFont(6).foregroundStyle(.white.opacity(0.6))
                 }
                 Spacer()
             }
             VStack(alignment: .leading, spacing: 6) {
-                Text("Hair style").font(.caption.bold()).foregroundStyle(.white)
+                Text("Hair style").lfFont(7).foregroundStyle(.white)
                 HStack(spacing: 6) {
                     ForEach(0..<LFAvatar.hairStyleCount, id: \.self) { i in
                         Button(action: { var a = model.avatar; a.hairStyle = i; model.setAvatar(a) }) {
-                            Text(LFAvatar.hairStyleNames[i]).font(.caption.bold()).foregroundStyle(model.avatar.hairStyle == i ? .black : .white)
+                            Text(LFAvatar.hairStyleNames[i])                                .lfFont(7).foregroundStyle(model.avatar.hairStyle == i ? .black : .white)
                                 .padding(.horizontal, 10).padding(.vertical, 6)
                                 .background(model.avatar.hairStyle == i ? Color.yellow : Color.white.opacity(0.15)).clipShape(Capsule())
                         }.buttonStyle(.plain)
@@ -943,7 +961,7 @@ struct LFColorRow: View {
     let onPick: (Int) -> Void
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
-            Text(title + (swatches.indices.contains(selected) ? " · " + swatches[selected].name : "")).font(.caption.bold()).foregroundStyle(.white)
+            Text(title + (swatches.indices.contains(selected) ? " · " + swatches[selected].name : "")).lfFont(7).foregroundStyle(.white)
             LazyVGrid(columns: Array(repeating: GridItem(.fixed(32), spacing: 8), count: 12), alignment: .leading, spacing: 8) {
                 ForEach(Array(swatches.enumerated()), id: \.offset) { i, s in
                     Button(action: { onPick(i) }) {
@@ -956,22 +974,106 @@ struct LFColorRow: View {
     }
 }
 
+/// Settings controls, same fields as the Godot Settings panel: look sensitivity, field of view,
+/// render distance, text size, invert Y, music on/off and music volume.
+struct LFSettingsForm: View {
+    @ObservedObject var model: LFAppModel
+
+    var body: some View {
+        let s = model.settings
+        VStack(alignment: .leading, spacing: 12) {
+            LFSettingSlider(title: "Look sensitivity", value: Double(s.lookSensitivity), range: 0.0015...0.009, format: "%.4f") { v in
+                model.setSettings { $0.lookSensitivity = Float(v) }
+            }
+            LFSettingSlider(title: "Field of view", value: Double(s.fov), range: 60...110, format: "%.0f") { v in
+                model.setSettings { $0.fov = Float(v) }
+            }
+            LFSettingSlider(title: "Render distance (chunks)", value: Double(s.renderDistance), range: 1...5, step: 1, format: "%.0f") { v in
+                model.setSettings { $0.renderDistance = Int(v.rounded()) }
+            }
+            LFSettingSlider(title: "Text size", value: Double(s.textScale), range: 0.8...1.4, format: "%.2f") { v in
+                model.setSettings { $0.textScale = Float(v) }
+            }
+            LFSettingSlider(title: "Music volume", value: Double(s.musicVolume), range: 0...0.6, format: "%.2f") { v in
+                model.setSettings { $0.musicVolume = Float(v) }
+            }
+            HStack(spacing: 10) {
+                LFToggleChip(title: "Invert Y: " + (s.invertY ? "on" : "off"), on: s.invertY) {
+                    model.setSettings { $0.invertY.toggle() }
+                }
+                LFToggleChip(title: "Music: " + (s.musicOn ? "on" : "off"), on: s.musicOn) {
+                    model.setSettings { $0.musicOn.toggle() }
+                }
+            }
+            Text("Sounds: step, break, place, hurt and menu click are made in code. Settings save on this device.")
+                .lfFont(6).foregroundStyle(.white.opacity(0.7)).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+struct LFSettingSlider: View {
+    let title: String
+    let value: Double
+    let range: ClosedRange<Double>
+    var step: Double? = nil
+    let format: String
+    let onChange: (Double) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title + " · " + String(format: format, value)).lfFont(7).foregroundStyle(.white)
+            if let step = step {
+                Slider(value: Binding(get: { value }, set: { onChange($0) }), in: range, step: step)
+            } else {
+                Slider(value: Binding(get: { value }, set: { onChange($0) }), in: range)
+            }
+        }
+    }
+}
+
+struct LFToggleChip: View {
+    let title: String
+    let on: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(title).lfFont(7).foregroundStyle(on ? .black : .white)
+                .padding(.horizontal, 10).padding(.vertical, 7)
+                .background(on ? Color.yellow.opacity(0.9) : Color.white.opacity(0.15)).clipShape(Capsule())
+        }.buttonStyle(.plain)
+    }
+}
+
+/// In-game Settings panel, opened from the pause menu. Close goes back to the pause menu.
+struct LFSettingsOverlay: View {
+    @ObservedObject var model: LFAppModel
+
+    var body: some View {
+        VStack(spacing: 10) {
+            LFPanelHeader(title: "Settings") { model.panel = .pause }
+            ScrollView { LFSettingsForm(model: model) }
+        }
+    }
+}
+
 struct LFPausePanel: View {
     @ObservedObject var model: LFAppModel
     var body: some View {
         VStack(spacing: 12) {
             LFPanelHeader(title: "Paused") { model.panel = .none }
             if let g = model.game {
-                Text("Seed \(g.seed) · Day \(g.day) \(g.clockText) · \(g.currentBiome.name)").font(.caption).foregroundStyle(.white.opacity(0.85))
-                Text("\(g.currentBiome.description)").font(.caption2).foregroundStyle(.white.opacity(0.65)).multilineTextAlignment(.center)
+                Text("Seed \(g.seed) · Day \(g.day) \(g.clockText) · \(g.currentBiome.name)").lfFont(7).foregroundStyle(.white.opacity(0.85))
+                Text("\(g.currentBiome.description)").lfFont(6).foregroundStyle(.white.opacity(0.65)).multilineTextAlignment(.center)
             }
             LFBigButton(title: "Resume", color: Color(lf: LFData.shared.biomes[5].colour)) { model.panel = .none }
+            LFBigButton(title: "Settings", color: Color(lf: LFData.shared.biomes[1].colour)) { model.panel = .settings }
             LFBigButton(title: "Save and Quit to Title", color: Color(lf: LFData.shared.biomes[6].colour)) { model.quitToTitle() }
-            Text(model.keysHelp).font(.caption2).foregroundStyle(.white.opacity(0.6)).multilineTextAlignment(.center)
+            Text(model.keysHelp).lfFont(6).foregroundStyle(.white.opacity(0.6)).multilineTextAlignment(.center)
             #if os(iOS)
-            Text("Touch: left stick moves. Drag the world to look. Buttons: Mine, Place, Jump, Sprint, Sneak. Top right: Bag, Craft, Avatar, Pause.").font(.caption2).foregroundStyle(.white.opacity(0.6)).multilineTextAlignment(.center)
+            Text("Touch: left stick moves. Drag the world to look. Buttons: Mine, Place, Jump, Sprint, Sneak. Top right: Bag, Craft, Avatar, Pause.").lfFont(6).foregroundStyle(.white.opacity(0.6)).multilineTextAlignment(.center)
             #else
-            Text("Mac: drag with the left mouse button to look around, hold it to mine, right click to place.").font(.caption2).foregroundStyle(.white.opacity(0.6)).multilineTextAlignment(.center)
+            Text("Mac: drag with the left mouse button to look around, hold it to mine, right click to place.").lfFont(6).foregroundStyle(.white.opacity(0.6)).multilineTextAlignment(.center)
             #endif
         }
     }
@@ -982,7 +1084,7 @@ struct LFMiniButton: View {
     let action: () -> Void
     var body: some View {
         Button(action: action) {
-            Text(title).font(.caption.bold()).foregroundStyle(.white).padding(.horizontal, 10).padding(.vertical, 7)
+            Text(title).lfFont(7).foregroundStyle(.white).padding(.horizontal, 10).padding(.vertical, 7)
                 .background(.black.opacity(0.45)).clipShape(Capsule()).overlay(Capsule().stroke(.white.opacity(0.3), lineWidth: 1))
         }.buttonStyle(.plain)
     }

@@ -21,7 +21,7 @@ public func lfLog(_ s: String) {
 }
 
 public enum LFScreen: Equatable { case title, playing }
-public enum LFPanel: Equatable { case none, inventory, craft, avatar, pause, trade }
+public enum LFPanel: Equatable { case none, inventory, craft, avatar, pause, trade, settings }
 
 /// Observable game model for the new Swift/Metal Lanternfall game (same content as the Godot version).
 @MainActor
@@ -51,9 +51,8 @@ public final class LFAppModel: ObservableObject {
     public var mouseAttack = false
     private var placePulse = false
     private var keys: Set<UInt16> = []
-    public var lookSensitivity: Float = 0.0042
-    @Published public var musicOn: Bool = true
-    @Published public var musicVolume: Float = 0.22
+    /// Player settings (look, field of view, render distance, text size, invert Y, music).
+    @Published public var settings: LFSettings = LFSettings.load()
 
     private var timer: Timer?
     private var lastTick = CACurrentMediaTime()
@@ -69,6 +68,7 @@ public final class LFAppModel: ObservableObject {
 
     private init() {
         // Start the game loop at launch, not in a view callback, so it runs even while no window is shown.
+        LFFont.register()
         startTimer()
         installKeyboard()
         let args = CommandLine.arguments
@@ -118,6 +118,7 @@ public final class LFAppModel: ObservableObject {
             titleGame = tg
         }
         if screen == .title { renderer?.game = titleGame }
+        applySettings()
         lfLog("start titleWorld=\(titleGame != nil) renderer=\(renderer != nil) err=\(rendererError ?? "none")")
         // The title view is built before the renderer exists: tell it to show the world now.
         objectWillChange.send()
@@ -134,10 +135,27 @@ public final class LFAppModel: ObservableObject {
         }
     }
 
+    /// Changes settings from the Settings panel, saves them and applies them to the live game.
+    public func setSettings(_ change: (inout LFSettings) -> Void) {
+        var s = settings
+        change(&s)
+        settings = s.clamped()
+        settings.save()
+        applySettings()
+    }
+
+    /// Pushes the saved settings into the renderer, the games and the audio.
+    public func applySettings() {
+        renderer?.fov = settings.fovRadians
+        titleGame?.renderRadius = settings.renderDistance
+        game?.renderRadius = settings.renderDistance
+        applyAudioSettings()
+    }
+
     /// Starts or stops the code-made music loop and applies its volume.
     public func applyAudioSettings() {
-        if musicOn {
-            LFAudio.shared.startMusic(volume: musicVolume)
+        if settings.musicOn {
+            LFAudio.shared.startMusic(volume: settings.musicVolume)
         } else {
             LFAudio.shared.stopMusic()
         }
@@ -214,6 +232,7 @@ public final class LFAppModel: ObservableObject {
         lastTick = CACurrentMediaTime()
         saveTimer = 0
         touchReset()
+        applySettings()
         objectWillChange.send()
     }
 
@@ -321,8 +340,8 @@ public final class LFAppModel: ObservableObject {
 
     public func look(dx: Float, dy: Float) {
         guard screen == .playing, panel == .none, let g = game, !g.dead else { return }
-        g.yaw -= dx * lookSensitivity * 2.2
-        g.pitch = min(max(g.pitch - dy * lookSensitivity * 2.2, -1.45), 1.45)
+        g.yaw += settings.yawDelta(dx: dx)
+        g.pitch = min(max(g.pitch + settings.pitchDelta(dy: dy), -1.45), 1.45)
     }
 
     public func selectHotbar(_ i: Int) {

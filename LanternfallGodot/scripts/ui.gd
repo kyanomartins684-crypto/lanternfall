@@ -53,6 +53,10 @@ var air_nodes: Array = []
 var stamina_bar: ProgressBar
 var vital_dial: VitalDial
 var crosshair_box: Control
+var boss_box: Control
+var boss_label: Label
+var boss_back: ColorRect
+var boss_fill: ColorRect
 var top_right: HBoxContainer
 var joy_pad: Control
 var joy_knob: Control
@@ -367,6 +371,28 @@ func _build_hud() -> void:
 	target_label.size = Vector2(480, 20)
 	target_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(target_label)
+	# boss health bar: top centre, shown only when a boss is within 48 blocks
+	boss_box = Control.new()
+	boss_box.visible = false
+	boss_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(boss_box)
+	boss_label = _label("", 9)
+	boss_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	boss_label.size = Vector2(260, 16)
+	boss_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	boss_box.add_child(boss_label)
+	boss_back = ColorRect.new()
+	boss_back.color = Color(0, 0, 0, 0.65)
+	boss_back.position = Vector2(10, 20)
+	boss_back.size = Vector2(240, 10)
+	boss_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	boss_box.add_child(boss_back)
+	boss_fill = ColorRect.new()
+	boss_fill.color = Color(0.80, 0.18, 0.16, 1.0)
+	boss_fill.position = Vector2(2, 2)
+	boss_fill.size = Vector2(236, 6)
+	boss_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	boss_back.add_child(boss_fill)
 	# hearts (health), drumsticks (hunger), bubbles (air) and the stamina bar
 	heart_row = HBoxContainer.new()
 	heart_row.add_theme_constant_override("separation", 0)
@@ -474,6 +500,8 @@ func _layout_hud() -> void:
 	info_label.position = Vector2(10, 8)
 	vital_dial.position = Vector2(8, 26)
 	air_row.position = Vector2(144, 36)
+	boss_box.position = Vector2((w - 260.0) * 0.5, 10.0)
+	boss_box.size = Vector2(260, 34)
 
 func _make_hotbar_slot(i: int) -> PanelContainer:
 	var pc := PanelContainer.new()
@@ -553,6 +581,17 @@ func set_target_text(t: String) -> void:
 
 func set_info_text(t: String) -> void:
 	info_label.text = t
+
+## Boss health bar: pass the boss name and health fraction (0..1), or "" to hide it.
+func set_boss_bar(title: String, frac: float) -> void:
+	if boss_box == null:
+		return
+	if title == "":
+		boss_box.visible = false
+		return
+	boss_box.visible = true
+	boss_label.text = title
+	boss_fill.size = Vector2(maxf(1.0, 236.0 * clampf(frac, 0.0, 1.0)), 6.0)
 
 func refresh_bars() -> void:
 	if vital_dial != null:

@@ -1,5 +1,6 @@
 import XCTest
 @testable import LanternCore
+import CoreText
 import simd
 
 final class LFNewGameTests: XCTestCase {
@@ -490,5 +491,57 @@ final class LFNewGameTests: XCTestCase {
         XCTAssertEqual(loaded?.seed, 4242)
         XCTAssertEqual(loaded?.slots.map { $0.key }, g.slots.map { $0.key })
         try? FileManager.default.removeItem(at: LFGame.saveURL)
+    }
+
+    func testPixelFontSettingsAndHud() {
+        // The same Press Start 2P file as the Godot version is in the package resources and registers.
+        let url = Bundle.module.url(forResource: "PressStart2P", withExtension: "ttf")
+        XCTAssertNotNil(url, "pixel font TTF is bundled in LanternCore resources")
+        XCTAssertTrue(LFFont.register())
+        let ct = CTFontCreateWithName(LFFont.postScriptName as CFString, 10, nil)
+        XCTAssertEqual(CTFontCopyPostScriptName(ct) as String, LFFont.postScriptName, "pixel font is usable by its PostScript name")
+
+        // Settings clamp to their ranges, convert FOV to radians, persist and drive the look math.
+        var s = LFSettings()
+        s.lookSensitivity = 99; s.fov = 5; s.renderDistance = 40; s.textScale = 9; s.musicVolume = 3
+        s = s.clamped()
+        XCTAssertEqual(s.lookSensitivity, 0.009)
+        XCTAssertEqual(s.fov, 60)
+        XCTAssertEqual(s.renderDistance, 5)
+        XCTAssertEqual(s.textScale, 1.4)
+        XCTAssertEqual(s.musicVolume, 0.6)
+        var d = LFSettings()
+        d.fov = 90
+        XCTAssertEqual(d.fovRadians, Float.pi / 2, accuracy: 0.0001)
+        XCTAssertEqual(d.yawDelta(dx: 100), -100 * d.lookSensitivity * 2.2, accuracy: 0.00001)
+        d.invertY = false
+        XCTAssertLessThan(d.pitchDelta(dy: 10), 0)
+        d.invertY = true
+        XCTAssertGreaterThan(d.pitchDelta(dy: 10), 0, "Invert Y flips the vertical look")
+        d.save()
+        XCTAssertEqual(LFSettings.load(), d, "settings round-trip through UserDefaults")
+        LFSettings().save()
+
+        // Realm name and boss bar helpers read live game state.
+        let g = LFGame(seed: 1337, avatar: LFAvatar(), fresh: true)
+        XCTAssertEqual(g.realmName, "")
+        XCTAssertNil(g.activeBoss)
+        g.enterRealm("lumen_deeps")
+        XCTAssertEqual(g.realmName, "Lumen Deeps")
+        g.enterRealm("aether_sky")
+        XCTAssertEqual(g.realmName, "Aether Sky")
+        g.enterRealm("")
+        XCTAssertEqual(g.realmName, "")
+        let boss = g.spawnBoss("rootwarden", at: g.pos + SIMD3(6, 0, 0))
+        XCTAssertNotNil(boss)
+        XCTAssertTrue(g.activeBoss === boss, "the nearest boss drives the boss health bar")
+        boss?.pos = g.pos + SIMD3(60, 0, 0)
+        XCTAssertNil(g.activeBoss, "no boss bar when no boss is within 48 blocks")
+        boss?.pos = g.pos + SIMD3(6, 0, 0)
+        boss?.health = Float(boss?.def.health ?? 1) * 0.3
+        XCTAssertEqual(g.activeBoss?.bossPhase, 0, "phase changes on the next tick")
+        g.update(dt: 1.0 / 60.0, input: LFInput())
+        XCTAssertEqual(boss?.bossPhase, 2, "low health puts the boss in its last phase")
+        XCTAssertEqual(g.activeBoss?.health ?? 0, boss?.health ?? -1, "the boss bar shows the live boss health")
     }
 }

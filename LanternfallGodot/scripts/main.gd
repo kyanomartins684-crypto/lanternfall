@@ -588,6 +588,12 @@ func _update_hud() -> void:
 	var mm := int((hour - float(hh)) * 60.0)
 	var bkey := world.biome_at(int(floor(player.global_position.x)), int(floor(player.global_position.z)))
 	var bname := str(GData.biome(bkey).get("name", bkey))
+	var realm_name := ""
+	if world.realm != "":
+		realm_name = world.realm
+		for rd in GData.realms:
+			if str(rd.get("key", "")) == world.realm:
+				realm_name = str(rd.get("name", world.realm))
 	var lines := ""
 	if debug_on:
 		lines += "FPS %d  |  pos %.1f %.1f %.1f\nBiome %s  |  chunks %d (meshes %d)  |  mobs %d\nSeed %d  |  time %02d:%02d  |  weather %s\nMode %s  |  %s  |  day %.0f%%" % [int(fps_smooth), player.global_position.x, player.global_position.y, player.global_position.z, bname, world.chunks.size(), world.meshes.size(), mobs.size(), seed_value, hh, mm, weather, state.mode, state.difficulty, t * 100.0]
@@ -600,7 +606,22 @@ func _update_hud() -> void:
 		lines += "\nEffects: " + ", ".join(ef)
 	if not state.grave.is_empty():
 		lines += "\nDropped items: %ds left" % int(state.grave.get("time_left", 0.0))
+	if realm_name != "":
+		lines = "Realm: " + realm_name + "\n" + lines
 	ui.set_info_text(lines)
+	# boss health bar: nearest living boss within 48 blocks (same rule as Swift activeBoss)
+	var boss_mob: VoxelMob = null
+	var boss_dist := 48.0
+	for m in mobs:
+		if m != null and m.is_boss() and not m.dead and m.health > 0.0:
+			var bd: float = m.global_position.distance_to(player.global_position)
+			if bd < boss_dist:
+				boss_dist = bd
+				boss_mob = m
+	if boss_mob != null:
+		ui.set_boss_bar(str(boss_mob.def.get("name", "Boss")).to_upper(), boss_mob.health / maxf(1.0, boss_mob.max_health))
+	else:
+		ui.set_boss_bar("", 0.0)
 	if toast_time > 0.0:
 		ui.set_target_text(toast_text)
 	elif not mining_key.is_empty():

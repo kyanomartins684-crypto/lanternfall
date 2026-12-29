@@ -174,13 +174,8 @@ public final class LFGame {
     public var toasts: [LFToast] = []
     public var biomeKey: String = ""
 
-    public var renderRadius: Int {
-        #if os(macOS)
-        return 3
-        #else
-        return 2
-        #endif
-    }
+    /// Chunks loaded around the player; the Settings panel changes this.
+    public var renderRadius: Int = LFSettings.defaultRenderDistance
 
     // MARK: Setup
 
@@ -282,6 +277,24 @@ public final class LFGame {
     // MARK: Realms
 
     public var realm: String { world.realm }
+
+    /// Display name of the current realm from the shared data ("" in the overworld).
+    public var realmName: String {
+        guard !realm.isEmpty else { return "" }
+        for rd in data.realms where (rd["key"] as? String) == realm { return rd["name"] as? String ?? realm }
+        return realm
+    }
+
+    /// Nearest living boss within 48 blocks, shown in the boss health bar.
+    public var activeBoss: LFMob? {
+        var best: LFMob? = nil
+        var bestDist: Float = 48
+        for m in mobs where m.isBoss && m.health > 0 {
+            let d = simd_distance(m.pos, pos)
+            if d < bestDist { bestDist = d; best = m }
+        }
+        return best
+    }
     public var overworldReturn: SIMD3<Float> = .zero
 
     /// Enters a realm ("lumen_deeps", "aether_sky") or returns to the overworld with "".
