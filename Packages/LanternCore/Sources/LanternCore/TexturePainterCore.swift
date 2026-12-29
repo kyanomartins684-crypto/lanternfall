@@ -55,23 +55,36 @@ enum TexturePainter {
         switch key {
         case "loam":
             var p = noiseFill(RGBA(hex: 0x6B4A38), rng: &rng, amount: 0.09)
-            for _ in 0..<11 {
+            for _ in 0..<14 {
                 let cx = Int(rng.next() % 16), cy = Int(rng.next() % 16)
                 let dark = RGBA(hex: 0x4D3429).lighter(Double(rng.next() % 10) * 0.015)
                 p.wrapBlob(cx, cy, 1, dark)
                 p.wrapSet(cx + 1, cy, dark.darker(0.08))
                 if rng.next() % 2 == 0 { p.wrapSet(cx, cy + 1, dark.lighter(0.08)) }
             }
-            for _ in 0..<8 { p.wrapSet(Int(rng.next() % 16), Int(rng.next() % 16), RGBA(hex: 0xA4876A)) }
+            // Pebble speckles for a dirt look.
+            for _ in 0..<12 { p.wrapSet(Int(rng.next() % 16), Int(rng.next() % 16), RGBA(hex: 0xA4876A)) }
+            for _ in 0..<6 { p.wrapSet(Int(rng.next() % 16), Int(rng.next() % 16), RGBA(hex: 0x3A2820)) }
             return p
         case "mossturf_top":
-            var p = noiseFill(RGBA(hex: 0x3F8F6B), rng: &rng, amount: 0.1)
-            for _ in 0..<22 {
-                let x = Int(rng.next() % 16), y = Int(rng.next() % 16), len = 2 + Int(rng.next() % 3)
-                let c = rng.next() % 3 == 0 ? RGBA(hex: 0x8AD2A4) : RGBA(hex: 0x5DB887)
-                for i in 0..<len { p.wrapSet(x + i, y, c.darker(Double(i) * 0.04)) }
+            var p = noiseFill(RGBA(hex: 0x4FA05A), rng: &rng, amount: 0.09)
+            // Dirt patches peeking through the grass.
+            for _ in 0..<6 {
+                let cx = Int(rng.next() % 16), cy = Int(rng.next() % 16)
+                p.wrapBlob(cx, cy, 1, RGBA(hex: 0x6B4A38).lighter(Double(rng.next() % 6) * 0.02))
             }
-            for _ in 0..<7 { p.wrapBlob(Int(rng.next() % 16), Int(rng.next() % 16), 1, RGBA(hex: 0x2C6F56)) }
+            // Grass blade tufts with clear colour variation.
+            for _ in 0..<30 {
+                let x = Int(rng.next() % 16), y = Int(rng.next() % 16)
+                let len = 2 + Int(rng.next() % 3)
+                let c: RGBA = rng.next() % 4 == 0 ? RGBA(hex: 0x9BE37A) : (rng.next() % 2 == 0 ? RGBA(hex: 0x5DB887) : RGBA(hex: 0x3F8F6B))
+                for i in 0..<len {
+                    p.wrapSet(x, y - i, c.lighter(Double(i) * 0.06))
+                    if i == 0 && rng.next() % 2 == 0 { p.wrapSet(x + 1, y, c.darker(0.12)) }
+                }
+            }
+            // Darker grass clumps for depth.
+            for _ in 0..<8 { p.wrapBlob(Int(rng.next() % 16), Int(rng.next() % 16), 1, RGBA(hex: 0x2C6F56)) }
             return p
         case "goldturf_top":
             var p = noiseFill(RGBA(hex: 0xC79A3B), rng: &rng, amount: 0.1)
@@ -110,10 +123,11 @@ enum TexturePainter {
             var p = noiseFill(RGBA(hex: 0xE3D5AE), rng: &rng, amount: 0.055)
             for y in 0..<16 { for x in 0..<16 {
                 let ripple = sin(Double(x) * 0.75 + Double(y) * 0.38 + Double(variant) * 1.3)
-                if ripple > 0.78 { p[x, y] = p[x, y].lighter(0.10) }
-                else if ripple < -0.86 { p[x, y] = p[x, y].darker(0.07) }
+                if ripple > 0.78 { p[x, y] = p[x, y].lighter(0.12) }
+                else if ripple < -0.86 { p[x, y] = p[x, y].darker(0.09) }
             } }
-            for _ in 0..<9 { p.wrapSet(Int(rng.next() % 16), Int(rng.next() % 16), RGBA(hex: 0xF5EDD1)) }
+            for _ in 0..<12 { p.wrapSet(Int(rng.next() % 16), Int(rng.next() % 16), RGBA(hex: 0xF5EDD1)) }
+            for _ in 0..<6 { p.wrapSet(Int(rng.next() % 16), Int(rng.next() % 16), RGBA(hex: 0xB8A878)) }
             return p
         case "fen_mud":
             var p = noiseFill(RGBA(hex: 0x3E3A2E), rng: &rng, amount: 0.12)
@@ -150,6 +164,15 @@ enum TexturePainter {
                 if layer > 0.55 { p[x, y] = p[x, y].lighter(0.12) }
                 else if layer < -0.6 { p[x, y] = p[x, y].darker(0.14) }
             } }
+            // Crack lines for stone texture.
+            for _ in 0..<5 {
+                let x0 = Int(rng.next() % 16), y0 = Int(rng.next() % 16)
+                var x = x0, y = y0
+                for _ in 0..<6 {
+                    p.wrapSet(x, y, RGBA(hex: 0x3A3E4C))
+                    if rng.next() % 2 == 0 { x += rng.next() % 2 == 0 ? 1 : -1 } else { y += rng.next() % 2 == 0 ? 1 : -1 }
+                }
+            }
             for _ in 0..<4 {
                 let x = Int(rng.next() % 10), y = Int(rng.next() % 10)
                 for i in 0..<4 { p.wrapSet(x + i, y + i / 2, RGBA(hex: 0x777C90)) }
@@ -195,16 +218,20 @@ enum TexturePainter {
     static func turfSide(top: RGBA, light: RGBA, deep: RGBA, rng: inout SplitMix64) -> TilePixels {
         var p = noiseFill(RGBA(hex: 0x6B4A38), rng: &rng, amount: 0.08)
         for x in 0..<16 {
-            let fringe = 2 + Int(rng.next() % 3)
+            let fringe = 3 + Int(rng.next() % 2)
             for y in 0..<fringe {
                 var c = top
-                if y == fringe - 1 { c = deep }
-                else if Int(rng.next() % 4) == 0 { c = light }
+                if y == 0 { c = light }
+                else if y == fringe - 1 { c = deep }
+                else if Int(rng.next() % 3) == 0 { c = light }
                 p[x, y] = tone(c, x, y, 0.1)
             }
             if rng.next() % 3 == 0 { p[x, fringe] = deep.darker(0.05) }
+            // Grass blades poking down.
+            if rng.next() % 4 == 0 { p[x, fringe] = top.lighter(0.1) }
         }
-        for _ in 0..<5 { p.wrapSet(Int(rng.next() % 16), 5 + Int(rng.next() % 11), RGBA(hex: 0x9B7B60)) }
+        for _ in 0..<7 { p.wrapSet(Int(rng.next() % 16), 5 + Int(rng.next() % 11), RGBA(hex: 0x9B7B60)) }
+        for _ in 0..<4 { p.wrapSet(Int(rng.next() % 16), 7 + Int(rng.next() % 8), RGBA(hex: 0x4D3429)) }
         return p
     }
 
@@ -337,28 +364,25 @@ enum TexturePainter {
         var p = TilePixels()
         if key.hasSuffix("_side") {
             if key == "frostpine_log_side" {
-                p.fill(wood.0)
-                for y in 0..<16 { for x in 0..<16 {
-                    let row = y / 4, ox = (row % 2) * 3
-                    let sx = (x + ox) % 6, sy = y % 4
-                    if sy == 3 || sx == 0 { p[x, y] = wood.2 }
-                    else if sy == 0 || sx == 1 { p[x, y] = wood.1 }
-                    else { p[x, y] = wood.0.lighter(Double(rng.next() % 8) * 0.01) }
-                } }
-                return p
+                // Use the same bark style as other logs.
             }
             p.fill(wood.0)
-            for y in 0..<16 { for x in 0..<16 {
-                let wave = sin(Double(x) / 16 * 2 * .pi * 2 + Double(y) / 16 * 2 * .pi) + sin(Double(x) * 1.4)
-                var c = wood.0
-                if wave > 0.9 { c = wood.1 } else if wave < -1.05 { c = wood.2 }
-                let n = (rng.nextFloat() - 0.5) * 0.06
-                p[x, y] = n > 0 ? c.lighter(Double(n)) : c.darker(Double(-n))
-            } }
-            // A few knots.
-            for _ in 0..<3 {
+            // Fine vertical bark streaks, one tile per block face.
+            for x in 0..<16 {
+                for y in 0..<16 {
+                    var c = wood.0
+                    let streak = (x + (y / 4)) % 5
+                    if streak == 0 { c = wood.2 }
+                    else if streak == 1 { c = wood.1 }
+                    let n = (rng.nextFloat() - 0.5) * 0.05
+                    p[x, y] = n > 0 ? c.lighter(Double(n)) : c.darker(Double(-n))
+                }
+            }
+            // A few small knots.
+            for _ in 0..<4 {
                 let x = Int(rng.next() % 16), y = Int(rng.next() % 16)
-                p.wrapSet(x, y, wood.2); p.wrapSet(x + 1, y, wood.2); p.wrapSet(x, y + 1, wood.3)
+                p.wrapSet(x, y, wood.2)
+                p.wrapSet(x + 1, y, wood.3)
             }
             return p
         }
@@ -377,33 +401,31 @@ enum TexturePainter {
 
     static func leaves(_ key: String, rng: inout SplitMix64) -> TilePixels {
         let palettes: [String: [UInt32]] = [
-            "umbrellawood_leaves": [0x4F7A45, 0x7FA34C, 0xB6B650, 0xE0C462, 0x354F32],
-            "fenwillow_leaves": [0x2F5A4A, 0x46785A, 0x6C9B6B, 0x8FB77F, 0x1F3D37],
-            "frostpine_leaves": [0x1F4A4B, 0x2E6660, 0x4C8A79, 0x8BBDA8, 0x153437],
+            "umbrellawood_leaves": [0x3F6B3A, 0x5F8F46, 0x86B352, 0xB7D96A],
+            "fenwillow_leaves": [0x2A4F40, 0x3E6F52, 0x5E8F65, 0x85B77F],
+            "frostpine_leaves": [0x1A3F40, 0x2E5F57, 0x4C7F6E, 0x7FA893],
         ]
         let pal = (palettes[key] ?? palettes["umbrellawood_leaves"]!).map { RGBA(hex: $0) }
         var p = TilePixels()
-        // Cluster centres with periodic wrap; gaps stay transparent.
-        let centres: [(Int, Int, Int)] = [(3, 4, 2), (9, 3, 2), (13, 7, 2), (6, 9, 3), (11, 12, 2), (2, 13, 2), (15, 14, 1), (0, 8, 1)]
-        for y in 0..<16 { for x in 0..<16 {
-            var best = 99
-            for (cx, cy, r) in centres {
-                for ox in [-16, 0, 16] { for oy in [-16, 0, 16] {
-                    let d = abs(x - cx - ox) + abs(y - cy - oy)
-                    if d <= r + 1 && d < best { best = d - r }
-                } }
+        // Start fully transparent.
+        for i in 0..<256 { p.p[i] = RGBA(0, 0, 0, 0) }
+        // A few clear leaf clusters.
+        let clusters: [(Int, Int, Int)] = [(4, 4, 3), (10, 3, 3), (13, 8, 2), (7, 10, 3), (2, 12, 2), (11, 13, 2)]
+        for (cx, cy, r) in clusters {
+            for dy in -r...r {
+                for dx in -r...r where dx * dx + dy * dy <= r * r + 1 {
+                    let x = (cx + dx + 16) % 16
+                    let y = (cy + dy + 16) % 16
+                    let shade = (dx + dy) < 0 ? 2 : 1
+                    let c = pal[min(shade, pal.count - 1)]
+                    p[x, y] = c
+                }
             }
-            if best <= 0 || (best == 1 && rng.next() % 5 < 2) {
-                let shade = best <= -2 ? 2 : (best == -1 ? 1 : (rng.next() % 5 == 0 ? 4 : 0))
-                let c = pal[min(shade, pal.count - 1)]
-                let n = (rng.nextFloat() - 0.5) * 0.12
-                p[x, y] = n >= 0 ? c.lighter(Double(n) * 2) : c.darker(Double(-n) * 2)
-            }
-        } }
-        // A little depth highlight from top left.
-        for _ in 0..<8 {
+        }
+        // Small highlight dots.
+        for _ in 0..<6 {
             let x = Int(rng.next() % 16), y = Int(rng.next() % 16)
-            if p[x, y].a > 0 { p[x, y] = p[x, y].mixed(with: pal[3], 0.45) }
+            if p[x, y].a > 0 { p[x, y] = pal[3] }
         }
         return p
     }

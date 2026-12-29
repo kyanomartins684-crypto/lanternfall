@@ -384,4 +384,52 @@ final class Phase3Tests: XCTestCase {
         XCTAssertLessThan(engine.player.health, 100, "A mirejaw attack damages the player")
         XCTAssertEqual(engine.player.health, 89, accuracy: 0.25)
     }
+
+    // MARK: Mesh winding
+
+    func testMeshWindingNormalsPointOutward() {
+        let world = World(seed: 42)
+        let data = world.buildMesh(ChunkCoordinate(x: 0, y: 2, z: 0))
+        var checked = 0
+        let buffer = data.opaque
+        let verts = buffer.vertices
+        let inds = buffer.indices
+        var i = 0
+        while i + 2 < inds.count {
+            let i0 = Int(inds[i]), i1 = Int(inds[i + 1]), i2 = Int(inds[i + 2])
+            let p0 = SIMD3<Float>(verts[i0].x, verts[i0].y, verts[i0].z)
+            let p1 = SIMD3<Float>(verts[i1].x, verts[i1].y, verts[i1].z)
+            let p2 = SIMD3<Float>(verts[i2].x, verts[i2].y, verts[i2].z)
+            let face = BlockFace(rawValue: verts[i0].face) ?? .posX
+            let normal = face.normal
+            let cross = simd_cross(p1 - p0, p2 - p0)
+            XCTAssertGreaterThanOrEqual(simd_dot(cross, normal), -0.001, "Winding must point outward")
+            checked += 1
+            i += 3
+        }
+        XCTAssertGreaterThan(checked, 100, "Expected terrain triangles")
+    }
+
+    // MARK: Avatar editor data
+
+    func testAvatarStyleSavesAndLoadsWithPlayer() throws {
+        var player = PlayerState(position: SIMD3(1, 70, 2), fallStartY: 70)
+        XCTAssertEqual(player.avatar, AvatarStyle(), "Default avatar look")
+        let style = AvatarStyle(skinTone: 5, hairColor: 4, hairStyle: 2, shirtColor: 5, trouserColor: 6, face: 3)
+        player.avatar = style
+        let data = try JSONEncoder().encode(player)
+        let decoded = try JSONDecoder().decode(PlayerState.self, from: data)
+        XCTAssertEqual(decoded.avatar, style, "Avatar look survives a save round trip")
+        // Older saves without an avatar field fall back to the default look.
+        var json = try JSONSerialization.jsonObject(with: data) as! [String: Any]
+        json.removeValue(forKey: "avatar")
+        let legacy = try JSONDecoder().decode(PlayerState.self, from: JSONSerialization.data(withJSONObject: json))
+        XCTAssertEqual(legacy.avatar, AvatarStyle())
+        // Palette lookups clamp out-of-range indexes and return the chosen colours.
+        XCTAssertEqual(AvatarStyle(skinTone: 99).skin, AvatarStyle.skinTones.last!)
+        XCTAssertEqual(AvatarStyle(shirtColor: -3).shirt, AvatarStyle.shirtColors.first!)
+        XCTAssertEqual(style.skin, AvatarStyle.skinTones[5])
+        XCTAssertEqual(style.hair, AvatarStyle.hairColors[4])
+        XCTAssertEqual(style.trouser, AvatarStyle.trouserColors[6])
+    }
 }

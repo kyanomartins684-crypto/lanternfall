@@ -36,7 +36,12 @@ final class GameModel: ObservableObject {
     @Published var showDebugHUD: Bool = false
     @Published var musicVolume: Double = 0.7
     @Published var sfxVolume: Double = 0.9
+    @Published var musicEnabled: Bool = true
+    @Published var sfxEnabled: Bool = true
+    @Published var invertLook: Bool = false
     @Published var controls: ControlSettings = .defaults
+    @Published var avatar: AvatarStyle = AvatarStyle()
+    @Published var showControlHint: Bool = false
 
     // HUD
     @Published var fps: Double = 0
@@ -94,6 +99,10 @@ final class GameModel: ObservableObject {
         let defaults = UserDefaults.standard
         if defaults.object(forKey: "lf.lookSensitivity") != nil { lookSensitivity = defaults.double(forKey: "lf.lookSensitivity") }
         if defaults.object(forKey: "lf.touchControls") != nil { touchControls = defaults.bool(forKey: "lf.touchControls") }
+        if defaults.object(forKey: "lf.musicEnabled") != nil { musicEnabled = defaults.bool(forKey: "lf.musicEnabled") }
+        if defaults.object(forKey: "lf.sfxEnabled") != nil { sfxEnabled = defaults.bool(forKey: "lf.sfxEnabled") }
+        if defaults.object(forKey: "lf.invertLook") != nil { invertLook = defaults.bool(forKey: "lf.invertLook") }
+        if !UserDefaults.standard.bool(forKey: "lf.hasSeenControlHint") { showControlHint = true }
 #if os(macOS)
         touchControls = defaults.object(forKey: "lf.touchControls") != nil ? defaults.bool(forKey: "lf.touchControls") : false
 #else
@@ -103,8 +112,11 @@ final class GameModel: ObservableObject {
         let audioSettings = audioSettingsStore.load()
         musicVolume = audioSettings.musicVolume
         sfxVolume = audioSettings.sfxVolume
-        audio.setVolumes(music: Float(musicVolume), sfx: Float(sfxVolume))
+        audio.setVolumes(music: musicEnabled ? Float(musicVolume) : 0, sfx: sfxEnabled ? Float(sfxVolume) : 0)
         controls = controlsStore.load()
+        if let data = defaults.data(forKey: "lf.avatar"), let saved = try? JSONDecoder().decode(AvatarStyle.self, from: data) {
+            avatar = saved
+        }
     }
 
     func start() {
@@ -140,14 +152,36 @@ final class GameModel: ObservableObject {
         let settings = AudioSettings(musicVolume: value, sfxVolume: sfxVolume)
         musicVolume = settings.musicVolume
         audioSettingsStore.save(AudioSettings(musicVolume: musicVolume, sfxVolume: sfxVolume))
-        audio.setVolumes(music: Float(musicVolume), sfx: Float(sfxVolume))
+        audio.setVolumes(music: musicEnabled ? Float(musicVolume) : 0, sfx: sfxEnabled ? Float(sfxVolume) : 0)
     }
 
     func setSfxVolume(_ value: Double) {
         let settings = AudioSettings(musicVolume: musicVolume, sfxVolume: value)
         sfxVolume = settings.sfxVolume
         audioSettingsStore.save(AudioSettings(musicVolume: musicVolume, sfxVolume: sfxVolume))
-        audio.setVolumes(music: Float(musicVolume), sfx: Float(sfxVolume))
+        audio.setVolumes(music: musicEnabled ? Float(musicVolume) : 0, sfx: sfxEnabled ? Float(sfxVolume) : 0)
+    }
+
+    func setMusicEnabled(_ on: Bool) {
+        musicEnabled = on
+        UserDefaults.standard.set(on, forKey: "lf.musicEnabled")
+        audio.setVolumes(music: on ? Float(musicVolume) : 0, sfx: sfxEnabled ? Float(sfxVolume) : 0)
+    }
+
+    func setSfxEnabled(_ on: Bool) {
+        sfxEnabled = on
+        UserDefaults.standard.set(on, forKey: "lf.sfxEnabled")
+        audio.setVolumes(music: musicEnabled ? Float(musicVolume) : 0, sfx: on ? Float(sfxVolume) : 0)
+    }
+
+    func setInvertLook(_ on: Bool) {
+        invertLook = on
+        UserDefaults.standard.set(on, forKey: "lf.invertLook")
+    }
+
+    func dismissControlHint() {
+        showControlHint = false
+        UserDefaults.standard.set(true, forKey: "lf.hasSeenControlHint")
     }
 
     // MARK: Control remapping
@@ -170,6 +204,19 @@ final class GameModel: ObservableObject {
     func resetControls() {
         controls = .defaults
         controlsStore.save(controls)
+    }
+
+    // MARK: Avatar
+
+    /// Applies an avatar look to the player, the running world and saved settings.
+    func setAvatar(_ style: AvatarStyle) {
+        avatar = style
+        engine?.player.avatar = style
+        if let data = try? JSONEncoder().encode(style) { UserDefaults.standard.set(data, forKey: "lf.avatar") }
+    }
+
+    func randomizeAvatar() {
+        setAvatar(AvatarStyle.random())
     }
 
     /// Plays the short menu click. Call from buttons before their action.
@@ -229,20 +276,25 @@ final class GameModel: ObservableObject {
 
     private func startPlaying(engine newEngine: GameEngine) {
         guard let device = MTLCreateSystemDefaultDevice() else {
-            statusMessage = "Metal is not available on this device."
+            statusMessage = "Metal is not available on this Mac."
             return
         }
         engine?.paused = true
         renderer?.onFrame = nil
+        newEngine.player.avatar = avatar
         newEngine.onSave = { [weak self] in
             DispatchQueue.main.async { self?.saveCurrent(silent: true) }
+        }
+        guard let newRenderer = Renderer(device: device, engine: newEngine) else {
+            statusMessage = "Metal setup failed on this Mac. The game could not start its renderer."
+            newEngine.paused = true
+            return
         }
         engine = newEngine
         session.adopt(engine: newEngine, id: session.currentSaveID)
         currentWorldName = newEngine.name
-        let newRenderer = Renderer(device: device, engine: newEngine)
-        newRenderer?.onFrame = { [weak self] dt in self?.tick(dt) }
-        newRenderer?.onStats = { [weak self] fps, chunks, calls in
+        newRenderer.onFrame = { [weak self] dt in self?.tick(dt) }
+        newRenderer.onStats = { [weak self] fps, chunks, calls in
             DispatchQueue.main.async {
                 self?.fps = fps
                 self?.visibleChunks = chunks
@@ -251,7 +303,7 @@ final class GameModel: ObservableObject {
         }
         renderer = newRenderer
         audio.start()
-        audio.setVolumes(music: Float(musicVolume), sfx: Float(sfxVolume))
+        audio.setVolumes(music: musicEnabled ? Float(musicVolume) : 0, sfx: sfxEnabled ? Float(sfxVolume) : 0)
         panel = .none
         screen = .playing
         previousKeys = []
@@ -265,6 +317,7 @@ final class GameModel: ObservableObject {
 #if os(macOS)
         DispatchQueue.main.async {
             NSApp.windows.forEach { $0.acceptsMouseMovedEvents = true }
+            self.updateMouseCapture()
         }
 #endif
     }
@@ -285,6 +338,9 @@ final class GameModel: ObservableObject {
         engine?.paused = true
         // Keep the audio engine and background music running so the title screen stays alive.
         renderer?.onFrame = nil
+#if os(macOS)
+        setMouseCaptured(false)
+#endif
         engine = nil
         renderer = nil
         panel = .none
@@ -312,11 +368,17 @@ final class GameModel: ObservableObject {
         if p != .none { engine?.primaryUp() }
         pendingLook = .zero
         panel = p
+#if os(macOS)
+        updateMouseCapture()
+#endif
     }
 
     func closePanel() {
         guard screen == .playing else { return }
         panel = .none
+#if os(macOS)
+        updateMouseCapture()
+#endif
         engine?.paused = false
         previousKeys = []
     }
@@ -338,8 +400,9 @@ final class GameModel: ObservableObject {
     }
 
     func addTouchLook(dx: CGFloat, dy: CGFloat) {
-        pendingLook.x += Float(dx) * 0.0062 * Float(lookSensitivity)
-        pendingLook.y += Float(dy) * 0.0062 * Float(lookSensitivity)
+        let invert: Float = invertLook ? -1 : 1
+        pendingLook.x -= Float(dx) * 0.0062 * Float(lookSensitivity)
+        pendingLook.y += Float(dy) * 0.0062 * Float(lookSensitivity) * invert
     }
 
     func setTouchPrimary(_ down: Bool) {
@@ -392,8 +455,8 @@ final class GameModel: ObservableObject {
                 if down(.leftShift) { input.sprint = true }
                 if down(.leftControl) || down(.rightControl) { input.crouch = true }
                 if down(.keyF) { primaryActive = true }
-                if down(.leftArrow) { keyboardLook.x -= 2.2 * dt }
-                if down(.rightArrow) { keyboardLook.x += 2.2 * dt }
+                if down(.leftArrow) { keyboardLook.x += 2.2 * dt }
+                if down(.rightArrow) { keyboardLook.x -= 2.2 * dt }
                 if down(.upArrow) { keyboardLook.y -= 1.8 * dt }
                 if down(.downArrow) { keyboardLook.y += 1.8 * dt }
 
@@ -431,8 +494,9 @@ final class GameModel: ObservableObject {
                 let lx = gp.leftThumbstick.xAxis.value, ly = gp.leftThumbstick.yAxis.value
                 if abs(lx) > 0.18 || abs(ly) > 0.18 { input.move = SIMD2<Float>(lx, ly) }
                 let rx = gp.rightThumbstick.xAxis.value, ry = gp.rightThumbstick.yAxis.value
-                if abs(rx) > 0.16 { keyboardLook.x += rx * 2.6 * dt * Float(lookSensitivity) }
-                if abs(ry) > 0.16 { keyboardLook.y -= ry * 2.0 * dt * Float(lookSensitivity) }
+                let invert: Float = invertLook ? -1 : 1
+                if abs(rx) > 0.16 { keyboardLook.x -= rx * 2.6 * dt * Float(lookSensitivity) }
+                if abs(ry) > 0.16 { keyboardLook.y -= ry * 2.0 * dt * Float(lookSensitivity) * invert }
                 let bindings = controls.controller
                 func pressed(_ button: ControllerButton) -> Bool {
                     switch button {
@@ -670,15 +734,50 @@ final class GameModel: ObservableObject {
     }
 
 #if os(macOS)
+    private var mouseCaptured = false
+
+    private func setMouseCaptured(_ captured: Bool) {
+        guard mouseCaptured != captured else { return }
+        mouseCaptured = captured
+        NSCursor.setHiddenUntilMouseMoves(captured)
+        if captured {
+            NSCursor.hide()
+            CGAssociateMouseAndMouseCursorPosition(0)
+        } else {
+            CGAssociateMouseAndMouseCursorPosition(1)
+            NSCursor.unhide()
+        }
+    }
+
+    private func updateMouseCapture() {
+        let shouldCapture = screen == .playing && panel == .none && !touchControls
+        setMouseCaptured(shouldCapture)
+    }
+
     private func installMouseMonitor() {
         guard mouseMonitor == nil else { return }
-        mouseMonitor = NSEvent.addLocalMonitorForEvents(matching: [.mouseMoved, .rightMouseDown, .scrollWheel, .keyDown, .keyUp]) { [weak self] event in
-            guard let self = self, self.screen == .playing, self.panel == .none, self.engine != nil else { return event }
+        mouseMonitor = NSEvent.addLocalMonitorForEvents(matching: [.mouseMoved, .leftMouseDown, .leftMouseUp, .rightMouseDown, .scrollWheel, .keyDown, .keyUp]) { [weak self] event in
+            guard let self = self else { return event }
+            if event.type == .keyDown && event.keyCode == 53 { // Escape releases mouse capture.
+                if self.mouseCaptured { self.setMouseCaptured(false); return event }
+            }
+            guard self.screen == .playing, self.panel == .none, self.engine != nil else { return event }
             switch event.type {
             case .mouseMoved:
+                guard self.mouseCaptured else { return event }
                 let s = Float(self.lookSensitivity) * 0.0032
-                self.pendingLook.x += Float(event.deltaX) * s
-                self.pendingLook.y += Float(event.deltaY) * s
+                let invert: Float = self.invertLook ? -1 : 1
+                self.pendingLook.x -= Float(event.deltaX) * s
+                self.pendingLook.y -= Float(event.deltaY) * s * invert
+            case .leftMouseDown:
+                if !self.mouseCaptured {
+                    self.setMouseCaptured(true)
+                    return nil
+                }
+                self.touchPrimaryHeld = true
+                return nil
+            case .leftMouseUp:
+                self.touchPrimaryHeld = false
             case .rightMouseDown:
                 self.pendingUse += 1
                 return nil

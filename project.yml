@@ -21,6 +21,10 @@ settings:
     CODE_SIGN_STYLE: Automatic
     DEVELOPMENT_TEAM: ""
     ENABLE_USER_SCRIPT_SANDBOXING: YES
+    CODE_SIGNING_ALLOWED: NO
+    CODE_SIGNING_REQUIRED: NO
+    CODE_SIGN_IDENTITY: ""
+    AD_HOC_CODE_SIGNING_ALLOWED: YES
 targets:
   Lanternfall:
     type: application
@@ -29,6 +33,10 @@ targets:
       - path: Sources/Lanternfall
         excludes:
           - Info.plist
+          - AppIcon.icon
+      - path: IconDesign/Lanternfall.icon
+        type: folder
+        buildPhase: resources
     dependencies:
       - package: LanternCore
     settings:
@@ -37,12 +45,12 @@ targets:
         PRODUCT_NAME: Lanternfall
         INFOPLIST_FILE: Sources/Lanternfall/Info.plist
         GENERATE_INFOPLIST_FILE: NO
-        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks"
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks @executable_path/../Frameworks"
         SWIFT_STRICT_CONCURRENCY: minimal
         TARGETED_DEVICE_FAMILY: "1,2"
         SUPPORTS_MACCATALYST: NO
         MTL_FAST_MATH: YES
-        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_APPICON_NAME: Lanternfall
         ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS: YES
   LanternCoreTests:
     type: bundle.unit-test

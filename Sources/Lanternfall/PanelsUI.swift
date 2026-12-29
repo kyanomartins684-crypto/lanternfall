@@ -492,6 +492,7 @@ struct MapCanvas: View {
 struct PausePanel: View {
     @ObservedObject var model: GameModel
     @State private var showControls = false
+    @State private var showAvatar = false
 
     var body: some View {
         PanelContainer(title: "Paused", subtitle: "\(model.currentWorldName) · \(model.dayText) · \(model.weatherText)", close: { model.resumeGame() }) {
@@ -517,6 +518,10 @@ struct PausePanel: View {
                         .buttonStyle(SecondaryPillButtonStyle())
                         .frame(maxWidth: .infinity)
                         .accessibilityIdentifier("pauseRemapButton")
+                    Button("Edit Avatar…") { model.uiClick(); showAvatar = true }
+                        .buttonStyle(SecondaryPillButtonStyle())
+                        .frame(maxWidth: .infinity)
+                        .accessibilityIdentifier("pauseAvatarButton")
                     Button("Quit Without Saving") { model.quitToTitle(save: false) }
                         .font(.caption)
                         .foregroundStyle(.white.opacity(0.55))
@@ -535,11 +540,20 @@ struct PausePanel: View {
                     Toggle("Show touch controls", isOn: Binding(get: { model.touchControls }, set: { model.setTouchControls($0) }))
                         .font(.system(size: 12, weight: .semibold))
                         .accessibilityIdentifier("pauseTouchToggle")
+                    Toggle("Music on", isOn: Binding(get: { model.musicEnabled }, set: { model.setMusicEnabled($0) }))
+                        .font(.system(size: 12, weight: .semibold))
+                        .accessibilityIdentifier("pauseMusicToggle")
+                    Toggle("Sound effects on", isOn: Binding(get: { model.sfxEnabled }, set: { model.setSfxEnabled($0) }))
+                        .font(.system(size: 12, weight: .semibold))
+                        .accessibilityIdentifier("pauseSfxToggle")
                     HStack(spacing: 6) {
-                        Text("Look sensitivity").font(.system(size: 11, weight: .semibold))
+                        Text("Mouse sensitivity").font(.system(size: 11, weight: .semibold))
                         Slider(value: Binding(get: { model.lookSensitivity }, set: { model.setSensitivity($0) }), in: 0.3...2.5)
                         Text(String(format: "%.1f×", model.lookSensitivity)).font(.caption.monospacedDigit())
                     }
+                    Toggle("Invert look", isOn: Binding(get: { model.invertLook }, set: { model.setInvertLook($0) }))
+                        .font(.system(size: 12, weight: .semibold))
+                        .accessibilityIdentifier("pauseInvertLookToggle")
                     AudioVolumeControls(model: model)
                     Toggle("Debug overlay (J)", isOn: Binding(get: { model.showDebugHUD }, set: { model.setDebugHUD($0) }))
                         .font(.system(size: 12, weight: .semibold))
@@ -556,6 +570,7 @@ struct PausePanel: View {
             .frame(maxHeight: 330, alignment: .top)
         }
         .sheet(isPresented: $showControls) { ControlRemapSheet(model: model) }
+        .sheet(isPresented: $showAvatar) { AvatarEditorSheet(model: model) }
     }
 }
 
@@ -618,6 +633,105 @@ struct DebugPanel: View {
             .buttonStyle(.bordered)
             .tint(Color(red: 0.35, green: 0.65, blue: 0.82))
             .accessibilityIdentifier(id)
+    }
+}
+
+// MARK: Avatar editor
+
+/// Change skin tone, hair, shirt and trouser colours and the face; saves at once.
+struct AvatarEditorSheet: View {
+    @ObservedObject var model: GameModel
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        ZStack {
+            Color(red: 0.06, green: 0.1, blue: 0.13).ignoresSafeArea()
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("Avatar Editor")
+                        .font(.title2.weight(.bold))
+                        .foregroundStyle(Color(red: 1.0, green: 0.86, blue: 0.58))
+                    Text("Changes save at once. Switch to third-person view (V or the 1st/3rd button) to see your avatar.")
+                        .font(.caption)
+                        .foregroundStyle(.white.opacity(0.6))
+                        swatchRow("Skin tone", AvatarStyle.skinNames, AvatarStyle.skinTones, model.avatar.skinTone, "avatarSkin") { index in
+                            update { $0.skinTone = index }
+                        }
+                        swatchRow("Hair colour", AvatarStyle.hairNames, AvatarStyle.hairColors, model.avatar.hairColor, "avatarHairColor") { index in
+                            update { $0.hairColor = index }
+                        }
+                        pickerRow("Hair style", AvatarStyle.hairStyleNames, model.avatar.hairStyle, "avatarHairStyle") { index in
+                            update { $0.hairStyle = index }
+                        }
+                        swatchRow("Shirt colour", AvatarStyle.shirtNames, AvatarStyle.shirtColors, model.avatar.shirtColor, "avatarShirt") { index in
+                            update { $0.shirtColor = index }
+                        }
+                        swatchRow("Trouser colour", AvatarStyle.trouserNames, AvatarStyle.trouserColors, model.avatar.trouserColor, "avatarTrouser") { index in
+                            update { $0.trouserColor = index }
+                        }
+                        pickerRow("Face", AvatarStyle.faceNames, model.avatar.face, "avatarFace") { index in
+                            update { $0.face = index }
+                        }
+                        HStack {
+                            Button("Randomize") { model.uiClick(); model.randomizeAvatar() }
+                                .buttonStyle(SecondaryPillButtonStyle())
+                                .accessibilityIdentifier("avatarRandomize")
+                            Spacer()
+                            Button("Done") { model.uiClick(); dismiss() }
+                                .buttonStyle(PrimaryPillButtonStyle())
+                                .accessibilityIdentifier("avatarDoneButton")
+                        }
+                        .padding(.top, 4)
+                }
+                .padding(20)
+            }
+            .frame(maxWidth: 480)
+        }
+        .accessibilityIdentifier("avatarEditorSheet")
+    }
+
+    private func update(_ change: (inout AvatarStyle) -> Void) {
+        var style = model.avatar
+        change(&style)
+        model.setAvatar(style)
+    }
+
+    private func swatchRow(_ title: String, _ names: [String], _ colors: [SIMD3<Float>], _ selected: Int, _ id: String, _ choose: @escaping (Int) -> Void) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title.uppercased() + " · " + (names.indices.contains(selected) ? names[selected] : ""))
+                .font(.system(size: 10, weight: .bold))
+                .foregroundStyle(.white.opacity(0.62))
+            HStack(spacing: 8) {
+                ForEach(Array(colors.enumerated()), id: \.offset) { index, rgb in
+                    Button {
+                        model.uiClick()
+                        choose(index)
+                    } label: {
+                        RoundedRectangle(cornerRadius: 6)
+                            .fill(Color(red: Double(rgb.x), green: Double(rgb.y), blue: Double(rgb.z)))
+                            .frame(width: 30, height: 30)
+                            .overlay(RoundedRectangle(cornerRadius: 6).stroke(index == selected ? Color.white : Color.white.opacity(0.2), lineWidth: index == selected ? 3 : 1))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("\(id)-\(index)")
+                }
+            }
+        }
+    }
+
+    private func pickerRow(_ title: String, _ names: [String], _ selected: Int, _ id: String, _ choose: @escaping (Int) -> Void) -> some View {
+        HStack {
+            Text(title)
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(.white)
+            Spacer(minLength: 8)
+            Picker(title, selection: Binding(get: { selected }, set: { choose($0) })) {
+                ForEach(Array(names.enumerated()), id: \.offset) { index, name in Text(name).tag(index) }
+            }
+            .pickerStyle(.menu)
+            .frame(maxWidth: 220)
+            .accessibilityIdentifier(id)
+        }
     }
 }
 

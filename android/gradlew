@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+ANDROID_SDK_ROOT=/Users/kyano/Library/Android/sdk
+export ANDROID_SDK_ROOT
+cd "$(dirname "$0")"
+export PATH="/Users/kyano/.config/freebuff-desktop/local-projects/0c30c538-7fc0-41b5-88c7-666671db7ema/android/gradle-8.14.3/bin:$PATH"
+exec gradle "$@"

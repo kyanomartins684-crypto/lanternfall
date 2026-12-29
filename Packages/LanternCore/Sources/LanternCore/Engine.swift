@@ -194,6 +194,64 @@ public enum CameraMode: String, Codable, Sendable {
     case thirdPerson
 }
 
+/// Look of the player avatar: skin tone, hair, shirt, trousers and face.
+/// Saved with the player state and in app settings; drawn in third-person view.
+public struct AvatarStyle: Codable, Equatable, Sendable {
+    public var skinTone: Int
+    public var hairColor: Int
+    public var hairStyle: Int
+    public var shirtColor: Int
+    public var trouserColor: Int
+    public var face: Int
+
+    public init(skinTone: Int = 2, hairColor: Int = 1, hairStyle: Int = 1, shirtColor: Int = 0, trouserColor: Int = 0, face: Int = 0) {
+        self.skinTone = skinTone
+        self.hairColor = hairColor
+        self.hairStyle = hairStyle
+        self.shirtColor = shirtColor
+        self.trouserColor = trouserColor
+        self.face = face
+    }
+
+    public static let skinNames = ["Porcelain", "Light", "Tan", "Olive", "Brown", "Deep"]
+    public static let skinTones: [SIMD3<Float>] = [
+        SIMD3(0.96, 0.83, 0.74), SIMD3(0.92, 0.76, 0.62), SIMD3(0.86, 0.68, 0.52),
+        SIMD3(0.74, 0.56, 0.40), SIMD3(0.58, 0.40, 0.28), SIMD3(0.40, 0.27, 0.19)
+    ]
+    public static let hairNames = ["Black", "Chestnut", "Auburn", "Blond", "Copper", "Silver"]
+    public static let hairColors: [SIMD3<Float>] = [
+        SIMD3(0.12, 0.10, 0.09), SIMD3(0.30, 0.20, 0.12), SIMD3(0.52, 0.26, 0.14),
+        SIMD3(0.86, 0.70, 0.36), SIMD3(0.74, 0.34, 0.16), SIMD3(0.88, 0.88, 0.86)
+    ]
+    public static let hairStyleNames = ["Bald", "Short", "Long", "Bun", "Mohawk", "Fringe"]
+    public static let shirtNames = ["Blue", "Green", "Red", "Gold", "Purple", "Teal", "Grey", "Orange"]
+    public static let shirtColors: [SIMD3<Float>] = [
+        SIMD3(0.32, 0.52, 0.78), SIMD3(0.30, 0.60, 0.38), SIMD3(0.78, 0.30, 0.28), SIMD3(0.86, 0.68, 0.28),
+        SIMD3(0.52, 0.36, 0.74), SIMD3(0.24, 0.62, 0.64), SIMD3(0.55, 0.57, 0.60), SIMD3(0.88, 0.50, 0.24)
+    ]
+    public static let trouserNames = ["Charcoal", "Brown", "Navy", "Olive", "Denim", "Tan", "Maroon", "Black"]
+    public static let trouserColors: [SIMD3<Float>] = [
+        SIMD3(0.28, 0.30, 0.36), SIMD3(0.42, 0.30, 0.20), SIMD3(0.20, 0.26, 0.44), SIMD3(0.38, 0.42, 0.24),
+        SIMD3(0.30, 0.42, 0.58), SIMD3(0.66, 0.54, 0.38), SIMD3(0.46, 0.22, 0.26), SIMD3(0.14, 0.14, 0.16)
+    ]
+    public static let faceNames = ["Calm", "Smile", "Grin", "Wink"]
+
+    public var skin: SIMD3<Float> { Self.pick(Self.skinTones, skinTone) }
+    public var hair: SIMD3<Float> { Self.pick(Self.hairColors, hairColor) }
+    public var shirt: SIMD3<Float> { Self.pick(Self.shirtColors, shirtColor) }
+    public var trouser: SIMD3<Float> { Self.pick(Self.trouserColors, trouserColor) }
+
+    private static func pick(_ list: [SIMD3<Float>], _ index: Int) -> SIMD3<Float> {
+        list[max(0, min(list.count - 1, index))]
+    }
+
+    public static func random() -> AvatarStyle {
+        AvatarStyle(skinTone: Int.random(in: 0..<skinTones.count), hairColor: Int.random(in: 0..<hairColors.count),
+                    hairStyle: Int.random(in: 0..<hairStyleNames.count), shirtColor: Int.random(in: 0..<shirtColors.count),
+                    trouserColor: Int.random(in: 0..<trouserColors.count), face: Int.random(in: 0..<faceNames.count))
+    }
+}
+
 public struct PlayerState: Codable, Sendable {
     public var position: SIMD3<Float>
     public var velocity: SIMD3<Float> = .zero
@@ -218,12 +276,13 @@ public struct PlayerState: Codable, Sendable {
     public var shieldBlockTimer: Float = 0
     public var lanternLight: Bool = true
     public var cameraMode: CameraMode = .firstPerson
+    public var avatar: AvatarStyle = AvatarStyle()
 
     private enum CodingKeys: String, CodingKey {
-        case position, velocity, yaw, pitch, health, stamina, hunger, breath, onGround, flying, crouching, inWater, riding, bodyColor, hairStyle, outfitColor, fallStartY, slowTimer, buff, buffTimer, shieldBlockTimer, lanternLight, cameraMode
+        case position, velocity, yaw, pitch, health, stamina, hunger, breath, onGround, flying, crouching, inWater, riding, bodyColor, hairStyle, outfitColor, fallStartY, slowTimer, buff, buffTimer, shieldBlockTimer, lanternLight, cameraMode, avatar
     }
 
-    public init(position: SIMD3<Float>, velocity: SIMD3<Float> = .zero, yaw: Float = 0, pitch: Float = 0, health: Float = 100, stamina: Float = 100, hunger: Float = 100, breath: Float = 100, onGround: Bool = false, flying: Bool = false, crouching: Bool = false, inWater: Bool = false, riding: Bool = false, bodyColor: Int = 0, hairStyle: Int = 0, outfitColor: Int = 0, fallStartY: Float, slowTimer: Float = 0, buff: String? = nil, buffTimer: Float = 0, shieldBlockTimer: Float = 0, lanternLight: Bool = true, cameraMode: CameraMode = .firstPerson) {
+    public init(position: SIMD3<Float>, velocity: SIMD3<Float> = .zero, yaw: Float = 0, pitch: Float = 0, health: Float = 100, stamina: Float = 100, hunger: Float = 100, breath: Float = 100, onGround: Bool = false, flying: Bool = false, crouching: Bool = false, inWater: Bool = false, riding: Bool = false, bodyColor: Int = 0, hairStyle: Int = 0, outfitColor: Int = 0, fallStartY: Float, slowTimer: Float = 0, buff: String? = nil, buffTimer: Float = 0, shieldBlockTimer: Float = 0, lanternLight: Bool = true, cameraMode: CameraMode = .firstPerson, avatar: AvatarStyle = AvatarStyle()) {
         self.position = position
         self.velocity = velocity
         self.yaw = yaw
@@ -247,6 +306,7 @@ public struct PlayerState: Codable, Sendable {
         self.shieldBlockTimer = shieldBlockTimer
         self.lanternLight = lanternLight
         self.cameraMode = cameraMode
+        self.avatar = avatar
     }
 
     public init(from decoder: Decoder) throws {
@@ -275,6 +335,7 @@ public struct PlayerState: Codable, Sendable {
         shieldBlockTimer = try c.decodeIfPresent(Float.self, forKey: .shieldBlockTimer) ?? 0
         lanternLight = try c.decodeIfPresent(Bool.self, forKey: .lanternLight) ?? true
         cameraMode = try c.decodeIfPresent(CameraMode.self, forKey: .cameraMode) ?? .firstPerson
+        avatar = try c.decodeIfPresent(AvatarStyle.self, forKey: .avatar) ?? AvatarStyle()
     }
 }
 

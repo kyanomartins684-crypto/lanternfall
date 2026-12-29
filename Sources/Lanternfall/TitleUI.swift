@@ -124,8 +124,8 @@ struct TitleView: View {
             } else {
                 ScrollView {
                     VStack(spacing: 7) {
-                        ForEach(model.worlds) { info in
-                            SavedWorldRow(info: info, load: {
+                        ForEach(Array(model.worlds.enumerated()), id: \.element.id) { index, info in
+                            SavedWorldRow(info: info, slot: index + 1, load: {
                                 model.uiClick()
                                 model.loadWorld(info)
                             }, delete: {
@@ -150,13 +150,14 @@ struct TitleView: View {
 
 struct SavedWorldRow: View {
     let info: SavedWorldInfo
+    let slot: Int
     let load: () -> Void
     let delete: () -> Void
 
     var body: some View {
         HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 1) {
-                Text(info.name)
+                Text("Slot \(slot): \(info.name)")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.white)
                     .lineLimit(1)
@@ -275,6 +276,7 @@ struct TitleSettingsSheet: View {
     @ObservedObject var model: GameModel
     @Environment(\.dismiss) private var dismiss
     @State private var showControls = false
+    @State private var showAvatar = false
 
     var body: some View {
         ZStack {
@@ -286,11 +288,20 @@ struct TitleSettingsSheet: View {
                 Toggle("Show touch controls", isOn: Binding(get: { model.touchControls }, set: { model.setTouchControls($0) }))
                     .foregroundStyle(.white)
                     .accessibilityIdentifier("touchControlsToggle")
+                Toggle("Music on", isOn: Binding(get: { model.musicEnabled }, set: { model.setMusicEnabled($0) }))
+                    .foregroundStyle(.white)
+                    .accessibilityIdentifier("musicEnabledToggle")
+                Toggle("Sound effects on", isOn: Binding(get: { model.sfxEnabled }, set: { model.setSfxEnabled($0) }))
+                    .foregroundStyle(.white)
+                    .accessibilityIdentifier("sfxEnabledToggle")
                 HStack {
-                    Text("Look sensitivity").foregroundStyle(.white)
+                    Text("Mouse sensitivity").foregroundStyle(.white)
                     Slider(value: Binding(get: { model.lookSensitivity }, set: { model.setSensitivity($0) }), in: 0.3...2.5)
                     Text(String(format: "%.1f×", model.lookSensitivity)).monospacedDigit().foregroundStyle(.white.opacity(0.75))
                 }
+                Toggle("Invert look", isOn: Binding(get: { model.invertLook }, set: { model.setInvertLook($0) }))
+                    .foregroundStyle(.white)
+                    .accessibilityIdentifier("invertLookToggle")
                 AudioVolumeControls(model: model)
                 Button("Remap Touch & Controller Controls…") {
                     model.uiClick()
@@ -298,6 +309,12 @@ struct TitleSettingsSheet: View {
                 }
                 .buttonStyle(SecondaryPillButtonStyle())
                 .accessibilityIdentifier("openRemapButton")
+                Button("Edit Avatar…") {
+                    model.uiClick()
+                    showAvatar = true
+                }
+                .buttonStyle(SecondaryPillButtonStyle())
+                .accessibilityIdentifier("openAvatarButton")
                 Text("On iPhone and iPad, drag the left stick to move and drag the rest of the screen to look. Turn touch controls off when you use a keyboard, mouse or controller.")
                     .font(.caption)
                     .foregroundStyle(.white.opacity(0.6))
@@ -317,6 +334,7 @@ struct TitleSettingsSheet: View {
             .padding(16)
         }
         .sheet(isPresented: $showControls) { ControlRemapSheet(model: model) }
+        .sheet(isPresented: $showAvatar) { AvatarEditorSheet(model: model) }
     }
 }
 

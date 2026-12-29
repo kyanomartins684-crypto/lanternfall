@@ -31,6 +31,9 @@ struct GameScreenView: View {
             } else {
                 PanelOverlay(model: model)
             }
+            if model.showControlHint {
+                ControlHintOverlay(model: model)
+            }
         }
     }
 }
@@ -164,7 +167,7 @@ struct StatusBarsView: View {
                     let full = model.health >= Float(i + 1) * 10
                     let half = model.health >= Float(i) * 10 + 5
                     Image(systemName: full ? "heart.fill" : (half ? "heart.lefthalf.filled" : "heart"))
-                        .font(.system(size: 13, weight: .bold))
+                        .font(.system(size: 18, weight: .bold))
                         .foregroundStyle(full || half ? Color(red: 0.85, green: 0.12, blue: 0.18) : Color.black.opacity(0.55))
                         .shadow(color: .black.opacity(0.6), radius: 0, x: 1, y: 1)
                 }
@@ -174,7 +177,7 @@ struct StatusBarsView: View {
                     let full = model.hunger >= Float(i + 1) * 10
                     let half = model.hunger >= Float(i) * 10 + 5
                     Image(systemName: full ? "fork.knife" : (half ? "fork.knife" : "fork.knife"))
-                        .font(.system(size: 13, weight: .bold))
+                        .font(.system(size: 18, weight: .bold))
                         .foregroundStyle(full ? Color(red: 0.72, green: 0.45, blue: 0.18) : (half ? Color(red: 0.45, green: 0.3, blue: 0.12) : Color.black.opacity(0.45)))
                         .shadow(color: .black.opacity(0.6), radius: 0, x: 1, y: 1)
                 }
@@ -197,10 +200,10 @@ struct TopInfoView: View {
     var body: some View {
         VStack(spacing: 1) {
             Text("\(model.clockText) · \(model.dayText) · \(model.weatherText)")
-                .font(.system(size: 11, weight: .bold))
+                .font(.system(size: 14, weight: .bold, design: .monospaced))
                 .foregroundStyle(.white)
             Text("\(model.biomeText) · \(model.modeText) · \(model.progressText)")
-                .font(.system(size: 10, weight: .medium))
+                .font(.system(size: 12, weight: .medium, design: .monospaced))
                 .foregroundStyle(Color(red: 1.0, green: 0.86, blue: 0.62))
             if model.isFlying {
                 Text("Flying").font(.system(size: 9, weight: .bold)).foregroundStyle(.cyan)
@@ -208,9 +211,11 @@ struct TopInfoView: View {
         }
         .lineLimit(1)
         .minimumScaleFactor(0.65)
-        .padding(.horizontal, 10)
-        .padding(.vertical, 5)
-        .background(Color.black.opacity(0.42), in: Capsule())
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
+        .background(Color.black.opacity(0.65), in: RoundedRectangle(cornerRadius: 8))
+        .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.white.opacity(0.18), lineWidth: 1))
+        .shadow(color: .black.opacity(0.6), radius: 2)
         .accessibilityIdentifier("worldInfo")
     }
 }
@@ -508,6 +513,40 @@ struct TouchControlsView: View {
 }
 
 // MARK: Weather and sky overlay
+
+struct ControlHintOverlay: View {
+    @ObservedObject var model: GameModel
+
+    var body: some View {
+        VStack {
+            Spacer()
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Controls")
+                    .font(.system(size: 16, weight: .bold))
+                    .foregroundStyle(Color(red: 1.0, green: 0.9, blue: 0.65))
+                Text("Move: WASD or left stick")
+                Text("Jump: Space or A")
+                Text("Break: hold left mouse or Mine")
+                Text("Place/use: right mouse, R, or Use")
+                Text("Inventory: B or Pack")
+                Text("Third person: V")
+                Button("Got it") { model.dismissControlHint() }
+                    .buttonStyle(.borderedProminent)
+                    .tint(Color(red: 0.85, green: 0.55, blue: 0.2))
+                    .padding(.top, 4)
+            }
+            .font(.system(size: 13, weight: .medium))
+            .foregroundStyle(.white)
+            .padding(14)
+            .background(Color.black.opacity(0.78), in: RoundedRectangle(cornerRadius: 12))
+            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.white.opacity(0.18), lineWidth: 1))
+            .padding(.bottom, 90)
+        }
+        .padding(.horizontal, 16)
+        .transition(.opacity)
+        .accessibilityIdentifier("controlHintOverlay")
+    }
+}
 
 struct WeatherOverlay: View {
     @ObservedObject var model: GameModel

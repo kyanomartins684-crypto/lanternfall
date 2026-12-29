@@ -16,6 +16,18 @@ Last updated: December 22, 2026
 | 8. Audio, menus, settings, debug | Procedural AVAudioEngine four-chord background music and one-shot sounds, menu clicks, music/SFX volume sliders, control remapping screen, title/new-world/settings/pause/pack/craft/journal/trade/debug panels, debug overlay and menu | Done | Done | Tests cover four-chord loop timing and volume slider save/reload; builds pass; title screen seen earlier on iOS 18.5 simulator; audio output, remap UI and panel flows need manual check |
 | 9. Tests, docs, polish | Core tests, UI launch test, README/DECISIONS/TEST_ON_DEVICE/PROGRESS, zero-warning builds | In progress | In progress | See below |
 
+## December 25 status
+
+- **Mac:** Debug build succeeds (`build/DerivedDataMac/Build/Products/Debug/Lanternfall.app`, built 01:42) with the avatar editor and third-person avatar rendering.
+- **iPhone/iPad:** the Swift app code could not be build-verified today: Xcode reports the iOS 26.2 platform and a matching simulator runtime are not installed (installed runtime is 18.5 / 22F77 while the SDK is 26.2), so `xcodebuild` stops at the asset catalog step. The arm64 `LanternCore` module did compile, and a standalone `swiftc -typecheck` against the iPhoneOS SDK was started but did not finish in this session. Install the iOS 26.2 platform/runtime and rebuild.
+- **Android:** new debug APK built 01:45 with the held-block viewmodel in the top-right corner (clear of the notch and the bottom button cluster). Offline check still passes. Not installed or screenshotted: the Pixel 6a (`adb-34271JEGR02935-NsHsUN._adb-tls-connect._tcp`) is not connected (no USB device, no mDNS service); only a locked Pixel 7 (`2B141FDH200GLW`) was visible. The last Android screenshot attempts show only the lock screen, the home screen or another app's permission dialog.
+
+## December 24 changes
+
+- **Avatar editor (Mac and iPhone/iPad):** new `AvatarStyle` in `LanternCore/Engine.swift` (skin tone, hair colour, hair style, shirt colour, trouser colour, face). It is stored in `PlayerState` (saved with each world; old saves load the default look) and in app settings (`lf.avatar`). `AvatarEditorSheet` is opened from Settings and the Pause menu. `Renderer.appendPlayer` draws the chosen skin, shirt, trousers, hair style and face on the third-person avatar. Core test `testAvatarStyleSavesAndLoadsWithPlayer` passes (26 core tests, 0 failures).
+- **Android render rewrite (not yet seen on the phone):** the Android port was rewritten to match the Mac look: landscape-locked immersive manifest, sky pass with sun and blocky clouds, view-space fog at the horizon colour, Mac-exact terrain generator, 32×32×192 column chunks, corrected face winding with an in-code winding/normal check, spawn camera above the ground, and a hand-laid landscape HUD. Offline numeric check passes: spawn top = y69 Grass, camera Y = 71.62, spawn chunk vertices = 5784, quads = 1446, topFaces = 1093, windingErrors = 0. The debug APK was built and installed on the Pixel 6a, but no screenshot of the new build was taken: the phone was locked or dozing when tested, then dropped off adb (`device not found`). The old broken APK is the one in the reported photo.
+- **Android still lacks** Mac features: mobs, caves/ores, day/night and torches, flowing water and falling sand, health and fall damage, achievements, chests, crafting/recipes, tool tiers, multiple worlds, creative mode, autosave, settings for control size and the avatar editor.
+
 ## Verified commands and results
 
 - `cd Packages/LanternCore && swift test -Xswiftc -disable-batch-mode`

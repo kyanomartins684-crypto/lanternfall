@@ -40,12 +40,13 @@ final class Renderer: NSObject, MTKViewDelegate {
     let commandQueue: MTLCommandQueue
     let atlas: TextureAtlas
     let atlasTexture: MTLTexture
-    var opaquePipeline: MTLRenderPipelineState!
-    var cutoutPipeline: MTLRenderPipelineState!
-    var translucentPipeline: MTLRenderPipelineState!
-    var colorPipeline: MTLRenderPipelineState!
-    var depthState: MTLDepthStencilState!
-    var depthStateNoWrite: MTLDepthStencilState!
+    let depthPixelFormat: MTLPixelFormat
+    var opaquePipeline: MTLRenderPipelineState?
+    var cutoutPipeline: MTLRenderPipelineState?
+    var translucentPipeline: MTLRenderPipelineState?
+    var colorPipeline: MTLRenderPipelineState?
+    var depthState: MTLDepthStencilState?
+    var depthStateNoWrite: MTLDepthStencilState?
 
     let world: World
     var engine: GameEngine?
@@ -73,6 +74,16 @@ final class Renderer: NSObject, MTKViewDelegate {
     var debugOverlay = false
     private var colorVertexBuffer: MTLBuffer?
     private var colorVertexCount = 0
+    private var skyVertexBuffer: MTLBuffer?
+    var setupError: String?
+    private var visibleMeshScratch: [ChunkRenderMesh] = []
+    private var colorVertexScratch: [EntityVertex] = []
+    private var sortedTranslucentScratch: [(coord: ChunkCoordinate, distance: Float)] = []
+
+    static func preferredDepthFormat(for device: MTLDevice) -> MTLPixelFormat {
+        // Plain Metal depth format that works on Intel Iris (Metal 2) GPUs.
+        return .depth32Float
+    }
 
     init?(device: MTLDevice, engine: GameEngine) {
         guard let queue = device.makeCommandQueue() else { return nil }
@@ -81,10 +92,16 @@ final class Renderer: NSObject, MTKViewDelegate {
         self.engine = engine
         self.world = engine.world
         self.atlas = TextureAtlas.shared
+        self.depthPixelFormat = Renderer.preferredDepthFormat(for: device)
         guard let texture = Renderer.makeAtlasTexture(device: device, atlas: atlas) else { return nil }
         self.atlasTexture = texture
         super.init()
-        buildPipelines()
+        do {
+            try buildPipelines()
+        } catch {
+            self.setupError = "Metal setup failed: \(error.localizedDescription)"
+            return nil
+        }
         cameraPosition = engine.eyePosition
         requestInitialArea()
     }
@@ -106,8 +123,22 @@ final class Renderer: NSObject, MTKViewDelegate {
         return texture
     }
 
-    private func buildPipelines() {
-        let library = device.makeDefaultLibrary()!
+    private enum RenderSetupError: LocalizedError {
+        case libraryMissing
+        case functionMissing(String)
+        case pipeline(String)
+
+        var errorDescription: String? {
+            switch self {
+            case .libraryMissing: return "The Metal shader library could not be loaded."
+            case .functionMissing(let name): return "The Metal shader function '\(name)' is missing."
+            case .pipeline(let name): return "The Metal render pipeline '\(name)' could not be created."
+            }
+        }
+    }
+
+    private func buildPipelines() throws {
+        guard let library = device.makeDefaultLibrary() else { throw RenderSetupError.libraryMissing }
         let vertexDescriptor = MTLVertexDescriptor()
         vertexDescriptor.attributes[0].format = .float3
         vertexDescriptor.attributes[0].offset = 0
@@ -121,13 +152,16 @@ final class Renderer: NSObject, MTKViewDelegate {
         vertexDescriptor.layouts[0].stride = MemoryLayout<PackedVertex>.stride
         vertexDescriptor.layouts[0].stepFunction = .perVertex
 
-        func makePipeline(blend: Bool, writeDepth: Bool) -> MTLRenderPipelineState {
+        func makePipeline(name: String, blend: Bool) throws -> MTLRenderPipelineState {
+            guard let vf = library.makeFunction(name: "lanternVertex") else { throw RenderSetupError.functionMissing("lanternVertex") }
+            guard let ff = library.makeFunction(name: "lanternFragment") else { throw RenderSetupError.functionMissing("lanternFragment") }
             let d = MTLRenderPipelineDescriptor()
-            d.vertexFunction = library.makeFunction(name: "lanternVertex")
-            d.fragmentFunction = library.makeFunction(name: "lanternFragment")
+            d.label = name
+            d.vertexFunction = vf
+            d.fragmentFunction = ff
             d.vertexDescriptor = vertexDescriptor
-            d.colorAttachments[0].pixelFormat = .bgra8Unorm
-            d.depthAttachmentPixelFormat = .depth32Float
+            d.colorAttachments[0].pixelFormat = .bgra8Unorm_srgb
+            d.depthAttachmentPixelFormat = depthPixelFormat
             d.colorAttachments[0].isBlendingEnabled = blend
             if blend {
                 d.colorAttachments[0].rgbBlendOperation = .add
@@ -137,11 +171,12 @@ final class Renderer: NSObject, MTKViewDelegate {
                 d.colorAttachments[0].sourceAlphaBlendFactor = .one
                 d.colorAttachments[0].destinationAlphaBlendFactor = .oneMinusSourceAlpha
             }
-            return try! device.makeRenderPipelineState(descriptor: d)
+            do { return try device.makeRenderPipelineState(descriptor: d) }
+            catch { throw RenderSetupError.pipeline("\(name): \(error.localizedDescription)") }
         }
-        opaquePipeline = makePipeline(blend: false, writeDepth: true)
-        cutoutPipeline = makePipeline(blend: false, writeDepth: true)
-        translucentPipeline = makePipeline(blend: true, writeDepth: false)
+        opaquePipeline = try makePipeline(name: "opaque", blend: false)
+        cutoutPipeline = try makePipeline(name: "cutout", blend: false)
+        translucentPipeline = try makePipeline(name: "translucent", blend: true)
 
         // Coloured boxes for creatures, villagers, particles and building/placement highlights.
         let colorDescriptor = MTLVertexDescriptor()
@@ -152,12 +187,15 @@ final class Renderer: NSObject, MTKViewDelegate {
         colorDescriptor.attributes[1].offset = 16
         colorDescriptor.attributes[1].bufferIndex = 0
         colorDescriptor.layouts[0].stride = MemoryLayout<EntityVertex>.stride
+        guard let cv = library.makeFunction(name: "lanternColorVertex") else { throw RenderSetupError.functionMissing("lanternColorVertex") }
+        guard let cf = library.makeFunction(name: "lanternColorFragment") else { throw RenderSetupError.functionMissing("lanternColorFragment") }
         let cd = MTLRenderPipelineDescriptor()
-        cd.vertexFunction = library.makeFunction(name: "lanternColorVertex")
-        cd.fragmentFunction = library.makeFunction(name: "lanternColorFragment")
+        cd.label = "color"
+        cd.vertexFunction = cv
+        cd.fragmentFunction = cf
         cd.vertexDescriptor = colorDescriptor
-        cd.colorAttachments[0].pixelFormat = .bgra8Unorm
-        cd.depthAttachmentPixelFormat = .depth32Float
+        cd.colorAttachments[0].pixelFormat = .bgra8Unorm_srgb
+        cd.depthAttachmentPixelFormat = depthPixelFormat
         cd.colorAttachments[0].isBlendingEnabled = true
         cd.colorAttachments[0].rgbBlendOperation = .add
         cd.colorAttachments[0].alphaBlendOperation = .add
@@ -165,14 +203,17 @@ final class Renderer: NSObject, MTKViewDelegate {
         cd.colorAttachments[0].destinationRGBBlendFactor = .oneMinusSourceAlpha
         cd.colorAttachments[0].sourceAlphaBlendFactor = .one
         cd.colorAttachments[0].destinationAlphaBlendFactor = .oneMinusSourceAlpha
-        colorPipeline = try! device.makeRenderPipelineState(descriptor: cd)
+        do { colorPipeline = try device.makeRenderPipelineState(descriptor: cd) }
+        catch { throw RenderSetupError.pipeline("color: \(error.localizedDescription)") }
 
         let ds = MTLDepthStencilDescriptor()
-        ds.depthCompareFunction = .lessEqual
+        ds.depthCompareFunction = .less
         ds.isDepthWriteEnabled = true
-        depthState = device.makeDepthStencilState(descriptor: ds)
+        guard let d1 = device.makeDepthStencilState(descriptor: ds) else { throw RenderSetupError.pipeline("depth state") }
+        depthState = d1
         ds.isDepthWriteEnabled = false
-        depthStateNoWrite = device.makeDepthStencilState(descriptor: ds)
+        guard let d2 = device.makeDepthStencilState(descriptor: ds) else { throw RenderSetupError.pipeline("depth no-write state") }
+        depthStateNoWrite = d2
     }
 
     // MARK: Chunk streaming
@@ -315,8 +356,9 @@ final class Renderer: NSObject, MTKViewDelegate {
 
         let daylight: Float
         let skyTop: SIMD3<Float>
+        let skyHorizon: SIMD3<Float>
         var fog: SIMD3<Float>
-        var fogDensity: Float = 0.006
+        var fogDensity: Float = 0.010
         if let engine = engine {
             let thirdPerson = engine.player.cameraMode == .thirdPerson
             if thirdPerson {
@@ -334,30 +376,45 @@ final class Renderer: NSObject, MTKViewDelegate {
             let ds = engine.dayState
             daylight = ds.daylight
             switch ds.phase {
-            case .day: skyTop = SIMD3(0.33, 0.62, 0.80)
-            case .dusk: skyTop = SIMD3(0.38, 0.20, 0.34) + SIMD3(0.35, 0.18, 0.0) * (1 - ds.daylight)
-            case .night: skyTop = SIMD3(0.015, 0.025, 0.07)
-            case .dawn: skyTop = SIMD3(0.22, 0.22, 0.42) + SIMD3(0.3, 0.15, 0.08) * ds.daylight
+            case .day:
+                skyTop = SIMD3(0.20, 0.48, 0.92)
+                skyHorizon = SIMD3(0.72, 0.86, 0.96)
+            case .dusk:
+                skyTop = SIMD3(0.18, 0.16, 0.38)
+                skyHorizon = SIMD3(0.95, 0.52, 0.30)
+            case .night:
+                skyTop = SIMD3(0.01, 0.02, 0.06)
+                skyHorizon = SIMD3(0.05, 0.06, 0.14)
+            case .dawn:
+                skyTop = SIMD3(0.22, 0.28, 0.58)
+                skyHorizon = SIMD3(0.95, 0.68, 0.52)
             }
-            fog = skyTop
+            fog = skyHorizon
             switch engine.weather {
             case .clear: break
-            case .rain: fog = mix(fog, SIMD3(0.35, 0.40, 0.46), t: 0.6); fogDensity = 0.012
-            case .fog: fog = mix(fog, SIMD3(0.62, 0.68, 0.68), t: 0.55); fogDensity = 0.024
-            case .snow: fog = mix(fog, SIMD3(0.78, 0.84, 0.90), t: 0.5); fogDensity = 0.013
-            case .lumenStorm: fog = mix(fog, SIMD3(0.15, 0.35, 0.42), t: 0.55); fogDensity = 0.011
+            case .rain:
+                fog = mix(fog, SIMD3(0.52, 0.58, 0.64), t: 0.65); fogDensity = 0.016
+            case .fog:
+                fog = mix(fog, SIMD3(0.72, 0.76, 0.78), t: 0.75); fogDensity = 0.030
+            case .snow:
+                fog = mix(fog, SIMD3(0.82, 0.86, 0.92), t: 0.60); fogDensity = 0.018
+            case .lumenStorm:
+                fog = mix(fog, SIMD3(0.18, 0.36, 0.42), t: 0.60); fogDensity = 0.014
             }
             view.clearColor = MTLClearColor(red: Double(skyTop.x), green: Double(skyTop.y), blue: Double(skyTop.z), alpha: 1)
         } else {
             daylight = 1
-            skyTop = SIMD3(0.33, 0.62, 0.80)
-            fog = skyTop
+            skyTop = SIMD3(0.20, 0.48, 0.92)
+            skyHorizon = SIMD3(0.72, 0.86, 0.96)
+            fog = skyHorizon
         }
 
         guard let drawable = view.currentDrawable,
               let descriptor = view.currentRenderPassDescriptor,
               let commandBuffer = commandQueue.makeCommandBuffer(),
               let encoder = commandBuffer.makeRenderCommandEncoder(descriptor: descriptor) else { return }
+        guard let opaquePipeline, let cutoutPipeline, let translucentPipeline, let colorPipeline,
+              let depthState, let depthStateNoWrite else { return }
 
         let size = view.drawableSize
         let aspect = Float(max(1, size.width) / max(1, size.height))
@@ -376,24 +433,51 @@ final class Renderer: NSObject, MTKViewDelegate {
             model: matrix_identity_float4x4,
             cameraTime: SIMD4(cameraPosition.x, cameraPosition.y, cameraPosition.z, elapsed),
             fogColor: SIMD4(fog.x, fog.y, fog.z, fogDensity),
-            lighting: SIMD4(lerp(0.09, 1.0, daylight), 1.2, lerp(nightAmbient, 0.16, daylight), 0.0),
+            lighting: SIMD4(lerp(0.12, 0.85, daylight), 0.95, lerp(nightAmbient, 0.18, daylight), 0.0),
             atlasInfo: SIMD4(Float(atlas.width), Float(atlas.height), Float(TextureAtlas.columns), Float(TextureAtlas.tileCell))
         )
 
+        // Sky gradient pass: a full-screen quad in NDC, drawn first with no depth write.
+        let skyVertexCount = 6
+        let skyStride = MemoryLayout<EntityVertex>.stride
+        if skyVertexBuffer == nil || skyVertexBuffer!.length < skyVertexCount * skyStride {
+            skyVertexBuffer = device.makeBuffer(length: skyVertexCount * skyStride, options: .storageModeShared)
+            skyVertexBuffer?.label = "sky gradient"
+        }
+        if let buffer = skyVertexBuffer {
+            let ptr = buffer.contents().bindMemory(to: EntityVertex.self, capacity: skyVertexCount)
+            ptr[0] = EntityVertex(position: SIMD3(-1, -1, 0.999), color: SIMD4(skyHorizon.x, skyHorizon.y, skyHorizon.z, 1))
+            ptr[1] = EntityVertex(position: SIMD3( 1, -1, 0.999), color: SIMD4(skyHorizon.x, skyHorizon.y, skyHorizon.z, 1))
+            ptr[2] = EntityVertex(position: SIMD3( 1,  1, 0.999), color: SIMD4(skyTop.x, skyTop.y, skyTop.z, 1))
+            ptr[3] = EntityVertex(position: SIMD3(-1, -1, 0.999), color: SIMD4(skyHorizon.x, skyHorizon.y, skyHorizon.z, 1))
+            ptr[4] = EntityVertex(position: SIMD3( 1,  1, 0.999), color: SIMD4(skyTop.x, skyTop.y, skyTop.z, 1))
+            ptr[5] = EntityVertex(position: SIMD3(-1,  1, 0.999), color: SIMD4(skyTop.x, skyTop.y, skyTop.z, 1))
+            var skyUniforms = uniforms
+            skyUniforms.viewProjection = matrix_identity_float4x4
+            encoder.setRenderPipelineState(colorPipeline)
+            encoder.setDepthStencilState(depthStateNoWrite)
+            encoder.setCullMode(.none)
+            encoder.setVertexBytes(&skyUniforms, length: MemoryLayout<Uniforms>.stride, index: 1)
+            encoder.setVertexBuffer(buffer, offset: 0, index: 0)
+            encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: skyVertexCount)
+        }
+
         encoder.setDepthStencilState(depthState)
         encoder.setCullMode(.back)
-        // Quads are built counter-clockwise in world space (+Y up). Metal's clip space has +Y up
-        // and treats clockwise triangles as front-facing, so use clockwise front faces here.
-        encoder.setFrontFacing(.clockwise)
+        // Quads are built counter-clockwise in world space, so front faces are counter-clockwise.
+        encoder.setFrontFacing(.counterClockwise)
         encoder.setVertexBytes(&uniforms, length: MemoryLayout<Uniforms>.stride, index: 1)
         encoder.setFragmentBytes(&uniforms, length: MemoryLayout<Uniforms>.stride, index: 1)
         encoder.setFragmentTexture(atlasTexture, index: 0)
         encoder.setVertexBuffer(nil, offset: 0, index: 0)
 
-        let visible = frustumVisibleMeshes(viewProjection: uniforms.viewProjection)
+        visibleMeshScratch.removeAll(keepingCapacity: true)
+        frustumVisibleMeshes(into: &visibleMeshScratch, viewProjection: uniforms.viewProjection)
+        let visible = visibleMeshScratch
         var drawCalls = 0
 
-        func drawLayer(_ pipeline: MTLRenderPipelineState, _ pick: (ChunkRenderMesh) -> (MTLBuffer, MTLBuffer, Int)?, cull: MTLCullMode, depth: MTLDepthStencilState, cutoff: Float) {
+        func drawLayer(_ pipeline: MTLRenderPipelineState?, _ pick: (ChunkRenderMesh) -> (MTLBuffer, MTLBuffer, Int)?, cull: MTLCullMode, depth: MTLDepthStencilState?, cutoff: Float) {
+            guard let pipeline, let depth else { return }
             encoder.setRenderPipelineState(pipeline)
             encoder.setDepthStencilState(depth)
             encoder.setCullMode(cull)
@@ -411,14 +495,20 @@ final class Renderer: NSObject, MTKViewDelegate {
 
         drawLayer(opaquePipeline, { $0.opaque }, cull: .back, depth: depthState, cutoff: 0.0)
         drawLayer(cutoutPipeline, { $0.cutout }, cull: .none, depth: depthState, cutoff: 0.45)
-        let sortedTranslucent = visible.sorted { simd_distance_to_chunk($0.coord, cameraPosition) > simd_distance_to_chunk($1.coord, cameraPosition) }
+        sortedTranslucentScratch.removeAll(keepingCapacity: true)
+        for mesh in visible {
+            if mesh.translucent != nil {
+                sortedTranslucentScratch.append((coord: mesh.coord, distance: simd_distance_to_chunk(mesh.coord, cameraPosition)))
+            }
+        }
+        sortedTranslucentScratch.sort { $0.distance > $1.distance }
         func drawTranslucent() {
             encoder.setRenderPipelineState(translucentPipeline)
             encoder.setDepthStencilState(depthStateNoWrite)
             encoder.setCullMode(.none)
             uniforms.lighting.w = 0.02
-            for mesh in sortedTranslucent {
-                guard let (vb, ib, count) = mesh.translucent else { continue }
+            for item in sortedTranslucentScratch {
+                guard let mesh = meshes[item.coord], let (vb, ib, count) = mesh.translucent else { continue }
                 uniforms.lighting.w = 0.02
                 uniforms.model = Matrix4.translation(SIMD3(Float(mesh.coord.x * 32), Float(mesh.coord.y * 32), Float(mesh.coord.z * 32)))
                 encoder.setVertexBytes(&uniforms, length: MemoryLayout<Uniforms>.stride, index: 1)
@@ -432,16 +522,18 @@ final class Renderer: NSObject, MTKViewDelegate {
 
         // Coloured geometry: sky crystal, clouds, creatures, villagers, bosses, target highlight.
         if let engine = engine {
-            let vertices = buildColorGeometry(engine: engine, daylight: daylight, skyTop: skyTop)
+            colorVertexScratch.removeAll(keepingCapacity: true)
+            buildColorGeometry(into: &colorVertexScratch, engine: engine, daylight: daylight, skyTop: skyTop, skyHorizon: skyHorizon)
+            let vertices = colorVertexScratch
             if !vertices.isEmpty {
-                let data = vertices.withUnsafeBytes { Data($0) }
-                if colorVertexBuffer == nil || colorVertexBuffer!.length < data.count {
-                    colorVertexBuffer = device.makeBuffer(length: max(data.count, 4096), options: .storageModeShared)
+                let needed = vertices.count * MemoryLayout<EntityVertex>.stride
+                if colorVertexBuffer == nil || colorVertexBuffer!.length < needed {
+                    colorVertexBuffer = device.makeBuffer(length: max(needed, 4096), options: .storageModeShared)
                     colorVertexBuffer?.label = "color geometry"
                 }
                 if let buffer = colorVertexBuffer {
-                    _ = data.withUnsafeBytes { raw in
-                        memcpy(buffer.contents(), raw.baseAddress!, data.count)
+                    vertices.withUnsafeBytes { raw in
+                        if let base = raw.baseAddress { memcpy(buffer.contents(), base, needed) }
                     }
                     uniforms.model = matrix_identity_float4x4
                     encoder.setRenderPipelineState(colorPipeline)
@@ -468,14 +560,13 @@ final class Renderer: NSObject, MTKViewDelegate {
         }
     }
 
-    private func frustumVisibleMeshes(viewProjection: simd_float4x4) -> [ChunkRenderMesh] {
+    private func frustumVisibleMeshes(into result: inout [ChunkRenderMesh], viewProjection: simd_float4x4) {
         let m = viewProjection
         let row0 = SIMD4(m.columns.0.x, m.columns.1.x, m.columns.2.x, m.columns.3.x)
         let row1 = SIMD4(m.columns.0.y, m.columns.1.y, m.columns.2.y, m.columns.3.y)
         let row2 = SIMD4(m.columns.0.z, m.columns.1.z, m.columns.2.z, m.columns.3.z)
         let row3 = SIMD4(m.columns.0.w, m.columns.1.w, m.columns.2.w, m.columns.3.w)
         let planes = [row3 + row0, row3 - row0, row3 + row1, row3 - row1, row3 + row2, row3 - row2]
-        var result: [ChunkRenderMesh] = []
         for mesh in meshes.values where !mesh.isEmpty {
             let center = SIMD3(Float(mesh.coord.x * 32 + 16), Float(mesh.coord.y * 32 + 16), Float(mesh.coord.z * 32 + 16))
             var inside = true
@@ -485,7 +576,6 @@ final class Renderer: NSObject, MTKViewDelegate {
             }
             if inside { result.append(mesh) }
         }
-        return result
     }
 
     // MARK: Coloured box geometry
@@ -522,8 +612,7 @@ final class Renderer: NSObject, MTKViewDelegate {
         }
     }
 
-    private func buildColorGeometry(engine: GameEngine, daylight: Float, skyTop: SIMD3<Float>) -> [EntityVertex] {
-        var v: [EntityVertex] = []
+    private func buildColorGeometry(into v: inout [EntityVertex], engine: GameEngine, daylight: Float, skyTop: SIMD3<Float>, skyHorizon: SIMD3<Float>) {
         v.reserveCapacity(6000)
         let nightShade = lerp(0.42, 1.0, daylight)
         // Sun / moon crystal.
@@ -565,7 +654,7 @@ final class Renderer: NSObject, MTKViewDelegate {
             let col: SIMD4<Float> = engine.miningProgress > 0 ? SIMD4(1.0, 0.72, 0.25, alpha) : SIMD4(1, 1, 1, alpha)
             addBox(&v, center: c, size: SIMD3(1.008, 1.008, 1.008), color: col, lit: false)
         }
-        return v
+        
     }
 
     private func appendCreature(_ v: inout [EntityVertex], entity e: GameEntity, shade: Float) {
@@ -574,19 +663,30 @@ final class Renderer: NSObject, MTKViewDelegate {
         let h = kind.height
         let speed = simd_length(e.velocity)
         let walkAmount = min(1.0, speed * 0.75)
-        let step = sin(elapsed * 9.0 + Float(e.variant) * 1.7) * walkAmount
-        let pos = e.position + SIMD3<Float>(0, 0.04 * abs(step) + (e.hurtFlash > 0 ? 0.08 * min(1, e.hurtFlash * 4) : 0), 0)
-        let yaw = e.yaw
+        let phase = elapsed * 9.0 + Float(e.variant) * 1.7
+        let leftSwing = sin(phase) * walkAmount
+        let rightSwing = sin(phase + .pi) * walkAmount
+        let idle = walkAmount < 0.08
+        let idlePhase = elapsed * 0.6 + Float(e.variant) * 2.3
+        let lookYaw = idle ? sin(idlePhase) * 0.45 : 0
+        let graze = idle ? (sin(idlePhase * 0.7) * 0.5 + 0.5) * 0.35 : 0
         let flash = e.hurtFlash > 0 ? min(1, e.hurtFlash * 4) : 0
+        let scared = flash
+        let hop = scared > 0 ? 0.12 * scared : (walkAmount > 0 ? 0.04 * abs(leftSwing) : 0)
+        let pos = e.position + SIMD3<Float>(0, 0.04 * abs(leftSwing) + hop, 0)
+        let yaw = e.yaw
         func col(_ r: Float, _ g: Float, _ b: Float) -> SIMD4<Float> {
             let base = SIMD3(r * shade, g * shade, b * shade)
             let mixed = base + (SIMD3(1, 1, 1) - base) * flash
             return SIMD4(mixed.x, mixed.y, mixed.z, 1)
         }
-        func part(_ ox: Float, _ oy: Float, _ oz: Float, _ sx: Float, _ sy: Float, _ sz: Float, _ c: SIMD4<Float>) {
-            let rx = ox * cos(yaw) - oz * sin(yaw)
-            let rz = ox * sin(yaw) + oz * cos(yaw)
-            addBox(&v, center: pos + SIMD3(rx, oy, rz), size: SIMD3(sx, sy, sz), color: c, yaw: yaw)
+        func part(_ ox: Float, _ oy: Float, _ oz: Float, _ sx: Float, _ sy: Float, _ sz: Float, _ c: SIMD4<Float>, yawOffset: Float = 0, legSwing: Float = 0) {
+            let y = yaw + yawOffset
+            let localZ = oz + legSwing * 0.14
+            let localY = oy + (legSwing != 0 ? abs(legSwing) * 0.07 : 0)
+            let rx = ox * cos(y) - localZ * sin(y)
+            let rz = ox * sin(y) + localZ * cos(y)
+            addBox(&v, center: pos + SIMD3(rx, localY, rz), size: SIMD3(sx, sy, sz), color: c, yaw: y)
         }
         func glow(_ ox: Float, _ oy: Float, _ oz: Float, _ sz: Float, _ c: SIMD4<Float>) {
             part(ox, oy, oz, sz, sz, sz, c)
@@ -596,17 +696,30 @@ final class Renderer: NSObject, MTKViewDelegate {
         case .puffram:
             let wool = col(0.94, 0.88, 0.76)
             part(0, 0.62, 0, 0.95, 0.62, 1.15, wool)
-            part(0, 0.98, -0.05, 0.8, 0.26, 0.85, col(1.0, 0.96, 0.86))
-            part(0, 0.72, -0.58, 0.5, 0.45, 0.42, col(0.55, 0.42, 0.32))
-            part(-0.22, 0.9, -0.62, 0.1, 0.12, 0.1, eye); part(0.22, 0.9, -0.62, 0.1, 0.12, 0.1, eye)
-            for lx in [Float(-0.3), 0.3] { for lz in [Float(-0.35), 0.35] { part(lx, 0.18, lz, 0.2, 0.36, 0.2, col(0.4, 0.29, 0.2)) } }
+            part(0, 0.98, -0.05, 0.8, 0.26, 0.85, col(1.0, 0.96, 0.86), yawOffset: lookYaw)
+            part(0, 0.72 + graze * 0.05, -0.58 - graze * 0.12, 0.5, 0.45, 0.42, col(0.55, 0.42, 0.32), yawOffset: lookYaw * 0.6)
+            part(-0.22, 0.9 + graze * 0.05, -0.62 - graze * 0.12, 0.1, 0.12, 0.1, eye); part(0.22, 0.9 + graze * 0.05, -0.62 - graze * 0.12, 0.1, 0.12, 0.1, eye)
+            // Legs: left pair and right pair swing opposite.
+            for (lx, swing) in [(Float(-0.3), leftSwing), (Float(0.3), rightSwing)] {
+                for lz in [Float(-0.35), Float(0.35)] {
+                    part(lx, 0.18, lz, 0.2, 0.36, 0.2, col(0.4, 0.29, 0.2), legSwing: swing)
+                }
+            }
+            // Tail wag.
+            part(0, 0.72, 0.55, 0.12, 0.12, 0.22, col(0.55, 0.42, 0.32), yawOffset: sin(elapsed * 4 + Float(e.variant)) * 0.35)
         case .mosshog:
             part(0, 0.44, 0, 0.85, 0.62, 1.05, col(0.26, 0.32, 0.2))
             part(0, 0.76, 0.05, 0.7, 0.18, 0.8, col(0.36, 0.56, 0.3))
-            part(0, 0.48, -0.55, 0.55, 0.4, 0.42, col(0.42, 0.34, 0.26))
-            part(0, 0.42, -0.76, 0.28, 0.2, 0.12, col(0.75, 0.6, 0.55))
-            glow(-0.24, 0.62, -0.58, 0.09, col(0.9, 0.7, 0.3)); glow(0.24, 0.62, -0.58, 0.09, col(0.9, 0.7, 0.3))
-            for lx in [Float(-0.27), 0.27] { for lz in [Float(-0.3), 0.3] { part(lx, 0.15, lz, 0.2, 0.3, 0.2, col(0.2, 0.15, 0.1)) } }
+            part(0, 0.48 + graze * 0.06, -0.55 - graze * 0.14, 0.55, 0.4, 0.42, col(0.42, 0.34, 0.26), yawOffset: lookYaw * 0.7)
+            part(0, 0.42 + graze * 0.06, -0.76 - graze * 0.14, 0.28, 0.2, 0.12, col(0.75, 0.6, 0.55), yawOffset: lookYaw * 0.7)
+            glow(-0.24, 0.62 + graze * 0.06, -0.58 - graze * 0.14, 0.09, col(0.9, 0.7, 0.3)); glow(0.24, 0.62 + graze * 0.06, -0.58 - graze * 0.14, 0.09, col(0.9, 0.7, 0.3))
+            for (lx, swing) in [(Float(-0.27), leftSwing), (Float(0.27), rightSwing)] {
+                for lz in [Float(-0.3), Float(0.3)] {
+                    part(lx, 0.15, lz, 0.2, 0.3, 0.2, col(0.2, 0.15, 0.1), legSwing: swing)
+                }
+            }
+            // Tail (small nub) wag.
+            part(0, 0.5, 0.5, 0.18, 0.18, 0.22, col(0.26, 0.32, 0.2), yawOffset: sin(elapsed * 5 + Float(e.variant)) * 0.4)
         case .lanternfly:
             let pulse = 0.8 + 0.2 * sin(elapsed * 6 + Float(e.variant))
             part(0, 0.22, 0, 0.16, 0.16, 0.36, col(0.2, 0.22, 0.28))
@@ -619,29 +732,45 @@ final class Renderer: NSObject, MTKViewDelegate {
             glow(-0.1, 0.2, -0.26, 0.07, SIMD4(0.8, 1, 1, 1))
         case .duneSkipper:
             part(0, 1.0, 0, 0.65, 0.6, 1.1, col(0.78, 0.62, 0.4))
-            part(0, 1.55, -0.62, 0.36, 0.65, 0.36, col(0.85, 0.7, 0.48))
-            part(0, 1.9, -0.82, 0.34, 0.28, 0.48, col(0.9, 0.76, 0.54))
-            glow(-0.15, 1.98, -1.02, 0.08, eye); glow(0.15, 1.98, -1.02, 0.08, eye)
-            for lx in [Float(-0.26), 0.26] { for lz in [Float(-0.4), 0.4] { part(lx, 0.38, lz, 0.14, 0.76, 0.14, col(0.6, 0.45, 0.28)) } }
+            part(0, 1.1, 0.35, 0.35, 0.35, 0.35, col(0.82, 0.66, 0.44)) // hump
+            part(0, 1.55 + graze * 0.04, -0.62 - graze * 0.1, 0.36, 0.65, 0.36, col(0.85, 0.7, 0.48), yawOffset: lookYaw * 0.6)
+            part(0, 1.9 + graze * 0.04, -0.82 - graze * 0.1, 0.34, 0.28, 0.48, col(0.9, 0.76, 0.54), yawOffset: lookYaw * 0.8)
+            part(-0.18, 2.05 + graze * 0.04, -0.72 - graze * 0.1, 0.08, 0.18, 0.08, col(0.82, 0.65, 0.42)) // ears
+            part(0.18, 2.05 + graze * 0.04, -0.72 - graze * 0.1, 0.08, 0.18, 0.08, col(0.82, 0.65, 0.42))
+            glow(-0.15, 1.98 + graze * 0.04, -1.02 - graze * 0.1, 0.08, eye); glow(0.15, 1.98 + graze * 0.04, -1.02 - graze * 0.1, 0.08, eye)
+            for (lx, swing) in [(Float(-0.26), leftSwing), (Float(0.26), rightSwing)] {
+                for lz in [Float(-0.4), Float(0.4)] {
+                    part(lx, 0.38, lz, 0.14, 0.76, 0.14, col(0.6, 0.45, 0.28), legSwing: swing)
+                }
+            }
+            // Tail.
+            part(0, 0.9, 0.58, 0.1, 0.4, 0.1, col(0.7, 0.54, 0.34), yawOffset: sin(elapsed * 3 + Float(e.variant)) * 0.35)
         case .hollowling:
             part(0, 0.55, 0, 0.72, 0.95, 0.6, col(0.16, 0.1, 0.24))
             part(0, 1.08, -0.04, 0.5, 0.46, 0.46, col(0.22, 0.14, 0.3))
             part(0, 1.34, -0.02, 0.58, 0.12, 0.54, col(0.12, 0.07, 0.18))
             glow(-0.13, 1.12, -0.28, 0.11, SIMD4(1.0, 0.3, 0.85, 1)); glow(0.13, 1.12, -0.28, 0.11, SIMD4(1.0, 0.3, 0.85, 1))
-            part(-0.22, 0.14, 0, 0.2, 0.3, 0.24, col(0.1, 0.06, 0.14)); part(0.22, 0.14, 0, 0.2, 0.3, 0.24, col(0.1, 0.06, 0.14))
+            part(-0.22, 0.14, 0, 0.2, 0.3, 0.24, col(0.1, 0.06, 0.14), legSwing: leftSwing)
+            part(0.22, 0.14, 0, 0.2, 0.3, 0.24, col(0.1, 0.06, 0.14), legSwing: rightSwing)
         case .mirejaw:
             part(0, 0.62, 0, 1.15, 0.85, 1.35, col(0.14, 0.36, 0.34))
             part(0, 0.96, -0.42, 0.95, 0.5, 0.7, col(0.18, 0.45, 0.4))
             part(0, 0.42, -0.74, 0.85, 0.22, 0.42, col(0.5, 0.65, 0.45))
             for i in -2...2 { part(Float(i) * 0.22, 1.3, 0.15, 0.12, 0.36, 0.14, col(0.35, 0.55, 0.45)) }
             glow(-0.28, 0.9, -0.76, 0.12, SIMD4(1, 0.65, 0.25, 1)); glow(0.28, 0.9, -0.76, 0.12, SIMD4(1, 0.65, 0.25, 1))
-            for lx in [Float(-0.4), 0.4] { for lz in [Float(-0.4), 0.42] { part(lx, 0.2, lz, 0.24, 0.4, 0.24, col(0.1, 0.25, 0.24)) } }
+            for (i, (lx, lz)) in [(Float(-0.4), Float(-0.4)), (Float(0.4), Float(-0.4)), (Float(-0.4), Float(0.42)), (Float(0.4), Float(0.42))].enumerated() {
+                let swing = (i % 2 == 0) ? leftSwing : rightSwing
+                part(lx, 0.2, lz, 0.24, 0.4, 0.24, col(0.1, 0.25, 0.24), legSwing: swing)
+            }
         case .shardback:
             part(0, 0.7, 0, 1.25, 0.9, 1.5, col(0.32, 0.33, 0.38))
             part(0, 0.58, -0.82, 0.65, 0.6, 0.45, col(0.25, 0.26, 0.3))
             glow(-0.22, 0.74, -1.0, 0.1, SIMD4(0.5, 0.95, 1, 1)); glow(0.22, 0.74, -1.0, 0.1, SIMD4(0.5, 0.95, 1, 1))
             for i in 0..<4 { part(Float(i) * 0.3 - 0.45, 1.28 + Float(i % 2) * 0.15, 0.15, 0.18, 0.55, 0.18, SIMD4(0.45, 0.85, 0.95, 1)) }
-            for lx in [Float(-0.45), 0.45] { for lz in [Float(-0.45), 0.45] { part(lx, 0.22, lz, 0.26, 0.44, 0.26, col(0.22, 0.23, 0.26)) } }
+            for (i, (lx, lz)) in [(Float(-0.45), Float(-0.45)), (Float(0.45), Float(-0.45)), (Float(-0.45), Float(0.45)), (Float(0.45), Float(0.45))].enumerated() {
+                let swing = (i % 2 == 0) ? leftSwing : rightSwing
+                part(lx, 0.22, lz, 0.26, 0.44, 0.26, col(0.22, 0.23, 0.26), legSwing: swing)
+            }
         case .gloomMoth:
             let flap = 0.35 + 0.25 * sin(elapsed * 18 + Float(e.variant))
             part(0, 0.18, 0, 0.22, 0.22, 0.45, col(0.22, 0.18, 0.26))
@@ -653,7 +782,10 @@ final class Renderer: NSObject, MTKViewDelegate {
             part(0, 1.15, 0, 0.5, 1.1, 0.5, SIMD4(0.55, 0.9, 0.95, 0.82))
             part(0, 1.95, -0.04, 0.42, 0.36, 0.42, SIMD4(0.7, 0.97, 1.0, 0.9))
             glow(-0.11, 2.0, -0.24, 0.1, SIMD4(0.15, 0.3, 0.4, 1)); glow(0.11, 2.0, -0.24, 0.1, SIMD4(0.15, 0.3, 0.4, 1))
-            for lx in [Float(-0.28), 0.28] { for lz in [Float(-0.24), 0.24] { part(lx, 0.32, lz, 0.1, 0.68, 0.1, SIMD4(0.45, 0.8, 0.88, 0.85)) } }
+            for (i, (lx, lz)) in [(Float(-0.28), Float(-0.24)), (Float(0.28), Float(-0.24)), (Float(-0.28), Float(0.24)), (Float(0.28), Float(0.24))].enumerated() {
+                let swing = (i % 2 == 0) ? leftSwing : rightSwing
+                part(lx, 0.32, lz, 0.1, 0.68, 0.1, SIMD4(0.45, 0.8, 0.88, 0.85), legSwing: swing)
+            }
         case .rimewight:
             part(0, 1.05, 0, 0.85, 1.5, 0.6, col(0.55, 0.7, 0.82))
             part(0, 2.0, -0.04, 0.55, 0.55, 0.55, col(0.72, 0.86, 0.95))
@@ -667,7 +799,11 @@ final class Renderer: NSObject, MTKViewDelegate {
             part(-0.38, 1.85, -1.5, 0.16, 0.6, 0.16, col(0.1, 0.08, 0.08)); part(0.38, 1.85, -1.5, 0.16, 0.6, 0.16, col(0.1, 0.08, 0.08))
             glow(-0.28, 1.52, -1.74, 0.14, SIMD4(1.0, 0.5, 0.15, 1)); glow(0.28, 1.52, -1.74, 0.14, SIMD4(1.0, 0.5, 0.15, 1))
             part(-0.3, 1.98, 0.1, 0.35, 0.05, 1.2, SIMD4(1.0, 0.45, 0.12, 1)); part(0.35, 1.98, 0.2, 0.28, 0.05, 0.9, SIMD4(1.0, 0.55, 0.15, 1))
-            for lx in [Float(-0.62), 0.62] { for lz in [Float(-0.72), 0.72] { part(lx, 0.36, lz, 0.32, 0.72, 0.32, col(0.12, 0.1, 0.1)) } }
+            for (lx, swing) in [(Float(-0.62), leftSwing), (Float(0.62), rightSwing)] {
+                for lz in [Float(-0.72), Float(0.72)] {
+                    part(lx, 0.36, lz, 0.32, 0.72, 0.32, col(0.12, 0.1, 0.1), legSwing: swing)
+                }
+            }
         case .trader, .smith, .farmer, .mapmaker:
             let tunic: SIMD4<Float>
             switch kind {
@@ -677,12 +813,15 @@ final class Renderer: NSObject, MTKViewDelegate {
             default: tunic = col(0.28, 0.38, 0.58)
             }
             part(0, 0.62, 0, 0.55, 0.9, 0.4, tunic)
-            part(0, 1.38, 0, 0.42, 0.42, 0.42, col(0.82, 0.64, 0.48))
-            part(0, 1.66, 0, 0.9, 0.1, 0.9, col(0.82, 0.68, 0.32))
-            part(0, 1.78, 0, 0.45, 0.24, 0.45, col(0.86, 0.72, 0.36))
             glow(-0.11, 1.42, -0.22, 0.07, eye); glow(0.11, 1.42, -0.22, 0.07, eye)
-            part(-0.17, 0.16, 0, 0.22, 0.32, 0.3, col(0.22, 0.16, 0.12)); part(0.17, 0.16, 0, 0.22, 0.32, 0.3, col(0.22, 0.16, 0.12))
-            part(-0.36, 0.7, 0.02, 0.16, 0.75, 0.2, tunic); part(0.36, 0.7, 0.02, 0.16, 0.75, 0.2, tunic)
+            part(-0.17, 0.16, 0, 0.22, 0.32, 0.3, col(0.22, 0.16, 0.12), legSwing: leftSwing)
+            part(0.17, 0.16, 0, 0.22, 0.32, 0.3, col(0.22, 0.16, 0.12), legSwing: rightSwing)
+            part(-0.36, 0.7, 0.02, 0.16, 0.75, 0.2, tunic, yawOffset: leftSwing * 0.05)
+            part(0.36, 0.7, 0.02, 0.16, 0.75, 0.2, tunic, yawOffset: rightSwing * 0.05)
+            // Head look-around when idle.
+            part(0, 1.38, 0, 0.42, 0.42, 0.42, col(0.82, 0.64, 0.48), yawOffset: lookYaw)
+            part(0, 1.66, 0, 0.9, 0.1, 0.9, col(0.82, 0.68, 0.32), yawOffset: lookYaw * 0.5)
+            part(0, 1.78, 0, 0.45, 0.24, 0.45, col(0.86, 0.72, 0.36), yawOffset: lookYaw * 0.5)
             if kind == .trader { part(0, 0.8, 0.3, 0.6, 0.55, 0.25, col(0.55, 0.4, 0.22)) }
             if kind == .smith { part(0.46, 0.95, -0.1, 0.24, 0.24, 0.24, col(0.5, 0.52, 0.56)) }
             if kind == .mapmaker { part(0, 0.76, -0.24, 0.34, 0.28, 0.05, col(0.9, 0.85, 0.7)) }
@@ -702,33 +841,99 @@ final class Renderer: NSObject, MTKViewDelegate {
         let jump = !engine.player.onGround
         let step = walking ? sin(elapsed * 11.0) : 0
         let bodyBob: Float = walking ? 0.05 * abs(sin(elapsed * 11.0)) : 0
-        let jumpLift: Float = jump ? min(0.18, max(0, engine.player.velocity.y * 0.06)) : 0
+        let jumpLift: Float = jump ? min(0.22, max(0, engine.player.velocity.y * 0.07)) : 0
+        // Crouch while airborne falling: tuck legs up.
+        let falling = jump && engine.player.velocity.y < -0.5
         func col(_ r: Float, _ g: Float, _ b: Float) -> SIMD4<Float> { SIMD4(r * shade, g * shade, b * shade, 1) }
         func part(_ ox: Float, _ oy: Float, _ oz: Float, _ sx: Float, _ sy: Float, _ sz: Float, _ c: SIMD4<Float>) {
             let rx = ox * cos(yaw) - oz * sin(yaw)
             let rz = ox * sin(yaw) + oz * cos(yaw)
             addBox(&v, center: p + SIMD3(rx, oy + bodyBob + jumpLift, rz), size: SIMD3(sx, sy, sz), color: c, yaw: yaw)
         }
-        let skin = col(0.86, 0.68, 0.52)
-        let shirt = col(0.32, 0.52, 0.78)
-        let pants = col(0.28, 0.30, 0.36)
+        let look = engine.player.avatar
+        let skinRGB = look.skin
+        let shirtRGB = look.shirt
+        let pantsRGB = look.trouser
+        let hairRGB = look.hair
+        let skin = col(skinRGB.x, skinRGB.y, skinRGB.z)
+        let shirt = col(shirtRGB.x, shirtRGB.y, shirtRGB.z)
+        let pants = col(pantsRGB.x, pantsRGB.y, pantsRGB.z)
+        let hair = col(hairRGB.x, hairRGB.y, hairRGB.z)
         let boot = col(0.18, 0.14, 0.12)
-        // Body and head.
+        // Body and head tilt slightly forward while jumping for a natural pose.
+        let lean: Float = jump ? 0.12 : 0
         part(0, 1.05, 0, 0.55, 0.72, 0.32, shirt)
-        part(0, 1.62, 0, 0.42, 0.42, 0.42, skin)
+        part(lean * 0.3, 1.62, 0, 0.42, 0.42, 0.42, skin)
         // Arms: swing with walk, lift while jumping.
-        let armSwing: Float = jump ? 0.45 : (walking ? step * 0.35 : 0)
+        let armSwing: Float = jump ? 0.55 : (walking ? step * 0.35 : 0)
         part(-0.38, 1.05, 0.02, 0.16, 0.62, 0.2, shirt)
         part(0.38, 1.05, 0.02, 0.16, 0.62, 0.2, shirt)
-        part(-0.38, 1.05 + armSwing, 0.05, 0.14, 0.18, 0.14, skin)
-        part(0.38, 1.05 - armSwing, 0.05, 0.14, 0.18, 0.14, skin)
-        // Legs: swing opposite, tuck on jump.
-        let legSwing: Float = jump ? 0.22 : (walking ? step * 0.32 : 0)
-        part(-0.16, 0.32 + (jump ? 0.12 : 0), 0.02, 0.2, 0.62, 0.24, pants)
-        part(0.16, 0.32 - (jump ? 0.12 : 0), 0.02, 0.2, 0.62, 0.24, pants)
-        part(-0.16, 0.05 + (walking ? abs(step) * 0.05 : 0), 0.04, 0.22, 0.16, 0.28, boot)
-        part(0.16, 0.05 + (walking ? abs(step) * 0.05 : 0), 0.04, 0.22, 0.16, 0.28, boot)
-        _ = legSwing
+        part(-0.38, 1.05 + armSwing, 0.05 + lean * 0.1, 0.14, 0.18, 0.14, skin)
+        part(0.38, 1.05 - armSwing, 0.05 + lean * 0.1, 0.14, 0.18, 0.14, skin)
+        // Legs: swing opposite; tuck up on jump.
+        if jump {
+            if falling {
+                // Reach legs down to land.
+                part(-0.16, 0.4, 0.12, 0.2, 0.42, 0.24, pants)
+                part(0.16, 0.4, 0.12, 0.2, 0.42, 0.24, pants)
+                part(-0.16, 0.12, 0.18, 0.22, 0.16, 0.28, boot)
+                part(0.16, 0.12, 0.18, 0.22, 0.16, 0.28, boot)
+            } else {
+                // Tucked pose: thighs up, shins back, feet tucked.
+                part(-0.16, 0.72, -0.05, 0.2, 0.34, 0.24, pants)
+                part(0.16, 0.72, -0.05, 0.2, 0.34, 0.24, pants)
+                part(-0.16, 0.42, -0.22, 0.22, 0.16, 0.28, boot)
+                part(0.16, 0.42, -0.22, 0.22, 0.16, 0.28, boot)
+            }
+        } else {
+            let legSwing: Float = walking ? step * 0.32 : 0
+            part(-0.16, 0.32, 0.02 + legSwing * 0.06, 0.2, 0.62, 0.24, pants)
+            part(0.16, 0.32, 0.02 - legSwing * 0.06, 0.2, 0.62, 0.24, pants)
+            part(-0.16, 0.05 + (walking ? abs(step) * 0.05 : 0), 0.04, 0.22, 0.16, 0.28, boot)
+            part(0.16, 0.05 + (walking ? abs(step) * 0.05 : 0), 0.04, 0.22, 0.16, 0.28, boot)
+        }
+        // Hair: 0 bald, 1 short, 2 long, 3 bun, 4 mohawk, 5 fringe.
+        let hairStyle = look.hairStyle
+        if hairStyle != 0 {
+            if hairStyle != 4 {
+                part(0, 1.80, 0, 0.46, 0.12, 0.46, hair)
+                part(0, 1.70, 0.19, 0.46, 0.22, 0.10, hair)
+                part(-0.22, 1.68, 0.03, 0.05, 0.20, 0.42, hair)
+                part(0.22, 1.68, 0.03, 0.05, 0.20, 0.42, hair)
+            }
+            switch hairStyle {
+            case 2: part(0, 1.44, 0.22, 0.44, 0.46, 0.08, hair)
+            case 3: part(0, 1.94, 0.06, 0.20, 0.20, 0.20, hair)
+            case 4:
+                part(0, 1.87, 0.01, 0.12, 0.12, 0.46, hair)
+                part(0, 1.70, 0.19, 0.46, 0.12, 0.06, hair)
+            case 5: part(0, 1.77, -0.20, 0.42, 0.08, 0.06, hair)
+            default: break
+            }
+        }
+        // Face on the front of the head (local forward is -Z).
+        let eye = col(0.10, 0.09, 0.08)
+        let mouth = col(0.42, 0.20, 0.18)
+        let tooth = col(0.94, 0.92, 0.86)
+        let faceZ: Float = -0.213
+        part(-0.09, 1.66, faceZ, 0.07, 0.07, 0.02, eye)
+        if look.face == 3 {
+            part(0.09, 1.66, faceZ, 0.08, 0.03, 0.02, eye)
+        } else {
+            part(0.09, 1.66, faceZ, 0.07, 0.07, 0.02, eye)
+        }
+        switch look.face {
+        case 2:
+            part(0, 1.52, faceZ, 0.16, 0.07, 0.02, mouth)
+            part(0, 1.545, faceZ - 0.002, 0.12, 0.02, 0.02, tooth)
+        case 1, 3:
+            part(0, 1.53, faceZ, 0.12, 0.03, 0.02, mouth)
+            part(-0.075, 1.545, faceZ, 0.035, 0.03, 0.02, mouth)
+            part(0.075, 1.545, faceZ, 0.035, 0.03, 0.02, mouth)
+        default:
+            part(0, 1.53, faceZ, 0.12, 0.03, 0.02, mouth)
+        }
+        _ = falling
     }
 
     private func appendBoss(_ v: inout [EntityVertex], entity e: GameEntity, shade: Float) {

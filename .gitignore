@@ -1,12 +1,43 @@
+# macOS
 .DS_Store
+
+# Builds and DerivedData
 build/
 DerivedData/
-*.xcuserstate
-xcuserdata/
-**/xcuserdata/
-.freebuff/
-*.xcodeproj/project.xcworkspace/xcuserdata/
+DerivedData*/
+*.xcresult
+*.xcarchive
+
+# Swift Package Manager
+.build/
 .swiftpm/
 
+# Xcode user state
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+*.xccheckout
+
+# Godot import cache and project builds
+.godot/
 LanternfallGodot/.godot/
-Packages/LanternCore/.build/
+LanternfallGodot/build/
+
+# Export outputs
+*.apk
+*.aab
+*.idsig
+*.ipa
+
+# Android / Gradle toolchains, caches and local settings
+android/.gradle/
+android/build/
+android/app/build/
+android/gradle/gradle-*/
+android/gradle/wrapper/*.zip
+android/local.properties
+*.iml
+
+# Screenshots and local tool state
+screenshots/
+.freebuff/
